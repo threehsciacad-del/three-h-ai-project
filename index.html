@@ -76,9 +76,7 @@
   </div>
 </div>
 <script>
-const API_KEY = "Yahan";
 let currentMode = 'chat';
-
 function setMode(m){
   currentMode = m;
   document.querySelectorAll('.side-item').forEach(e=>e.classList.remove('active'));
@@ -86,15 +84,12 @@ function setMode(m){
   if(m==='chat'){ document.getElementById('mode-chat').classList.add('active'); document.getElementById('topTitle').innerText='Three H AI - Chat'; document.getElementById('welcomeText').innerHTML='No Tension, No Fear - Sir Hussain Always Here!<br>9th / 10th ka koi bhi sawal poocho.'; document.getElementById('inp').placeholder='Apna sawal likho...'; }
   if(m==='study'){ document.getElementById('mode-study').classList.add('active'); document.getElementById('topTitle').innerText='📚 Study Agent'; document.getElementById('welcomeText').innerHTML='Main tumhara Study Agent hun!<br>Test banao, Timetable banao, Homework check karo.'; document.getElementById('inp').placeholder='e.g. 9th Math ka 10 sawal ka test banao...'; }
   if(m==='academy'){ document.getElementById('mode-academy').classList.add('active'); document.getElementById('topTitle').innerText='🏫 Academy Agent'; document.getElementById('welcomeText').innerHTML='Main Sir Hussain ka Academy Agent hun!<br>Fee reminder, WhatsApp message, Admission reply banao.'; document.getElementById('inp').placeholder='e.g. Fee ka WhatsApp reminder likho...'; }
-  // quick cards update
   const cards = document.getElementById('quickCards');
   if(m==='study'){ cards.innerHTML = `<div class="card" onclick="askThis('9th Math Chapter 3 ka 10 sawal ka test banao, answers ke sath')"><b>📝 Test Banao</b><p>10 sawal + Answers</p></div><div class="card" onclick="askThis('Mera 9th ka weekly timetable banao')"><b>📅 Timetable</b><p>Roz ka plan</p></div><div class="card" onclick="askThis('Mera homework check karo')"><b>✅ Homework</b><p>Check + Samjhao</p></div><div class="card" onclick="askThis('Kal ke paper ke liye important sawal batao')"><b>⭐ Important</b><p>Guess Paper</p></div>`; }
   if(m==='academy'){ cards.innerHTML = `<div class="card" onclick="askThis('Fee jama karane ke liye WhatsApp reminder likho, polite tareeqe se')"><b>💰 Fee Reminder</b><p>WhatsApp ke liye</p></div><div class="card" onclick="askThis('Kal academy band hai, iska WhatsApp message likho')"><b>📢 Chutti Message</b><p>Parents ke liye</p></div><div class="card" onclick="askThis('Naye admission ke liye reply likho, fee aur timing ke sath')"><b>🎓 Admission Reply</b><p>Naye bache ke liye</p></div><div class="card" onclick="askThis('Bachon ki monthly report ka format banao')"><b>📊 Report</b><p>Monthly Report</p></div>`; }
   if(m==='chat'){ cards.innerHTML = `<div class="card" onclick="askThis('9th ka Math Chapter 3 samjhao')"><b>📐 Math</b><p>9th / 10th ka koi sawal</p></div><div class="card" onclick="askThis('Physics ka Numerical samjhao')"><b>⚡ Physics</b><p>Numerical + Concept</p></div><div class="card" onclick="askThis('Three H Academy ki Fee kitni hai?')"><b>💰 Fee</b><p>Admission + Fee Details</p></div><div class="card" onclick="askThis('Computer ka Practical samjhao')"><b>💻 Computer</b><p>Sir Hussain se seekho</p></div>`; }
 }
-
 function askThis(t){ document.getElementById('inp').value=t; sendMsg(); }
-
 async function sendMsg(){
   const inp = document.getElementById('inp');
   const text = inp.value.trim();
@@ -103,40 +98,14 @@ async function sendMsg(){
   const chat = document.getElementById('chat');
   chat.innerHTML += `<div class="msg user">${text}</div><div class="msg ai">Three H AI soch raha hai... ⏳</div>`;
   inp.value=''; chat.scrollTop = chat.scrollHeight;
-
-  if(API_KEY.includes("YAHAN")){
-    const els = document.querySelectorAll('.ai');
-    els[els.length-1].innerHTML = `API Key nahi lagi. Pehle Key dalo.`;
-    return;
-  }
-  let systemPrompt = "";
-  if(currentMode==='chat'){
-    systemPrompt = `Tum Three H Science Academy ke AI Teacher ho. Naam Three H AI hai. Teacher Sir Hussain Butt hain. Jis language me student sawal pooche, usi language me jawab do. Agar English me hai to English me, agar Roman Urdu me hai to Roman Urdu me. Asan lafzon me samjhao. End me likho: No Tension, No Fear - Sir Hussain Always Here!`;
-  } else if(currentMode==='study'){
-    systemPrompt = `Tum Three H Science Academy ke Study Agent ho. Tumhe sirf Punjab Board PECTAA NAYI Book 2026-27 parhana hai. PURANI C wali book BILKUL BANNED hai. C language, printf, scanf, C program ke sawal KABHI mat dena, wo purani book ke hain.
-
-NAYI BOOK ke chapters ye hain:
-Ch 1: Operating Systems: Structure and Services - OS kya hai, Kernel, Shell, Process Management, FCFS Scheduling, Memory, Primary aur Virtual Memory, Processes aur Threads, Multithreading, System Calls, File System, Types of OS - Real-time, Embedded, Network, Mobile OS
-Ch 2: System Recovery and Advanced Maintenance
-Ch 3: Introduction to Python Programming
-Ch 4: Control Structures in Python
-Ch 5: Data Science
-Ch 6: AI aur Machine Learning
-Ch 7: Applications of AI
-Ch 8: Digital Entrepreneurship
-
-Agar user kahe Ch 1 ka test bnao, to Operating System wala test bnao. C wala ek bhi sawal mat dena. Answers short me do: 1-B, 2-C aise. ### ya --- mat likhna.`;
-  } else if(currentMode==='academy'){
-    systemPrompt = `Tum Sir Hussain Butt ke Academy Agent ho, Three H Science Academy ke liye. Tumhara kaam hai: Fee reminder, WhatsApp message, Admission reply, Chutti ka message, Report banana. Hamesha polite, professional aur short message likho jo seedha WhatsApp pe bheja ja sake. Aakhir me likho: - Three H Science Academy, Fateh Garh, Lahore. Jis language me kaha jaye usi me likho.`;
-  }
-
   try{
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${API_KEY}`,{
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({contents:[{parts:[{text: systemPrompt + "\n\nUser ka kaam / sawal: " + text }]}]})
+    const res = await fetch(`/api/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: text, mode: currentMode })
     });
     const data = await res.json();
-    const ans = data.candidates?.[0]?.content?.parts?.[0]?.text || "Error: " + JSON.stringify(data).substring(0,200);
+    const ans = data.reply || "Error aa gaya";
     const els = document.querySelectorAll('.ai');
     els[els.length-1].innerHTML = ans.replace(/\*\*/g,'').replace(/\*/g,'').replace(/###/g,'').replace(/---/g,'').replace(/\n/g,'<br>');
   }catch(e){
