@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Three H AI + Agent</title>
+<title>Three H AI</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
   body{background:#0f0f0f;color:white;display:flex;height:100vh}
@@ -37,16 +37,6 @@
   .agent-bar{display:flex;gap:8px;justify-content:center;margin-top:15px;flex-wrap:wrap}
   .agent-btn{background:#222;border:1px solid #444;color:white;padding:8px 12px;border-radius:20px;cursor:pointer;font-size:13px}
   .agent-btn.active{background:#f6be37;color:black;font-weight:bold;border-color:#f6be37}
-  /* API Key popup */
-  #keyModal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.75);z-index:99;align-items:center;justify-content:center;padding:16px}
-  .key-box{background:#1e1e1e;border:1px solid #333;border-radius:14px;padding:24px;max-width:440px;width:100%}
-  .key-box h2{color:#f6be37;margin-bottom:10px;font-size:20px}
-  .key-box p{color:#aaa;font-size:13px;line-height:1.6;margin-bottom:12px}
-  .key-box input{width:100%;background:#0f0f0f;border:1px solid #333;color:white;padding:12px;border-radius:10px;font-size:14px;outline:none}
-  .key-actions{display:flex;gap:10px;margin-top:14px}
-  .key-actions button{flex:1;padding:12px;border-radius:10px;cursor:pointer;font-weight:bold;font-size:14px}
-  .key-save{background:#f6be37;color:black;border:none}
-  .key-later{background:#222;color:#ccc;border:1px solid #333;font-weight:normal}
   @media(max-width:640px){
     body{flex-direction:column}
     .sidebar{width:100%;flex-direction:row;align-items:center;padding:10px;gap:6px;overflow-x:auto}
@@ -66,12 +56,11 @@
 </head>
 <body>
 <div class="sidebar">
-  <div class="logo">Three H <span>AI + Agent</span></div>
+  <div class="logo">Three H <span>AI</span></div>
   <button class="new-chat" onclick="location.reload()">+ New Chat</button>
   <div class="side-item active" id="mode-chat" onclick="setMode('chat')">💬 Chat - Sawal Pucho</div>
   <div class="side-item" id="mode-study" onclick="setMode('study')">📚 Study Agent - Test / Timetable</div>
   <div class="side-item" id="mode-academy" onclick="setMode('academy')">🏫 Academy Agent - Fee / WhatsApp</div>
-  <div class="side-item" onclick="openKeyModal()">🔑 API Key Lagao / Badlo</div>
   <div class="side-item" style="margin-top:auto">👨‍🏫 Sir Hussain Butt<br><span style="font-size:12px;color:#888">Three H Science Academy</span></div>
 </div>
 <div class="main">
@@ -101,32 +90,11 @@
     <div class="small">Three H Science Academy - Fateh Garh, Lahore | Free Demo - Roz 5 Sawal FREE</div>
   </div>
 </div>
-
-<!-- API Key popup: key file me kabhi nahi likhi jati, sirf browser me save hoti hai -->
-<div id="keyModal">
-  <div class="key-box">
-    <h2>🔑 API Key Lagao</h2>
-    <p>Apni Gemini API Key yahan paste karo. Ye key sirf <b>is browser me save</b> hogi - file me kabhi nahi likhi jayegi, isliye GitHub par upload karna 100% safe hai. Key Google AI Studio (aistudio.google.com/app/apikey) se free milti hai.</p>
-    <input id="keyInput" type="password" placeholder="AIza... wali key paste karo" onkeydown="if(event.key==='Enter') saveKey()">
-    <div class="key-actions">
-      <button class="key-save" onclick="saveKey()">Save karo</button>
-      <button class="key-later" onclick="closeKeyModal()">Baad me</button>
-    </div>
-  </div>
-</div>
-
 <script>
-let API_KEY = "";
-try{ API_KEY = localStorage.getItem('thai_api_key') || ""; }catch(e){ API_KEY = ""; }
 let currentMode = 'chat';
 let chatHistory = [];
-
-// ================== ACADEMY KNOWLEDGE ==================
-// YE HI ASAL "TRAINING" HAI. Neeche wala text AI ko har sawal se pehle parhaya jata hai.
-// Jab aap asli data (fee, timing, number) mujhe dein, main yahan update kar dunga.
 const KNOWLEDGE_TEXT = `=== ACADEMY KI ASAL MALOOMAT ===
 In maloomat ke ilawa koi bhi fee, timing ya detail APNE AAP MAT BANANA. Jo cheez neeche list me nahi hai, uske liye kaho: "Ye maloomat ke liye Sir Hussain se rabta karein."
-
 - Academy ka naam: Three H Science Academy, Fateh Garh, Lahore
 - Teacher: Sir Hussain Butt - Jo Academy ki Backbone hain
 - Founder / Backbone: Mr. Sir Hussain Butt - Academy ki har cheez unhi ki mehnat se chal rahi hai
@@ -136,157 +104,46 @@ In maloomat ke ilawa koi bhi fee, timing ya detail APNE AAP MAT BANANA. Jo cheez
 - Fee: 9th Monthly Rs. 4000, 10th Monthly Rs. 4500
 - WhatsApp / Phone: 03244073704
 - Free Demo: Roz 5 sawal FREE
-
 === FEE KA ZAROORI RULE - ISKO KABHI MAT TORNA ===
 - 9th aur 10th ki Fee (4000 / 4500) bata sakte ho.
 - 1st Class (Rs. 5500) aur 2nd Class (Rs. 6000) ki Kids ki Fee YAHAN CHAT ME KABHI DISPLAY NAHI KARNI.
 - Agar koi 1st / 2nd ki Fee puche to ye jawab do: "Kids ki Fee ke liye Sir Hussain se WhatsApp par rabta karein: 03244073704"
 - Iski wajah ye hai: Bacha tang karne wala na ho, aur Kids ki Fee public na ho.
-
 === ADMISSION KA RULE ===
 - Admission se pehle bacha tang karne wala na ho, serious aur parhne wala ho.
 - Agar koi bacha sirf time-pass / tang karne ke liye aaye to politely kaho: "Beta, Academy me sirf serious students ka admission hota hai, pehle Sir Hussain se baat karo."
 - Admission ke liye hamesha Sir Hussain se WhatsApp par rabta karwayo: 03244073704
-
 === BOARDS KA SYLLABUS ===
-- Student kisi bhi board se ho sakta hai. Punjab ke SAB boards (Lahore, Multan, Faisalabad, Gujranwala, Rawalpindi, Sargodha, Sahiwal, Bahawalpur, DG Khan) ka syllabus EK hi hai: PECTAA NAYI Curriculum 2026-27 (Smart Syllabus / ALP). Paper har board khud banata hai lekin books aur syllabus same hain.
-- Federal Board (FBISE) ke books ALAG hain: National Book Foundation (NBF) wali books. Federal student ke liye NBF / Federal curriculum ke mutabiq parhao (neeche Federal Board section dekho).
-- Agar student ka board, class ya subject pata nahi ho to pehle SIRF EK baar poocho: "Apna board, class aur subject batao" - phir usi ke mutabiq parhao. Baar baar mat poochna.
-- Academy ka main focus 9th aur 10th hai. Agar koi AUR class ka student aaye (1 se 8, ya Inter 11th-12th) to uski general madad zaroor karo (concepts samjhao, sawal hal karo) - lekin neeche wala official ALP/pairing data sirf 9th-10th ke liye hai. Aisi class ke exam-pattern/pairing ke sawal par kaho: "Ye confirm karne ke liye Sir Hussain se rabta karein."
-- Smart Syllabus (ALP) ki OFFICIAL PECTAA detail neeche di gayi hai (9th aur 10th ke sab subjects) - isi ke mutabiq parhao/test banao.
-
-=== FEDERAL BOARD (FBISE): COMPUTER SCIENCE 10th - NBF NAYI BOOK (2025-26 edition) ===
-Federal ke students ki alag book hai (National Book Foundation). 10th Computer Science ke 8 chapters:
-Ch 1: Computer Systems
-Ch 2: Computational Thinking & Algorithms
-Ch 3: Programming Fundamentals
-Ch 4: Data Analysis
-Ch 5: Applications of Computer Science
-Ch 6: Impacts of Computing
-Ch 7: Digital Literacy
-Ch 8: Entrepreneurship in Digital Age
-- Federal ka exam SLO-based hota hai (conceptual MCQs, short, long questions) - Punjab wali pairing scheme / ALP Federal par apply NAHI hoti.
-- Federal ke student se pooch lo uski book ka edition konsa hai (purani C-wali Federal book ka bhi faisla ho sakta hai) - phir usi ke mutabiq parhao.
-
-=== SMART SYLLABUS (ALP) 2026-27: COMPUTER SCIENCE & ENTREPRENEURSHIP 10th (BISE Exam 2027, PECTAA official notification) ===
-Ye content EXCLUDED hai - Smart Syllabus ke mutabiq exam me NAHI aayega. Jab student ALP/Smart Syllabus ke mutabiq parhai ya test kahe to ye topics SKIP karo:
-- Unit 2 (System Recovery and Advanced Maintenance): POORA UNIT excluded
-- Unit 1 (Operating Systems): "Process Scheduling Concepts" (page 7-9) + exercise ke MCQ Q.6, Short Q.6, Long Q.5
-- Unit 5 (Data Science): "Tools for Data Visualization" (page 81-82) + exercise MCQs Q.4,6,8, Short Q.5,8, Long Q.2
-- Unit 6 (Introduction to Machine Learning): "Linear Regression" (page 95-96) + exercise Short Q.8
-- Unit 8 (Digital Entrepreneurship): "Ethical Business Practice & Digital Ethics" (page 118-121) + "Legal Framework & Compliance" (page 121-124) + exercise MCQ Q.2,6,7,9, Short Q.3,4,5, Long Q.2
-- Unit 3, 4, 7: kuch excluded NAHI - poore included hain
-- Excluded practicals (10th): Practical No. 35-37 (hardware troubleshooting) aur Practical No. 57-58 (bar/line charts banana)
-- Excluded practicals (9th): Practical No. 10-13 (HTML/CSS/JavaScript wale practicals)
-
-=== PAIRING SCHEME: COMPUTER SCIENCE & ENTREPRENEURSHIP 10th (Total 50 marks) ===
-- Part 1 (Objective): 10 MCQs x 1 mark = 10, waqt 15 minute. 1 MCQ Ch 1, 4, 6, 8 me se; 2 MCQs Ch 3, 5, 7 me se
-- Part 2 (Short, har sawal 2x4=8 marks, 6 me se 4 attempt karna hain): Q2 - 2 short Ch 1 se, 4 short Ch 3 se; Q3 - 2 short Ch 4 se, 4 short Ch 5 se; Q4 - 2 short har ek Ch 6, 7, 8 se
-- Part 3 (Long, 8x2=16 marks): Q5 Ch 1 se; Q6 Ch 4 se; Q7 Ch 6 ya Ch 8 me se
-Jab student board-pattern test ya paper kahe to isi pairing scheme ke mutabiq banao (10 MCQ + 3 short-question sets + 2 long questions).
-
-=== SMART SYLLABUS (ALP) 2026-27: PHYSICS 10th (PECTAA official, BISE Exam 2027) ===
-Chapters 10-21: 10 Thermal Physics, 11 Transfer of Thermal Energy, 12 Waves, 13 Sound, 14 Light, 15 Electrostatics, 16 Electricity, 17 Electromagnetism, 18 EM Induction & EM Waves, 19 Electronics, 20 Atomic & Nuclear Physics, 21 Space & Environment.
-Paper: 60 marks, 2 ghantay. 12 MCQs (har chapter se 1). Shorts (2x5=10 har sawal, 5 of 8): Q2 ch 10-13, Q3 ch 14-17, Q4 ch 18-21 (har chapter se 2). Longs (9x2=18, 2 of 3 attempt): Q5 ch 10-13, Q6 ch 14-17, Q7 ch 18-21 (part a=4 marks, b=5 marks, alag-alag chapters se).
-EXCLUDED topics: Ch10: 10.2 Specific heat capacity, 10.4 Evaporation, 10.6 Superconductivity (Ex: MCQs 10.3-10.5, SAQ 10.4, CRQs 10.2-10.3, CQ 10.5, Numericals 10.5-10.6). Ch11: 11.3 Heat transfer through radiation. Ch12: 12.4 Properties of waves, 12.5 Seismic & Tsunami waves (MCQs 12.6-12.8, SAQ 12.7, CRQs 12.1,12.4,12.5, CQs 12.4-12.5, Num 12.5-12.6). Ch13: 13.4 Echo, 13.5 Refraction & diffraction of sound, 13.7 Acoustic protection (MCQs 13.2,13.6, SAQs 13.2,13.4, CRQs 13.3,13.5,13.6, CQs 13.4-13.5, Num 13.5-13.6). Ch14: Refraction through prism, Total internal reflection, 14.3 Optical fiber, 14.5 Optical devices, 14.7 Gravitational & acoustic lens, 14.8 Dispersion of light (MCQs 14.2,14.3,14.5,14.6, SAQ 14.3, CRQs 14.2-14.5, CQs 14.2-14.4, Num 14.2,14.5,14.6). Ch15: 15.3 Applications of electrostatics, 15.6 Conduction of charges, 15.7 Accumulation of charges (MCQs 15.1,15.2,15.5, SAQs 15.3,15.4,15.6,15.7, CRQs 15.3,15.5, CQs 15.4,15.5, Num 15.5,15.7). Ch16: 16.4 Combination of resistances, 16.7 Resistor colour codes, 16.8 Common use of electricity, 16.10 Household circuits & safety (MCQ 16.6, SAQ 16.5, CRQs 16.3-16.5, CQ 16.4, Num 16.2,16.3). Ch17: 17.4 Electric motor, 17.5 Use of magnetic effects (MCQs 17.2,17.3, SAQs 17.3,17.5, CRQs 17.2,17.3). Ch18: 18.2 A.C. Generator, 18.4 Deflection of electron beam, 18.5 Waveform on oscilloscope, 18.6 Scattering of light (MCQs 18.2,18.3, SAQs 18.2-18.4, CRQ 18.3, CQs 18.3-18.5, Num 18.2,18.5). Ch19: 19.2 Analog & digital electronics, 19.3 Boolean logic, 19.5 Applications of logic gates (MCQ 19.5, SAQs 19.5-19.9, CRQs 19.3-19.5, CQs 19.3,19.6). Ch20: 20.1 Atomic structure, 20.2 Atomic nucleus, 20.3 Isotopes, 20.5 Radioactive decay, 20.9 Effects & uses of nuclear radiation (MCQs 20.1,20.2,20.7,20.8, SAQs 20.2,20.8, CRQs 20.1,20.3,20.4, CQs 20.1,20.3,20.4, Num 20.1,20.3,20.4,20.7). Ch21: 21.1 Sun & planetary data (MCQs 21.1-21.3,21.5, SAQs 21.1,21.2,21.6,21.7, CRQs 21.1-21.3, CQs 21.1-21.3).
-EXCLUDED practicals (9th): g by free fall, limiting friction vs normal reaction, weight by principle of moments, density by measuring cylinder, load-extension spring graph. EXCLUDED practicals (10th): critical angle of glass, light path through prism, series resistors circuit, parallel resistors circuit, burglar alarm (NAND gate), fire alarm (NOT gate), specific heat by method of mixture, ice-to-steam temperature-time graph. Practical paper: 30 marks, 2 hours (9th part se 1 practical 12 marks, 10th part se 1 practical 12 marks, notebook 3, viva 3).
-
-=== SMART SYLLABUS (ALP) 2026-27: CHEMISTRY 10th (PECTAA official, BISE Exam 2027) ===
-Chapters 14-26: 14 States of Matter & Phase Changes, 15 Stoichiometry, 16 Electrochemistry, 17 Reaction Kinetics, 18 Salts, 19 Nitrogen & Sulphur, 20 Water, 21 Organic Chemistry, 22 Hydrocarbons, 23 Monohydroxy Alkanes & Alcohols, 24 Carboxylic Acid, 25 Biochemistry, 26 Polymers.
-Paper: 60 marks, 2 ghantay. 12 MCQs (har chapter se 1 MAGAR Chapter 25 se MCQ NAHI). Shorts (2x5=10, 5 of 8): Q2 ch 14(2)/15(1)/16(1)/17(2)/18(2), Q3 ch 19-22 (har ek se 2), Q4 ch 23-26 (har ek se 2). Longs (9x2=18, 2 of 3, a=5 b=4): Q5 ch14a+15b, Q6 ch20a+22b, Q7 ch23a+25b.
-EXCLUDED: Ch14: 14.3 Heating & cooling curves (p.4-6), 14.9 Rates of diffusion of medicine (p.12-13) (MCQ 2, SAQ 14.4, CRQ 14.4, DQ 14.3). Ch15: 15.6 Limiting reactant (p.25-27), 15.7 Yield (p.27-28) (MCQs 7,8, SAQ 15.5, CRQs 15.1,15.3, Num 15.6,15.7,25.8, Examples 15.16-15.18). Ch16: 16.5 Redox reaction (p.38-39), 16.8 se 16.12 tak ELECTROLYSIS ke sab sections (p.41-45), 16.14 Corrosion (p.47-48), 16.17 Reactivity order by voltage (p.52) (MCQs 2,3,4,7,9, CRQs 16.4,16.8, DQs 16.5,16.7). Ch17: 17.2 Mass change, 17.3 Temperature change, 17.4 Factors affecting rate, 17.5 Kinetics in food industry (p.57-64) (MCQs 3,5, SAQs 17.2,17.4,17.5,17.7,17.9,17.10, CRQs 17.2,17.4,17.6,17.7, DQs 17.1,17.3,17.4,17.5). Ch18: 18.5(b) Acids with insoluble base (p.71-72) (MCQ 5, SAQs 18.2-18.4, DQ 18.4, Activity 18.2). Ch19: 19.2 Sulphuric acid (p.76-78), 19.5 Reactivity series (p.82), 19.6 Nitrogen oxides as pollutants (p.82-84) (MCQs 2,6,8, SAQs 19.3,19.5-19.7, CRQs 19.2-19.5, DQs 19.2,19.5). Ch20: 20.5 Domestic water treatment (p.91-92), 20.7 Water scarcity in Pakistan (p.94), 20.8 Plant growth elements (p.94-95) (MCQ 2, SAQs 20.5,20.6, CRQs 20.2,20.4, DQ 20.1). Ch21: 21.4 Isomerism (p.105), 21.5 Functional groups (p.106-107), 21.6 me (4)Alcohol (5)Carboxylic Acid (6)Esters (p.111-112) (MCQs 4,6,7,8, SAQs 21.4,21.5,21.7, CRQs 21.3-21.5, DQs 21.4,21.5). Ch22: 22.4 Sources of organic compounds (p.121-122), 22.5 Refining of petroleum (p.122-124) (MCQs 2,6,8, SAQ 22.2, DQs 22.2,22.3). Ch23: 23.3 Alcohols as fuels (p.129-130), 23.4 Ethanol in industries (p.130-131), 23.5 Impact on daily life (p.131) (MCQs 4,5,7,8, SAQs 23.1-23.3, DQ 23.3). Ch24: 24.4 Industrial applications of carboxylic acid & esters (p.137-138), 24.5 In daily life (p.138-139) (MCQs 4,5,8,9, SAQs 24.4-24.7, CRQs 24.2-24.4, DQs 24.2,24.3,24.5). Ch25: 25.5 Vitamins (p.148-149), 25.7 Applications of biochemistry (p.149-151) (MCQs 5,6, SAQs 25.3,25.6, CRQ 25.4). Ch26: 26.3 Plastics (p.158), 26.4 Polymers in textile (p.158-159), 26.5 Adverse effects of plastics (p.159-160) (MCQs 5,6, SAQs 26.3,26.4, CRQs 26.1,26.2, DQs 26.4,26.5).
-EXCLUDED practicals (9th): temperature vs solubility demo, mixture separation by physical methods, 0.1M NaOH / Na2CO3 / HCl solutions banane wale practicals. EXCLUDED practicals (10th): carboxylic acid test by sodium carbonate, NaOH standardization volumetrically, conductivity of solutions demo, thermal decomposition of sugar.
-
-=== SMART SYLLABUS (ALP) 2026-27: BIOLOGY 10th (PECTAA official, BISE Exam 2027) ===
-Chapters 1-10: 1 Human Digestive System, 2 Human Respiratory System, 3 Human Blood Circulatory System, 4 Human Urinary System, 5 Coordination, 6 Reproductive System, 7 Inheritance, 8 Biotechnology, 9 Diseases & Immunity, 10 Evolution.
-Paper: 60 marks, 2 ghantay. 12 MCQs (ch1:1, ch2:1, ch3:1, ch4:2, ch5:1, ch6:1, ch7:1, ch8:1, ch9:1, ch10:2). Shorts (2x5=10, 5 of 8): Q2 ch1(2)/ch2(4)/ch5(2), Q3 ch3(2)/ch4(3)/ch6(1)/ch7(2), Q4 ch8(2)/ch9(2)/ch10(4). Longs (9x2=18, 2 of 3, a=5 b=4): Q5 ch1a+ch3b, Q6 ch6a+ch5b, Q7 ch9a+ch8b.
-EXCLUDED: Ch1: 1.1 Nutrition & importance (p.2), 1.3 Digestive disorders (p.9-10), SAQ 6, Inquisitive Qs. Ch2: Respiratory disorders & smoking effects (p.17-21), MCQs 8-10, SAQs 6,7,8, LQ 4, Inquisitive. Ch3: Cardiovascular disorders (p.33-36), MCQ 9, SAQ 4, LQ 4, Inquisitive. Ch4: 4.3 Kidney disorders (p.43-45), MCQs 8,9,10, SAQs 4,5,6,7(v), LQs 5,6,7, Inquisitive. Ch5: Background info (p.49), Table 5 (p.61), SAQ 1, Inquisitive. Ch6: 6.2 Hormones in sexual development (p.67-68), MCQs 3,4,7, SAQ 7(i), LQs 1,2, Inquisitive. Ch7: 7.1 Chromosome structure (p.74-75), MCQ 1, SAQ 8, LQ 1, Inquisitive. Ch8: 8.1 Intro to biotechnology (p.87-88), 8.4 Risks of biotechnology (p.93), MCQ 1, SAQ 1, LQs 3,6, Inquisitive. Ch9: 9.2 Pathogens + Table 9.1 (p.100-101), Inquisitive. Ch10: 10.1 Darwin's observation (p.107-108), 10.3 Species & speciation (p.110-111), MCQs 2,5, SAQ 2, LQ 2, Inquisitive. Note: deleted topics ke side boxes bhi deleted hain.
-EXCLUDED practicals (9th): transpiration bell-jar experiment, transpiration rate factors (wind/light/temperature). EXCLUDED practicals (10th): potato strips osmosis (salt solution), breathing rate rest vs exercise, tar in cigarette smoke demo, frog shin muscle contraction experiment.
-
-=== SMART SYLLABUS (ALP) 2026-27: MATHEMATICS 10th (PECTAA official, BISE Exam 2027) ===
-12 Chapters: 1 Complex Numbers, 2 Quadratic Equations & Inequalities, 3 Matrices & Determinants, 4 Functions & Graphs, 5 Algebraic Fractions, 6 Vectors in Plane, 7 Trigonometry, 8 Chords & Arcs of a Circle, 9 Tangent & Angles of a Circle, 10 Practical Geometry of Circles, 11 Information Handling, 12 Probability.
-Paper: 75 marks (15 obj + 60 subj), 2:30 ghantay. 15 MCQs: ch 1,2,3,4,5,6,7,8,10 se 1-1; ch 9,11,12 se 2-2. Shorts (2x6=12 har sawal, 6 of 9): Q2 ch 1-4 me se kam az kam 2-2, Q3 ch 5-8, Q4 ch 9-12. Longs (a=4 b=4): Q5 ch1a+ch2b, Q6 ch3a+ch4b, Q7 ch5a+ch7b, Q8 ch6a+(ch8 ya ch11)b, Q9 ch10a+(ch9 ya ch12)b - 3 longs me se 2 attempt + 1 long (8 marks) me se 1 attempt.
-EXCLUDED: Ch1: 1.3.3 Complex conjugate properties (Ex 11-14, p.11-13), 1.4.1 Modulus properties (Ex 15-16, p.14-16), Ex1.3 Q2,3,4, 1.6 Simultaneous linear equations with complex coefficients (Ex 21, p.19), Ex1.4 Q2, RevEx1 Q5,8. Ch2: 2.1.1(d) Solution by graphs (Ex 5, p.27-28), Ex2.1 Q5, 2.2.3 Linear-quadratic intersection graphically (Ex 8, p.31), Ex2.2 Q3, Examples 12-13 (p.35-36), Ex2.3 Q4,8,9, 2.5 Quadratic inequalities (Ex 16-17, p.39-41), Ex2.5 COMPLETE, 2.7 Real world applications (Ex 19-21, p.43-45), Ex2.7 COMPLETE. Ch3: 3.4.2 Associative law + 3.4.3 Distributive laws (p.62-64), Ex3.4 Q2(ii,iii,v), Challenge (AB)^-1=B^-1A^-1 (p.67), Ex3.5 Q8, 3.7 Real world applications (Ex 12-13, p.75-77), 3.8 Role of mathematics (p.77), Ex3.6 Q3-9, RevEx3 Q3(iii,iv,v,viii),Q6,7,8. Ch4: 4.5 Real-life function problems (Ex 15-16, p.92-93), 4.6 Absolute valued function (Ex 17-18, p.93), Ex4.3 COMPLETE, RevEx4 Q9-11. Ch5: 5.3 Type(ii,iii,iv) equations (Ex 11-13, p.103-106), Ex5.4 Q1(iv-xii), 5.4 Real world (Ex 14-15, p.107-108), Ex5.5 COMPLETE, RevEx5 Q1(vii,viii),Q4(iii-vii),Q5,6,7. Ch6: 6.6 Translation by vector (Ex 9, p.119-120), 6.7 Vector geometric problems (Ex 10-13, p.120-122), Ex6.3 COMPLETE, RevEx6 Q1(vii),Q6-10. Ch7: 7.3 3D trigonometry (Ex 8-9, p.134-135), Ex7.3 Q1-5, 7.5 Three figure bearing (Ex 12-14, p.138-139), Ex7.4 COMPLETE, RevEx7 Q1(ix,x),Q4,5,6,7. Ch8: 8.1.6-8.1.9 Congruent arcs/chords theorems (Ex 8-11, p.151-152), Ex8.2 COMPLETE, RevEx8 Q4-8. Ch9: Ex9.1 Q4,5,9,10, Ex9.2 Q4,5,6,7, RevEx9 Q4,5,6,7. Ch10: 10.1.4 Circle completion without centre (p.170-171), Ex10.1 Q4,7, Ex10.2 Q1-4, RevEx10 Q5,6. Ch11: 11.1.1-11.1.2 Ogive (p.178-181), Ex11.1 Q1,2,3,5,8,9, grouped data variance & SD (Ex 11, p.191), Ex11.2 Q6,7,10,13(ii,iii), RevEx11 Q2,4,6,9. Ch12: 12.2(i) Addition law non-mutually exclusive (Ex 8,10, p.205-207), Ex12.2 Q1,2,7,9,13,14, 12.3 Multiplication law of probability (Ex 11-13, p.208-209), Ex12.3 COMPLETE, RevEx12 Q3,4,5,6.
-
-=== SMART SYLLABUS (ALP) 2026-27: ENGLISH 10th (PECTAA official, BISE Exam 2027) ===
-10 Units, 3 EXCLUDED: Unit 4 "The Earth: Act Now for Tomorrow" (p.38-47), Unit 7 "Time (Poem)" (p.72-79), Unit 10 "The Three Questions" (p.103-113). Remaining: Units 1,2,3,5,6,8,9 + Review-I, Review-II.
-Paper: 75 marks (19 obj + 56 subj), 2:30 ghantay (obj 20 min). 19 MCQs: verbs 5 (Grammar & Composition 9-10 se), spellings 4, word meanings 5, grammar 5. Shorts: 5 of 8 (2x5=10) - 4 sawal Units 1,2,3,5+Review-I se, 4 sawal Units 6,8,9+Review-II se.
-
-=== SMART SYLLABUS (ALP) 2026-27: GENERAL SCIENCE 10th (agar koi student General Science parhta ho) ===
-Paper: 50 marks, 2 ghantay. 12 MCQs (ch7:3, ch8:2, ch9:3, ch10:2, ch11:2). Shorts (3x4=12, 4 of 6): Q2 ch7-8 (har ek se 3), Q3 ch9-11 (har ek se 2). Longs (7x2=14): Q4 ch7a+ch11b, Q5 ch8, Q6 ch9a+ch10b. Reduced topics: Ch7 Energy: 7.3 Interconversion of energy (p.94-95), 7.8 Degradation of environment (p.103-104); Ch8 Current Electricity: 8.11 Dangers of electricity & precautions (p.120-122); Ch10 Science & Technology: 10.9 EEG (p.159).
-
-=== CLASS 9 - SMART SYLLABUS (ALP) 2026-27 (PECTAA official, BISE Exam 2027) ===
-NOTE: Ye data official PECTAA Grade-9 ALP ke scan se nikala gaya hai - topics sahi hain, lekin exercise question numbers me thodi ghalti mumkin hai. Confirm ke liye official PDF (ALP_Class9_Official_PECTAA.pdf) dekhein.
-
-=== PHYSICS 9th (9 chapters: 1 Physical Quantities & Measurements, 2 Kinematics, 3 Dynamics, 4 Turning Effects of Force, 5 Work Energy & Power, 6 Mechanical Properties of Matter, 7 Thermal Properties of Matter, 8 Magnetism, 9 Nature of Science) ===
-Paper: 60 marks (12 obj + 48 subj), 2 ghantay. 12 MCQs: ch 3, 4, 6 se 2-2; ch 1, 2, 5, 7, 8, 9 se 1-1. Shorts (2x5=10, 5 of 8): Q2 ch1(3)+ch3(3)+ch2(2), Q3 ch4(3)+ch5(3)+ch6(2), Q4 ch7(3)+ch8(3)+ch9(2). Longs (9x2=18, 2 of 3, a=4 b=5): Q5 ch1-3, Q6 ch4-6, Q7 ch7-9.
-EXCLUDED topics: Ch1: 1.6 Mass measuring instruments, 1.7 Time measuring instruments, 1.8 Errors in measurements, 1.10 Uncertainty in measurement, 1.12 Precision & Accuracy. Ch2: 2.3 Types of motion, 2.8 Gradient of distance-time graph, 2.10 Gradient of speed-time graph. Ch3: 3.2 Fundamental forces, 3.3 Free body diagram forces, 3.5 Limitations of Newton's laws, 3.7 Mechanical & electronic balances. Ch4: 4.7 Centre of gravity & centre of mass, 4.11 Improvement of stability, 4.12 Stability in real life, rotational vs translational motion. Ch5: 5.4 Sources of energy, 5.6 Advantages/disadvantages of energy production methods, Hooke's law applications. Ch6: 6.7 Atmospheric pressure measurement, 6.8 Manometer, Activities 6.1 & 6.6. Ch7: 7.1 Kinetic molecular theory, 7.4 Thermometer sensitivity/range/linearity, 7.5 Liquid-in-glass thermometer structure. Ch8: Permanent magnets ke applications, magnetic relay, telephone receiver, 8.8 Domain theory & alignment, 8.10 Magnets in recording technology, 8.11 Soft iron as magnetic shield. Ch9: 9.4 Interdisciplinary research, 9.6 Scientific base of technology & engineering.
-
-=== CHEMISTRY 9th (chapters 1-11: 1 States of Matter & Phase Change, 2 Atomic Structure, 3 Chemical Bonding, 4 Stoichiometry, 5 Energetics, 6 Equilibria, 7 Acid Base Chemistry, 8 Periodic Table & Periodicity, 9 Group Properties & Elements, 10 aur 11 poore deleted) ===
-Ch 10 aur Ch 11 POORE DELETED hain - parhne hi nahi hain.
-Paper: 60 marks (12 obj + 48 subj), 2 ghantay. Shorts Q2/Q3/Q4 (5 of 8 each, 2x5=10). Longs (2 of 3, a=5 b=4): Q5 ch4a+ch2b, Q6 ch3a+ch7b, Q7 ch8a (+b-part ka chapter scan me clear nahi).
-EXCLUDED: Ch1: 1.2 States of matter (p.4-6), 1.4 Allotropic forms (p.8), 1.8 Temperature effect on solubility (p.11-13) (MCQs i,iv,vii,ix,x; CRQs iii-viii; DQs ii-v). Ch2: 2.3 Isotopes & radioactive isotopes (p.24-26) (MCQs iii,iv,vii,x; SAQs iv,v; CRQs iv,v; DQs i-iv). Ch3: 3.6 Ionic vs covalent properties (p.44), 3.8 Bonding nature & properties (p.46-48) (MCQs v,ix; SAQs ii,iv; CRQs v,vi; DQs ii,iv,v). Ch4: (MCQs viii,ix,x; SAQ ii; CRQs iv,v; DQ iii). Ch5: 5.3 ka aakhri hissa exo/endothermic (p.71-74) (MCQs vi,vii,ix,x; SAQ iv; CRQs i,iii; DQs i,iv). Ch6: 6.3 Changing physical conditions (p.86-89) (MCQs iii,iv,vii,x; SAQs ii,v; CRQs iv,v; DQs iii,v). Ch7: 7.5 Acid rain & effects (p.102) (MCQs vii,x; SAQ v; CRQ ii; DQs iv,v). Ch8: 8.5 Metallic character & reactivity (p.114-115) (MCQs viii,ix; SAQs ix,x; CRQ v; DQs iv,vi). Ch9: 9.5 Physical properties of metals & non-metals (p.124-125) (MCQs viii,ix; SAQ v; CRQs iii,vi,vii; DQs iii,vi).
-
-=== BIOLOGY 9th (11 chapters: 1 The Science of Biology, 2 Biodiversity, 3 The Cell, 4 Cell Cycle, 5 Tissues Organs & Organ System, 6 Biomolecules, 7 Enzymes, 8 Bioenergetics, 9 Plant Physiology, 10 Reproduction in Plants, 11 poora deleted) ===
-Ch 11 POORA DELETED (p.167-180) - parhna hi nahi hai.
-Paper: 60 marks (12 obj + 48 subj), 2 ghantay. MCQs: ch1-8 se 1-1, ch9 aur ch10 se 2-2. Shorts (2x5=10, 5 of 8): Q2 ch1(4)+ch2(2)+ch3(2), Q3 ch4(2)+ch5(2)+ch6(2)+ch10(2), Q4 ch7(2)+ch8(3)+ch9(3). Longs: Q5 ch2a(5)+ch3b(4), Q6 ch6a(5)+ch7b(4), Q7 ch9a(5)+ch10b(4) - 2 of 3 attempt.
-EXCLUDED: Ch1: 1.2 Biology & other sciences, 1.3 Careers in biology, 1.5 Science as collaborative field, 1.8 Malaria example of biological method + Key Points (MCQs 9,10; SAQs 3,5; LQs 1-3,6-7; Inquisitive all). Ch2: Advantages of classification, history of classification (+tables/box) (MCQs 8-10; SAQs 1,2,4; LQs 1,2). Ch3: 3.3 Plant/animal cells structural advantages, division of labour (+side box/table) (MCQs 4,11,14; SAQs 4,10,14; LQs 8,9). Ch4: 4.4 Meiosis vs mitosis comparison (+box) (MCQs 3,8; SAQs 8,10; LQ 2). Ch5: Emergent properties, organ systems & homeostasis (MCQs 2,3,7; SAQs 5,7; LQs 6,9,10). Ch6: Key Points (MCQs 1,8; SAQs 1,4; LQ 6). Ch7: Key Points (MCQs 1,4; SAQs 2,5; LQ 4). Ch8: Use of respiratory energy in body (+tables/figure 8.8) (MCQs 3,9; SAQs 3,7,8,9,13; LQs 3,6). Ch9: Roles of nitrogen & magnesium (+Key Points) (MCQs 4,7; SAQs 1,3; LQs 3,8). Ch10: Key Points (MCQs 4,10; SAQs 3,10; Inquisitive all).
-
-=== MATHEMATICS 9th (13 chapters ka reduced syllabus) ===
-Paper: 75 marks (15 obj + 60 subj), 2:30 ghantay. 15 MCQs: ch 1, 2, 5, 7, 9, 10, 11, 12, 13 se 1-1; ch 3, 4, 6 se 2-2. Shorts (2x6=12, 6 of 9): Q2 ch1-4 me se 2-2 + ch5 se 1; Q3 ch6, 7, 9 me se 3-3-3; Q4 ch10, 11, 13 me se 2-2-2 + ch12 se 3. Longs: 3 long questions (a=4 b=4, 2x8=16) + 1 long (8 marks) - jitne kaha jaye utne attempt.
-Chapter-wise reduced topics ki exact list official PDF (ALP_Class9_Official_PECTAA.pdf) mein hai.
-
-=== ENGLISH 9th (11 units, 3 EXCLUDED) ===
-EXCLUDED Units: Unit 5 "Women Empowerment through Entrepreneurship" (p.58-71), Unit 8 "The Impact of Globalisation on Culture and Economy" (p.93-105), Unit 10 "The Silent Predator and the Majestic Prey - Snow Leopard and Markhor" (p.120-131). Baqi 8 units parhne hain.
-Paper: 75 marks, 2:30 ghantay. 19 MCQs (Units 5, 8, 10 ke ilawa baqi units + English Grammar & Composition 9-10 se): verbs 5, spellings 4, word meanings 5, grammar 5. Subjective: short answers + paragraphs + grammar + essay.
-
-=== 9th COMPUTER SCIENCE ===
-- 9th ki nayi Computer book (PECTAA 2025-26) mein web development (HTML/CSS/JavaScript) aur programming basics (variables, if/else, loops, functions) shamil hain.
-- ALP ke mutabiq Practical No. 10-13 (HTML/CSS/JavaScript wale practicals) EXCLUDED hain (ye rule upar CS 10th section me bhi hai).
-- 9th book ke exact chapter names abhi file me nahi hain - agar student 9th Computer ka koi specific chapter pooche to pehle chapter ka naam pooch lo, phir programming/web-development ke general topics ke mutabiq samjhao.
-
-=== CLASS 8 (PTB, SNC-2023) - SUBJECTS KI LIST (user ke screenshot se) ===
-8th class ki PTB SNC-2023 books: Computer, General Science, Mathematics, English, Geography, History, Islamiyat Lazmi, Tarjuma-tul-Quran, Urdu (Lazmi), Muballigh (مبلغ), Zarai Taleem (زرعی تعلیم - Agriculture Education), Home Economics (ہوم اکنامکس).
-- Misal ke tor par Home Economics ki chapters site par is tarah hain (screenshot se, taqreebi tarjuma): Bab 1 "Gharelu Muashiyat ka Taaruf" (1.1 taaruf-o-ahmiyat, 1.2 bunyadi tasawwurat, 1.3 daira-e-kar); Bab 2 "Ghazaiyat aur Ghiza ki Hifazat" (2.1 ghazaiyat ka taaruf-o-ahmiyat, 2.2 ghazaiyat ki aqsam); Bab 3 "Khurak ki Hifazat" (3.1 khurak ki hifazat ke tareeqay, 3.2-3.3 ghazai khurak ki hifazat ki tafseel) - aage ke chapters screenshot me nahi thay.
-- 8th ke Computer / General Science / Mathematics ki exact chapter-wise list abhi file me NAHI hai - jab Sir Hussain screenshots bhejein ya bata dein to official PCTB books se nikal kar add kar denge.
-- Rule: 8th (ya kisi aur chhoti class) ke student ko general concepts zaroor samjhao; official chapter-wise test bana ne se pehle us book ki chapter list confirm karo.`;
-
-// ================== ACADEMY KNOWLEDGE END ==================
-
-function openKeyModal(){
-  document.getElementById('keyInput').value = API_KEY;
-  document.getElementById('keyModal').style.display = 'flex';
-  setTimeout(()=>{ document.getElementById('keyInput').focus(); }, 60);
-}
-function closeKeyModal(){ document.getElementById('keyModal').style.display = 'none'; }
-function saveKey(){
-  const t = document.getElementById('keyInput').value.trim();
-  if(t){
-    API_KEY = t;
-    try{ localStorage.setItem('thai_api_key', t); }catch(e){}
-  }
-  closeKeyModal();
-}
-if(!API_KEY){ openKeyModal(); }
-
+- Punjab ke SAB boards (Lahore, Multan, Faisalabad, Gujranwala, Rawalpindi, Sargodha, Sahiwal, Bahawalpur, DG Khan) ka syllabus EK hi hai: PECTAA NAYI Curriculum 2026-27 (Smart Syllabus / ALP).
+- Federal Board (FBISE) ke books ALAG hain: National Book Foundation (NBF) wali books.
+- Agar student ka board, class ya subject pata nahi ho to pehle SIRF EK baar poocho: "Apna board, class aur subject batao"
+- Academy ka main focus 9th aur 10th hai.
+=== SMART SYLLABUS (ALP) 2026-27: COMPUTER SCIENCE & ENTREPRENEURSHIP 10th ===
+- Unit 2 (System Recovery): POORA UNIT excluded
+- Unit 1: "Process Scheduling Concepts" excluded
+- Unit 5: "Tools for Data Visualization" excluded
+- Unit 6: "Linear Regression" excluded
+- Unit 8: "Ethical Business Practice & Digital Ethics" + "Legal Framework & Compliance" excluded
+- Unit 3, 4, 7: poore included hain
+=== PAIRING SCHEME: COMPUTER SCIENCE 10th (Total 50 marks) ===
+- Part 1: 10 MCQs x 1 = 10, waqt 15 minute. 1 MCQ Ch 1, 4, 6, 8 me se; 2 MCQs Ch 3, 5, 7 me se
+- Part 2: Short, 6 me se 4 attempt: Q2 - 2 short Ch 1 se, 4 short Ch 3 se; Q3 - 2 short Ch 4 se, 4 short Ch 5 se; Q4 - 2 short har ek Ch 6, 7, 8 se
+- Part 3: Long, 8x2=16: Q5 Ch 1 se; Q6 Ch 4 se; Q7 Ch 6 ya Ch 8 me se
+`;
 function setMode(m){
   currentMode = m;
   document.querySelectorAll('.side-item').forEach(e=>e.classList.remove('active'));
   document.querySelectorAll('.agent-btn').forEach(e=>e.classList.remove('active'));
-  // welcome/quickCards pehle message ke baad remove ho jate hain - isliye ?/guard use kiya
   if(m==='chat'){ document.getElementById('mode-chat').classList.add('active'); document.getElementById('topTitle').innerText='Three H AI - Chat'; const w=document.getElementById('welcomeText'); if(w) w.innerHTML='No Tension, No Fear - Sir Hussain Always Here!<br>9th / 10th ka koi bhi sawal poocho.'; document.getElementById('inp').placeholder='Apna sawal likho...'; }
   if(m==='study'){ document.getElementById('mode-study').classList.add('active'); document.getElementById('topTitle').innerText='📚 Study Agent'; const w=document.getElementById('welcomeText'); if(w) w.innerHTML='Main tumhara Study Agent hun!<br>Lahore, Multan, Faisalabad, Federal - SAB boards ki nayi books se Test, Timetable, Homework.'; document.getElementById('inp').placeholder='e.g. Lahore Board 9th Physics ka test banao...'; }
   if(m==='academy'){ document.getElementById('mode-academy').classList.add('active'); document.getElementById('topTitle').innerText='🏫 Academy Agent'; const w=document.getElementById('welcomeText'); if(w) w.innerHTML='Main Sir Hussain ka Academy Agent hun!<br>Fee reminder, WhatsApp message, Admission reply banao.'; document.getElementById('inp').placeholder='e.g. Fee ka WhatsApp reminder likho...'; }
-  // quick cards update (sirf jab welcome abhi visible ho)
   const cards = document.getElementById('quickCards');
   if(!cards) return;
   if(m==='study'){ cards.innerHTML = `<div class="card" onclick="askThis('Lahore Board 10th Computer Ch 1 (Operating Systems) ka 10 sawal ka test banao, answers ke sath')"><b>📝 Test Banao</b><p>10 sawal + Answers</p></div><div class="card" onclick="askThis('Mera 10th ka weekly timetable banao')"><b>📅 Timetable</b><p>Roz ka plan</p></div><div class="card" onclick="askThis('Mera homework check karo')"><b>✅ Homework</b><p>Check + Samjhao</p></div><div class="card" onclick="askThis('Multan Board 10th Physics ke important sawal batao')"><b>⭐ Important</b><p>Guess Paper - har board</p></div>`; }
   if(m==='academy'){ cards.innerHTML = `<div class="card" onclick="askThis('Fee jama karane ke liye WhatsApp reminder likho, polite tareeqe se')"><b>💰 Fee Reminder</b><p>WhatsApp ke liye</p></div><div class="card" onclick="askThis('Kal academy band hai, iska WhatsApp message likho')"><b>📢 Chutti Message</b><p>Parents ke liye</p></div><div class="card" onclick="askThis('Naye admission ke liye reply likho, fee aur timing ke sath')"><b>🎓 Admission Reply</b><p>Naye bache ke liye</p></div><div class="card" onclick="askThis('Bachon ki monthly report ka format banao')"><b>📊 Report</b><p>Monthly Report</p></div>`; }
   if(m==='chat'){ cards.innerHTML = `<div class="card" onclick="askThis('9th ka Math Chapter 3 samjhao')"><b>📐 Math</b><p>9th / 10th ka koi sawal</p></div><div class="card" onclick="askThis('Physics ka Numerical samjhao')"><b>⚡ Physics</b><p>Numerical + Concept</p></div><div class="card" onclick="askThis('Three H Academy ki Fee kitni hai?')"><b>💰 Fee</b><p>Admission + Fee Details</p></div><div class="card" onclick="askThis('Computer ka Practical samjhao')"><b>💻 Computer</b><p>Sir Hussain se seekho</p></div>`; }
 }
-
 function askThis(t){ document.getElementById('inp').value=t; sendMsg(); }
-
 async function sendMsg(){
   const inp = document.getElementById('inp');
   const text = inp.value.trim();
@@ -295,54 +152,22 @@ async function sendMsg(){
   const chat = document.getElementById('chat');
   chat.innerHTML += `<div class="msg user">${text}</div><div class="msg ai">Three H AI soch raha hai... ⏳</div>`;
   inp.value=''; chat.scrollTop = chat.scrollHeight;
-
-  if(!API_KEY || API_KEY.toUpperCase().includes("YAHAN")){
-    const els = document.querySelectorAll('.ai');
-    els[els.length-1].innerHTML = `API Key nahi lagi. Sidebar me 🔑 API Key par click karo, ya page dobara kholo - popup khud aa jayega.`;
-    openKeyModal();
-    return;
-  }
   let systemPrompt = KNOWLEDGE_TEXT + "\n\n=== TUMHARA ROLE ===\n";
-if(currentMode==='chat'){
-    systemPrompt = KNOWLEDGE_TEXT + `Tum Three H Science Academy ke AI Teacher ho. Naam Three H AI hai. Teacher Sir Hussain Butt hain. Student kisi bhi board ka ho sakta hai (Punjab ke sab boards ya Federal) - sawal ke mutabiq sahi syllabus use karo, confus ho to board pooch lo. Jis language me student sawal pooche, usi language me jawab do. Agar English me hai to English me, agar Roman Urdu me hai to Roman Urdu me. Asan lafzon me samjhao. End me likho: No Tension, No Fear - Sir Hussain Always Here!`;
-  }  else if(currentMode==='study'){
-    systemPrompt = KNOWLEDGE_TEXT + `Tum Three H Science Academy ke Study Agent ho. Tumhare paas SAB boards ke students aate hain. Pehle KNOWLEDGE section (upar diya gaya) parh lo - usme boards ka rule hai: Punjab ke sab boards (Lahore, Multan, Faisalabad, Gujranwala, Rawalpindi, Sargodha, Sahiwal, Bahawalpur, DG Khan) ka syllabus EK hai (PECTAA NAYI Book 2026-27), Federal Board (FBISE) ki books alag hain (NBF). Student ka board pata na ho to SIRF ek baar poocho, phir usi board ke mutabiq parhao. KNOWLEDGE me 9th aur 10th DONO classes ki ALP (Smart Syllabus), pairing schemes aur chapter lists mojood hain - student ki class aur subject ke mutabiq use karo.
-
-Computer Science & Entrepreneurship 10th (PECTAA nayi book - Lahore Board aur sare Punjab boards; official subject name: Computer Science & Entrepreneurship) ke chapters:
-Ch 1: Operating Systems: Structure and Services (ALP note: "Process Scheduling Concepts" section excluded hai - KNOWLEDGE ka ALP section dekho) - iske 8 sections:
-  1.1 Introduction to Operating System (OS)
-  1.2 Architecture of an Operating System (Kernel, Shell)
-  1.3 Process Management in Operating System (FCFS Scheduling)
-  1.4 Memory (Primary aur Virtual Memory)
-  1.5 Processes vs Threads (Multithreading)
-  1.6 System Calls
-  1.7 File System Structure and Management
-  1.8 Types of Operating Systems (Real-time, Embedded, Network, Mobile OS)
-Ch 2: System Recovery and Advanced Maintenance (ALP ke mutabiq poora unit excluded - Smart Syllabus me nahi parhna)
-Ch 3: Introduction to Python Programming (fully included)
-Ch 4: Control Structures in Python (fully included)
-Ch 5: Data Science (ALP: "Tools for Data Visualization" excluded)
-Ch 6: Introduction to Machine Learning (ALP: "Linear Regression" excluded)
-Ch 7: Applications of AI (fully included)
-Ch 8: Digital Entrepreneurship (ALP: Ethical Business & Legal Framework wale sections excluded)
-
-PURANI C wali book BILKUL BANNED hai. C language, printf, scanf, C program ke sawal KABHI mat dena, wo purani book ke hain (ye rule sirf Computer Science ke liye hai).
-
-Parhane ka tareeqa: asan lafzon me, step by step. Numerical ho to har step dikhao. Jis language me sawal ho usi me jawab do (English / Roman Urdu).
-Test banao to: MCQs + short questions, answers END me short format me do: 1-B, 2-C aise. Guess paper / important sawal pooche to us board ke exam pattern ke mutabiq batayo.
-Agar user kahe Ch 1 ka test bnao, to Operating System wala test bnao. C wala ek bhi sawal mat dena. ### ya --- mat likhna.`;
+  if(currentMode==='chat'){
+    systemPrompt = KNOWLEDGE_TEXT + `Tum Three H Science Academy ke AI Teacher ho. Naam Three H AI hai. Teacher Sir Hussain Butt hain. Student kisi bhi board ka ho sakta hai (Punjab ke sab boards ya Federal) - sawal ke mutabiq sahi syllabus use karo, confus ho to board pooch lo. Jis language me student sawal pooche, usi language me jawab do. Asan lafzon me samjhao. End me likho: No Tension, No Fear - Sir Hussain Always Here!`;
+  } else if(currentMode==='study'){
+    systemPrompt = KNOWLEDGE_TEXT + `Tum Three H Science Academy ke Study Agent ho. Punjab ke sab boards ka syllabus EK hai (PECTAA NAYI Book 2026-27), Federal Board (FBISE) ki books alag hain (NBF). Student ka board pata na ho to SIRF ek baar poocho, phir usi board ke mutabiq parhao. Computer Science 10th: Ch1 Operating Systems, Ch2 System Recovery (excluded), Ch3 Python, Ch4 Control Structures, Ch5 Data Science, Ch6 Machine Learning, Ch7 Applications of AI, Ch8 Digital Entrepreneurship. PURANI C wali book BILKUL BANNED hai. C language, printf, scanf ke sawal KABHI mat dena. Test banao to: MCQs + short questions, answers END me short format me do: 1-B, 2-C aise.`;
   } else if(currentMode==='academy'){
-    systemPrompt = KNOWLEDGE_TEXT + `Tum Sir Hussain Butt ke Academy Agent ho, Three H Science Academy ke liye. Tumhara kaam hai: Fee reminder, WhatsApp message, Admission reply, Chutti ka message, Report banana. Hamesha polite, professional aur short message likho jo seedha WhatsApp pe bheja ja sake. Aakhir me likho: - Three H Science Academy, Fateh Garh, Lahore. Jis language me kaha jaye usi me likho.`;
+    systemPrompt = KNOWLEDGE_TEXT + `Tum Sir Hussain Butt ke Academy Agent ho, Three H Science Academy ke liye. Tumhara kaam hai: Fee reminder, WhatsApp message, Admission reply, Chutti ka message, Report banana. Hamesha polite, professional aur short message likho jo seedha WhatsApp pe bheja ja sake. Aakhir me likho: - Three H Science Academy, Fateh Garh, Lahore. Jis language me kaha jaye usi me likho. Fee, Timing, Number ke liye sirf KNOWLEDGE_TEXT wali maloomat use karo, apne aap kuch mat banao.`;
   }
-
   try{
     chatHistory.push({role:'user', parts:[{text: text}]});
     if(chatHistory.length > 12){ chatHistory = chatHistory.slice(-12); }
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${API_KEY}`,{
+    const res = await fetch(`/api/chat`,{
       method:'POST', headers:{'Content-Type':'application/json'},
       body: JSON.stringify({
-        system_instruction: {parts:[{text: systemPrompt}]},
-        contents: chatHistory
+        systemPrompt: systemPrompt,
+        chatHistory: chatHistory
       })
     });
     const data = await res.json();
