@@ -1,28 +1,20 @@
 export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-  if (req.method === 'OPTIONS') return res.status(200).end();
-  if (req.method !== 'POST') return res.status(405).json({ error: 'Only POST' });
-
-  const { message, mode } = req.body || {};
-
-  let systemPrompt = "Tum Three H AI ho, Sir Hussain Butt ke teacher ho. Jis language me sawal pooche, usi me jawab do. **, ### kabhi mat likhna. End me likhna: No Tension, No Fear - Sir Hussain Always Here!";
-
-  if (mode === 'study') systemPrompt = "Tum Study Agent ho. NAYI Book 2026-27 PECTAA ke hisab se parhao. Purani C language wali book BANNED hai, printf scanf mat dena. Ch 1 Operating System hai. Test me sawal number wise do, aakhir me answers ek line me do jaise 1-B, 2-C. End me likhna: No Tension, No Fear - Sir Hussain Always Here!";
-
-  if (mode === 'academy') systemPrompt = "Tum Academy Agent ho. Fee reminder, WhatsApp message, Admission reply banao. Polite, short message jo seedha WhatsApp pe bheja ja sake. End me likhna: - Three H Science Academy, Fateh Garh, Lahore.";
-
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Only POST allowed' });
   try {
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${process.env.GEMINI_API_KEY}`, {
+    const { systemPrompt, chatHistory } = req.body;
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) return res.status(500).json({ error: 'API Key Vercel me nahi lagi' });
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ contents: [{ parts: [{ text: systemPrompt + "\n\nSawal: " + message }] }] })
+      body: JSON.stringify({
+        system_instruction: { parts: [{ text: systemPrompt }] },
+        contents: chatHistory
+      })
     });
     const data = await response.json();
-    const ans = data.candidates?.[0]?.content?.parts?.[0]?.text || "Error aa gaya, dobara try karo";
-    res.status(200).json({ reply: ans });
+    return res.status(200).json(data);
   } catch (e) {
-    res.status(500).json({ reply: "Server error aa gaya" });
+    return res.status(500).json({ error: e.message });
   }
 }
