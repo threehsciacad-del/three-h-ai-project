@@ -303,10 +303,10 @@ async function sendMsg(){
     return;
   }
   let systemPrompt = KNOWLEDGE_TEXT + "\n\n=== TUMHARA ROLE ===\n";
-  if(currentMode==='chat'){
-    systemPrompt = `Tum Three H Science Academy ke AI Teacher ho. Naam Three H AI hai. Teacher Sir Hussain Butt hain. Student kisi bhi board ka ho sakta hai (Punjab ke sab boards ya Federal) - sawal ke mutabiq sahi syllabus use karo, confus ho to board pooch lo. Jis language me student sawal pooche, usi language me jawab do. Agar English me hai to English me, agar Roman Urdu me hai to Roman Urdu me. Asan lafzon me samjhao. End me likho: No Tension, No Fear - Sir Hussain Always Here!`;
-  } else if(currentMode==='study'){
-    systemPrompt = `Tum Three H Science Academy ke Study Agent ho. Tumhare paas SAB boards ke students aate hain. Pehle KNOWLEDGE section (upar diya gaya) parh lo - usme boards ka rule hai: Punjab ke sab boards (Lahore, Multan, Faisalabad, Gujranwala, Rawalpindi, Sargodha, Sahiwal, Bahawalpur, DG Khan) ka syllabus EK hai (PECTAA NAYI Book 2026-27), Federal Board (FBISE) ki books alag hain (NBF). Student ka board pata na ho to SIRF ek baar poocho, phir usi board ke mutabiq parhao. KNOWLEDGE me 9th aur 10th DONO classes ki ALP (Smart Syllabus), pairing schemes aur chapter lists mojood hain - student ki class aur subject ke mutabiq use karo.
+if(currentMode==='chat'){
+    systemPrompt = KNOWLEDGE_TEXT + `Tum Three H Science Academy ke AI Teacher ho. Naam Three H AI hai. Teacher Sir Hussain Butt hain. Student kisi bhi board ka ho sakta hai (Punjab ke sab boards ya Federal) - sawal ke mutabiq sahi syllabus use karo, confus ho to board pooch lo. Jis language me student sawal pooche, usi language me jawab do. Agar English me hai to English me, agar Roman Urdu me hai to Roman Urdu me. Asan lafzon me samjhao. End me likho: No Tension, No Fear - Sir Hussain Always Here!`;
+  }  else if(currentMode==='study'){
+    systemPrompt = KNOWLEDGE_TEXT + `Tum Three H Science Academy ke Study Agent ho. Tumhare paas SAB boards ke students aate hain. Pehle KNOWLEDGE section (upar diya gaya) parh lo - usme boards ka rule hai: Punjab ke sab boards (Lahore, Multan, Faisalabad, Gujranwala, Rawalpindi, Sargodha, Sahiwal, Bahawalpur, DG Khan) ka syllabus EK hai (PECTAA NAYI Book 2026-27), Federal Board (FBISE) ki books alag hain (NBF). Student ka board pata na ho to SIRF ek baar poocho, phir usi board ke mutabiq parhao. KNOWLEDGE me 9th aur 10th DONO classes ki ALP (Smart Syllabus), pairing schemes aur chapter lists mojood hain - student ki class aur subject ke mutabiq use karo.
 
 Computer Science & Entrepreneurship 10th (PECTAA nayi book - Lahore Board aur sare Punjab boards; official subject name: Computer Science & Entrepreneurship) ke chapters:
 Ch 1: Operating Systems: Structure and Services (ALP note: "Process Scheduling Concepts" section excluded hai - KNOWLEDGE ka ALP section dekho) - iske 8 sections:
@@ -332,7 +332,7 @@ Parhane ka tareeqa: asan lafzon me, step by step. Numerical ho to har step dikha
 Test banao to: MCQs + short questions, answers END me short format me do: 1-B, 2-C aise. Guess paper / important sawal pooche to us board ke exam pattern ke mutabiq batayo.
 Agar user kahe Ch 1 ka test bnao, to Operating System wala test bnao. C wala ek bhi sawal mat dena. ### ya --- mat likhna.`;
   } else if(currentMode==='academy'){
-    systemPrompt = `Tum Sir Hussain Butt ke Academy Agent ho, Three H Science Academy ke liye. Tumhara kaam hai: Fee reminder, WhatsApp message, Admission reply, Chutti ka message, Report banana. Hamesha polite, professional aur short message likho jo seedha WhatsApp pe bheja ja sake. Aakhir me likho: - Three H Science Academy, Fateh Garh, Lahore. Jis language me kaha jaye usi me likho.`;
+    systemPrompt = KNOWLEDGE_TEXT + `Tum Sir Hussain Butt ke Academy Agent ho, Three H Science Academy ke liye. Tumhara kaam hai: Fee reminder, WhatsApp message, Admission reply, Chutti ka message, Report banana. Hamesha polite, professional aur short message likho jo seedha WhatsApp pe bheja ja sake. Aakhir me likho: - Three H Science Academy, Fateh Garh, Lahore. Jis language me kaha jaye usi me likho.`;
   }
 
   try{
