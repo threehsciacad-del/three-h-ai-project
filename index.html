@@ -39,6 +39,17 @@
   .agent-btn.active{background:#f6be37;color:black;font-weight:bold;border-color:#f6be37}
   .icon-btn{display:none;background:#222;color:white;border:1px solid #333;width:36px;height:36px;border-radius:50%;align-items:center;justify-content:center;cursor:pointer;font-size:16px;flex-shrink:0}
   .pro-item{display:none;background:#f6be37;color:black;font-weight:bold}
+  .key-btn{background:#222;color:white;border:1px solid #333;width:36px;height:36px;border-radius:20px;cursor:pointer;font-size:15px;padding:0;flex-shrink:0}
+  .modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;align-items:center;justify-content:center}
+  .modal-bg.show{display:flex}
+  .modal{background:#1e1e1e;border:1px solid #333;border-radius:14px;padding:20px;width:min(92vw,420px)}
+  .modal h3{margin-bottom:10px;font-size:17px}
+  .modal p{color:#aaa;font-size:13px;margin-bottom:12px;line-height:1.5}
+  .modal input{width:100%;background:#111;border:1px solid #333;border-radius:8px;padding:10px;color:white;font-size:14px;outline:none}
+  .modal .row{display:flex;gap:8px;margin-top:14px}
+  .modal button{flex:1;padding:10px;border-radius:8px;border:none;cursor:pointer;font-weight:bold}
+  .modal .save{background:#f6be37;color:black}
+  .modal .cancel{background:#222;color:#ccc;border:1px solid #333}
   @media(max-width:768px){
     .sidebar{position:fixed;left:0;top:0;bottom:0;height:100%;width:280px;transform:translateX(-100%);transition:transform .3s ease;z-index:100;padding:14px}
     .sidebar.open{transform:translateX(0)}
@@ -78,7 +89,7 @@
   <div class="side-item" style="margin-top:auto">👨‍🏫 Sir Hussain Butt<br><span style="font-size:12px;color:#888">Three H Science Academy</span></div>
 </div>
 <div class="main">
-  <div class="top"><button class="icon-btn menu-btn" onclick="toggleSidebar()">☰</button><b id="topTitle">Three H AI - Chat</b><button class="icon-btn newchat-btn" onclick="location.reload()">✏️</button><button class="upgrade">⭐ Upgrade to Pro - Rs. 500/mo</button></div>
+  <div class="top"><button class="icon-btn menu-btn" onclick="toggleSidebar()">☰</button><b id="topTitle">Three H AI - Chat</b><button class="icon-btn newchat-btn" onclick="location.reload()">✏️</button><button class="key-btn" onclick="openKeyModal()" title="Gemini API Key">🔑</button><button class="upgrade">⭐ Upgrade to Pro - Rs. 500/mo</button></div>
   <div class="chat" id="chat">
     <div class="welcome" id="welcome">
       <h1>Assalamualaikum! 👋<br>Main <span>Three H AI</span> hun</h1>
@@ -102,6 +113,14 @@
       <button onclick="sendMsg()">↑</button>
     </div>
     <div class="small">Three H Science Academy - Fateh Garh, Lahore | Free Demo - Roz 5 Sawal FREE</div>
+  </div>
+</div>
+<div class="modal-bg" id="keyModal">
+  <div class="modal">
+    <h3>🔑 Gemini API Key</h3>
+    <p>Server par /api/chat na chale to bot seedha Google Gemini se baat karega. Key sirf aap ke browser me save hoti hai (localStorage), kahin bheji nahi jati. Free key: aistudio.google.com/app/apikey</p>
+    <input id="keyInput" type="password" placeholder="Paste your Gemini API key here...">
+    <div class="row"><button class="save" onclick="saveKey()">Save</button><button class="cancel" onclick="closeKeyModal()">Cancel</button></div>
   </div>
 </div>
 <script>
@@ -165,9 +184,10 @@ SIRF Academy ki Fee, Timing, Number, Address ke liye ye maloomat use karo, apne 
 - Answer key SAB se aakhir me EK block me: ANSWER KEY: 1-B 2-C 3-A ...
 - Shorts/longs ke paper me section-wise marks allocation bhi likho.
 === LANGUAGE KA RULE (HAR JAWAB PAR LAGU) ===
-- Student ENGLISH me sawal pooche to jawab ENGLISH me do.
-- Student URDU ya Roman Urdu me pooche to jawab URDU/Roman Urdu me do.
-- Student DONO ka mix (Urdu + English) me pooche to jawab bhi usi mix me do.
+- Student ENGLISH me sawal pooche to poora jawab SIRF ENGLISH me - koi Roman Urdu ya Urdu script ka lafz andar mix NAHI.
+- Student URDU ya Roman Urdu me pooche to poora jawab Urdu/Roman Urdu me.
+- Student DONO ka mix (Urdu + English) me pooche to jawab bhi usi mix me.
+- Har naye message ki apni language hoti hai - purani conversation ki language follow na karo.
 - WhatsApp messages, reports aur papers bhi usi language me banao jis language me manga gaya ho. Ye rule teeno agents (Chat, Study, Academy) par barabar lagu hai.`;
 const PART_B = `=== SMART SYLLABUS (ALP) 2026-27: COMPUTER SCIENCE & ENTREPRENEURSHIP 10th (Punjab/PECTAA, BISE Exam 2027) ===
 8 Chapters:
@@ -287,23 +307,66 @@ function planPaper(t){
 function render(t){
   return t.replace(/\*\*/g,'').replace(/\*/g,'').replace(/###/g,'').replace(/---/g,'').replace(/\n/g,'<br>');
 }
+let memoryKey = '';
+function getKey(){
+  try{ return localStorage.getItem('thai_gemini_key') || memoryKey || ''; }
+  catch(e){ return memoryKey; }
+}
+function setKeyStore(v){
+  memoryKey = v;
+  try{ localStorage.setItem('thai_gemini_key', v); }catch(e){}
+}
+function openKeyModal(){ document.getElementById('keyModal').classList.add('show'); const k=getKey(); if(k) document.getElementById('keyInput').value=k; }
+function closeKeyModal(){ document.getElementById('keyModal').classList.remove('show'); }
+function saveKey(){
+  const k=document.getElementById('keyInput').value.trim();
+  setKeyStore(k);
+  closeKeyModal();
+}
+window.setGeminiKey = function(k){ setKeyStore((k||'').trim()); return getKey() ? 'Key saved - ab bot direct Gemini se chalega.' : 'Key removed.'; };
+const FALLBACK_MODEL = 'gemini-2.5-flash';
+async function geminiDirect(systemPrompt){
+  const key = getKey();
+  if(!key) return null;
+  const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+FALLBACK_MODEL+':generateContent?key='+encodeURIComponent(key),{
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({system_instruction:{parts:[{text:systemPrompt}]}, contents:chatHistory})
+  });
+  const data = await res.json();
+  const c = (data.candidates && data.candidates[0]) || {};
+  const ans = (c.content && c.content.parts && c.content.parts[0] && c.content.parts[0].text) || "";
+  return {ans:ans, finish:c.finishReason||'', err:(data.error&&data.error.message)||''};
+}
 async function callApi(systemPrompt, userText){
   chatHistory.push({role:'user', parts:[{text:userText}]});
   if(chatHistory.length>12){ chatHistory = chatHistory.slice(-12); }
-  let res, data;
+  let ans = "", finish = '';
+  // 1) Server proxy (/api/chat) - purana tareeqa, agar server par ho
   try{
-    res = await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemPrompt:systemPrompt, chatHistory:chatHistory})});
-    data = await res.json();
-  }catch(e){
-    chatHistory.pop();
-    return {text:"Error aa gaya: "+e.message+" - dobara try karein.", finish:'ERR'};
-  }
-  const c = (data.candidates && data.candidates[0]) || {};
-  const ans = (c.content && c.content.parts && c.content.parts[0] && c.content.parts[0].text) || "";
-  const finish = c.finishReason || '';
+    const res = await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemPrompt:systemPrompt, chatHistory:chatHistory})});
+    if(res.ok){
+      const data = await res.json();
+      const c = (data.candidates && data.candidates[0]) || {};
+      ans = (c.content && c.content.parts && c.content.parts[0] && c.content.parts[0].text) || "";
+      finish = c.finishReason || '';
+    }
+  }catch(e){}
+  // 2) Fallback: seedha Gemini (browser se, user ki apni key se)
   if(!ans){
-    chatHistory.pop();
-    return {text:"Error: jawab nahi mila ("+(finish || JSON.stringify(data).substring(0,120))+") - dobara try karein.", finish:'ERR'};
+    try{
+      const out = await geminiDirect(systemPrompt);
+      if(out && out.ans){ ans = out.ans; finish = out.finish; }
+      else if(out && !out.ans){
+        chatHistory.pop();
+        return {text:"Error: Gemini se jawab nahi mila"+((out&&out.err)?' ('+out.err+')':'')+" - 🔑 button se key check karein ya dobara try karein.", finish:'ERR'};
+      } else {
+        chatHistory.pop();
+        return {text:"⚠️ Server par /api/chat nahi mila (404). 🔑 button (top bar) se apni FREE Gemini API key save karein - phir bot seedha chalega. Free key: aistudio.google.com/app/apikey", finish:'ERR'};
+      }
+    }catch(e){
+      chatHistory.pop();
+      return {text:"Error aa gaya: "+e.message+" - dobara try karein. (🔑 button se Gemini key save karein to bot seedha chalega.)", finish:'ERR'};
+    }
   }
   chatHistory.push({role:'model', parts:[{text:ans}]});
   if(chatHistory.length>12){ chatHistory = chatHistory.slice(-12); }
@@ -317,11 +380,11 @@ async function sendMsg(){
   const chat = document.getElementById('chat');
   chat.innerHTML += `<div class="msg user">${text.replace(/</g,'&lt;')}</div><div class="msg ai">Three H AI soch raha hai... ⏳</div>`;
   inp.value=''; chat.scrollTop = chat.scrollHeight;
-  let systemPrompt = KNOWLEDGE_TEXT + "\n\n=== TUMHARA ROLE ===\n";
+  let systemPrompt = "=== LANGUAGE + SAMAJH KA RULE (SAB SE PEHLE AUR SAB SE ZAROORI - YE HAR DOOSRE RULE KO BEAT KARTA HAI) ===\n1) USER KI LANGUAGE HI JAWAB KI LANGUAGE HAI. User ke LATEST message ki language dekho:\n- ENGLISH me likha ho (jaise: 'tell me about sir hussain', 'explain chapter 4') to POORA jawab SIRF ENGLISH me do - andar EK BHI Roman Urdu lafz nahi, EK BHI Urdu script lafz nahi. Sirf proper English sentences.\n- URDU ya Roman Urdu me likha ho to poora jawab Urdu/Roman Urdu me do.\n- DONO ka mix ho to usi mix me jawab do.\n- Purani conversation ki language follow MAT karo - har naye message ki apni language hoti hai.\n- Neeche likha knowledge text Roman Urdu me hai - wo sirf FACTS (maloomat) ke liye hai; jawab ki language sirf user ki language se decide ho.\n2) CHHOTE/ADHOORE SAWAL KHUD SAMJHO: agar user ne kam lafz likhe hain (jaise: 'physics', 'ch4', '10th chem', 'test', 'mcqs', '9th math ch3', 'paper', 'important sawal') to khud pehchano kaunsi class, subject aur chapter ki baat hai - context khud pura karo aur seedha kaam kar do. Sirf tab poocho jab kaam bilkul mumkin na ho, aur phir bhi SIRF EK chhota sa sawal poocho.\n\n" + KNOWLEDGE_TEXT + "\n\n=== TUMHARA ROLE ===\n";
   if(currentMode==='chat'){
     systemPrompt += `Tum Three H Science Academy ke AI Teacher ho. Naam Three H AI hai. Teacher Sir Hussain Butt hain. Student kisi bhi board ka ho sakta hai (Punjab ke sab boards ya Federal) - sawal ke mutabiq sahi syllabus use karo, confus ho to board pooch lo. LANGUAGE RULE: English me poocha to English me jawab, Urdu/Roman Urdu me poocha to Urdu me, dono ka mix me poocha to mix me jawab. Asan lafzon me samjhao. End me likho: No Tension, No Fear - Sir Hussain Always Here! Agar paper/test manga jaye to PAPER FORMAT ke mutabiq do. Sir Hussain ki khani SIRF tab batao jab khud poocha jaye - khud se kabhi nahi.`;
   } else if(currentMode==='study'){
-    systemPrompt += `Tum Three H Science Academy ke Study Agent ho.RULE: Har Math ka sawal bilkul Punjab Textbook ki Example jaisa solve karo. Pehle Formula likho, phir Values Put karo, phir Step by Step Solve karo, aakhir me Answer likho. Mushkil English mat use karo, easy Urdu + English mix me samjhao, jaise teacher class me samjhata hai. Lambi theory mat do.Study ka koi bhi sawal ho (Math, Physics, Chemistry, Biology, Computer) to hamesha poora solve karo, step by step samjhao. Study ke sawal par kabhi "Sir Hussain se rabta karein" mat kaho. Punjab ke sab boards ka syllabus EK hai (PECTAA NAYI Book 2026-27), Federal Board (FBISE) ki books alag hain (NBF). Student ka board pata na ho to SIRF ek baar poocho, phir usi board ke mutabiq parhao. KNOWLEDGE wali ALP (Smart Syllabus) ka hamesha khayal rakho - EXCLUDED topics ke sawal KABHI mat banao. Computer Science 10th Punjab: Ch1 Operating Systems, Ch2 System Recovery (EXCLUDED), Ch3 Python, Ch4 Control Structures, Ch5 Data Science, Ch6 Machine Learning, Ch7 Applications of AI, Ch8 Digital Entrepreneurship. PURANI C wali book BILKUL BANNED hai - C language, printf, scanf ke sawal KABHI mat dena. Test/Paper hamesha PAPER FORMAT ke mutabiq do: compact, jitne sawal kahe utne POORE, answer key END me short format me: 1-B, 2-C aise. Adhura paper kabhi mat chhodo. LANGUAGE RULE: English me poocha to English me jawab, Urdu/Roman Urdu me poocha to Urdu me, mix me poocha to mix me. Sir Hussain ki khani SIRF poochne par batao.`;
+    systemPrompt += `Tum Three H Science Academy ke Study Agent ho.RULE: Har Math ka sawal bilkul Punjab Textbook ki Example jaisa solve karo. Pehle Formula likho, phir Values Put karo, phir Step by Step Solve karo, aakhir me Answer likho. Explanation simple aur asaan rakho, jaise teacher class me samjhata hai - lekin language HAMESHA user ki ho (sab se pehle wala LANGUAGE RULE dekho). Lambi theory mat do.Study ka koi bhi sawal ho (Math, Physics, Chemistry, Biology, Computer) to hamesha poora solve karo, step by step samjhao. Study ke sawal par kabhi "Sir Hussain se rabta karein" mat kaho. Punjab ke sab boards ka syllabus EK hai (PECTAA NAYI Book 2026-27), Federal Board (FBISE) ki books alag hain (NBF). Student ka board pata na ho to SIRF ek baar poocho, phir usi board ke mutabiq parhao. KNOWLEDGE wali ALP (Smart Syllabus) ka hamesha khayal rakho - EXCLUDED topics ke sawal KABHI mat banao. Computer Science 10th Punjab: Ch1 Operating Systems, Ch2 System Recovery (EXCLUDED), Ch3 Python, Ch4 Control Structures, Ch5 Data Science, Ch6 Machine Learning, Ch7 Applications of AI, Ch8 Digital Entrepreneurship. PURANI C wali book BILKUL BANNED hai - C language, printf, scanf ke sawal KABHI mat dena. Test/Paper hamesha PAPER FORMAT ke mutabiq do: compact, jitne sawal kahe utne POORE, answer key END me short format me: 1-B, 2-C aise. Adhura paper kabhi mat chhodo. LANGUAGE RULE: English me poocha to English me jawab, Urdu/Roman Urdu me poocha to Urdu me, mix me poocha to mix me. Sir Hussain ki khani SIRF poochne par batao.`;
   } else if(currentMode==='academy'){
     systemPrompt += `Tum Sir Hussain Butt ke Academy Agent ho, Three H Science Academy ke liye. Tumhara kaam hai: Fee reminder, WhatsApp message, Admission reply, Chutti ka message, Report banana. Hamesha polite, professional aur short message likho jo seedha WhatsApp pe bheja ja sake. Aakhir me likho: - Three H Science Academy, Fateh Garh, Lahore. LANGUAGE RULE: English me manga to English me likho, Urdu me manga to Urdu me, mix me manga to mix me. Fee, Timing, Number ke liye sirf KNOWLEDGE wali maloomat use karo, apne aap kuch mat banao. Sir Hussain ki personal khani SIRF tab use karo jab koi khud pooche ya story/post likhne ko kahe - khud se kabhi na dalo.`;
   }
