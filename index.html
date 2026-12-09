@@ -346,7 +346,7 @@ async function geminiDirect(systemPrompt){
 }
 function langOf(t){
   if(/[\u0600-\u06FF]/.test(t)) return 'urdu';
-  const ru = /\b(ka|ki|ke|ko|hai|hain|mein|se|aur|kya|kyu|kyun|kaise|batao|bata|sunao|samjhao|samjha|likho|banao|bana|chahiye|kitna|kitni|kitne|kaun|kon|mujhe|aap|tum|ye|wo|nahi|raha|rahe|rahi|hua|hui|kar|karo|karna|liye|waghera|jo|jab|agar|kuch|koi|sab|aaj|kal|bohat|bahut|acha|theek|salam|shukriya)\b/i;
+  const ru = /\b(ka|ki|ke|ko|hai|hain|mein|se|aur|kya|kyu|kyun|kyon|kaise|kaisay|kab|kb|kahan|batao|bata|btana|batana|batayen|bataen|btayen|sunao|samjhao|samjha|likho|likh|banao|bana|banaye|chahiye|chahye|kitna|kitni|kitne|kitnay|kaun|kon|mujhe|mujhay|mera|meri|apna|apni|aap|ap|tum|ye|wo|nahi|nai|raha|rahe|rahi|hua|hui|kar|karo|karna|krna|karta|karti|karte|krtay|liye|waghera|jo|jab|agar|kuch|koi|sab|aaj|kal|bohat|bahut|zyada|acha|achay|theek|salam|shukriya|lekin|magar|sirf|wajah|maqsad|khani|kahani|taaruf|taruf|hoga|hogi|hota|hoti|hote|unka|unki|uska|uski|iska|iski|bhai|zaroor|yaani|matlab|parhao|prhao|sikhao|urdu)\b/i;
   const hits = (t.match(new RegExp(ru.source,'gi'))||[]).length;
   const words = (t.match(/[A-Za-z]+/g)||[]).length;
   if(hits>0 && words>0 && hits/Math.max(words,1) > 0.12) return 'roman_urdu';
@@ -355,11 +355,25 @@ function langOf(t){
   return 'unknown';
 }
 function langDirective(t){
-  if(/\b(in\s+english|english\s+me|english\s+mein)\b/i.test(t)) return "[LANGUAGE DIRECTIVE: The user explicitly asked for ENGLISH - your ENTIRE answer must be in ENGLISH only.]";
-  if(/\b(in\s+urdu|urdu\s+me|urdu\s+mein|roman\s+urdu)\b/i.test(t)) return "[LANGUAGE DIRECTIVE: The user explicitly asked for URDU/Roman Urdu - answer in Urdu/Roman Urdu.]";
+  const engReq = /\b(in\s+english|english\s+(me|mein|main|chahiye)|only\s+english|translate\s+\w*\s*to\s+english)\b/i.test(t);
+  const urdReq = /\b(in\s+urdu|urdu\s+(me|mein|main|chahiye|kr|karo|karein|batao|likho|sunao|krna)|roman\s+urdu|urdu\s+kar)\b/i.test(t);
+  if(engReq && !urdReq) return "[LANGUAGE DIRECTIVE: The user explicitly asked for ENGLISH - your ENTIRE answer must be in ENGLISH only.]";
+  if(urdReq && !engReq) return "[LANGUAGE DIRECTIVE: The user explicitly asked for URDU/Roman Urdu. Your ENTIRE answer must be in URDU/Roman Urdu NOW - even if the previous answer or the knowledge text was in English, translate everything into Urdu/Roman Urdu. Zero pure-English sentences.]";
   const l = langOf(t);
-  if(l==='english') return "[LANGUAGE DIRECTIVE: The user's message above is written in ENGLISH. Therefore your ENTIRE answer must be in ENGLISH ONLY - proper complete English sentences. ZERO Roman-Urdu words (no 'ka', 'hai', 'aur', 'mein', 'ke', 'ki') and ZERO Urdu-script words. The knowledge text is written in Roman Urdu - do NOT copy its language; translate the facts into English. This overrides all other instructions.]";
-  if(l==='roman_urdu') return "[LANGUAGE DIRECTIVE: User ka message Urdu/Roman Urdu me hai - poora jawab Urdu/Roman Urdu me do.]";
+  if(l==='english'){
+    const hasFunc = /\b(the|is|are|was|were|of|what|how|why|when|who|where|tell|about|explain|please|write|give|can|could|would|you|your|me|my|make|create|want|need|let|show|define|describe|compare|solve|calculate|with|for|and|do|does|did|should|has|have|had|been|this|that|these|those|there|here|it|its|from)\b/i.test(t);
+    if(!hasFunc && t.trim().split(/\s+/).length<4){
+      for(let i=chatHistory.length-1;i>=0;i--){
+        if(chatHistory[i].role==='user'){
+          const prev = chatHistory[i].parts[0].text.replace(/\n\n\[LANGUAGE DIRECTIVE[\s\S]*$/,'');
+          return langDirective(prev);
+        }
+      }
+      return "[LANGUAGE DIRECTIVE: Short/ambiguous message - default to URDU/Roman Urdu (academy ka default).]";
+    }
+    return "[LANGUAGE DIRECTIVE: The user's message above is written in ENGLISH. Therefore your ENTIRE answer must be in ENGLISH ONLY - proper complete English sentences. ZERO Roman-Urdu words (no 'ka', 'hai', 'aur', 'mein', 'ke', 'ki') and ZERO Urdu-script words. The knowledge text is written in Roman Urdu - do NOT copy its language; translate the facts into English. This overrides all other instructions.]";
+  }
+  if(l==='urdu'||l==='roman_urdu') return "[LANGUAGE DIRECTIVE: User ka message URDU/Roman Urdu me hai. POORA jawab Urdu/Roman Urdu me do - English knowledge text ko Urdu me translate kar ke batao, koi pure English sentence nahi. Ye rule sab rules par bhaari hai.]";
   if(l==='mix') return "[LANGUAGE DIRECTIVE: User ka message Urdu+English MIX me hai - jawab bhi usi mix style me do.]";
   return "[LANGUAGE DIRECTIVE: Reply in the SAME language and style the user used above.]";
 }
