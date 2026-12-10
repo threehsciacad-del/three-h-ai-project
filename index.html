@@ -583,7 +583,8 @@ function langOf(t){
   if(/[a-zA-Z]{2,}/.test(t)) return 'english';
   return 'unknown';
 }
-function langDirective(t){
+function langDirective(t, depth){
+  depth = depth || 0;
   const engReq = /\b(in\s+english|english\s+(me|mein|main|chahiye)|only\s+english|translate\s+\w*\s*to\s+english)\b/i.test(t);
   const urdReq = /\b(in\s+urdu|urdu\s+(me|mein|main|chahiye|kr|karo|karein|batao|likho|sunao|krna)|roman\s+urdu|urdu\s+kar)\b/i.test(t);
   if(engReq && !urdReq) return "[LANGUAGE DIRECTIVE: The user explicitly asked for ENGLISH - your ENTIRE answer must be in ENGLISH only.]";
@@ -591,11 +592,12 @@ function langDirective(t){
   const l = langOf(t);
   if(l==='english'){
     const hasFunc = /\b(the|is|are|was|were|of|what|how|why|when|who|where|tell|about|explain|please|write|give|can|could|would|you|your|me|my|make|create|want|need|let|show|define|describe|compare|solve|calculate|with|for|and|do|does|did|should|has|have|had|been|this|that|these|those|there|here|it|its|from)\b/i.test(t);
-    if(!hasFunc && t.trim().split(/\s+/).length<4){
+    if(!hasFunc && t.trim().split(/\s+/).length<4 && depth<4){
       for(let i=chatHistory.length-1;i>=0;i--){
         if(chatHistory[i].role==='user'){
-          const prev = chatHistory[i].parts[0].text.replace(/\n\n\[LANGUAGE DIRECTIVE[\s\S]*$/,'');
-          return langDirective(prev);
+          const prev = chatHistory[i].parts[0].text.replace(/\n\n\[LANGUAGE DIRECTIVE[\s\S]*$/,'').trim();
+          if(prev && prev!==t.trim()){ return langDirective(prev, depth+1); }
+          break;
         }
       }
       return "[LANGUAGE DIRECTIVE: Short/ambiguous message - default to URDU/Roman Urdu (academy ka default).]";
