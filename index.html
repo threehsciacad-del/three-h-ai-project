@@ -32,6 +32,7 @@
   .dwU{color:#4ade80;font-size:14px;margin-top:2px}
   .dwS{color:#aab3c5;font-size:13px;margin-top:2px;font-style:italic}
   .dwBtn{display:inline-block;margin-top:12px;padding:7px 14px;border-radius:10px;background:#2a3040;color:#f6be37;border:1px solid #3a4254;cursor:pointer;font-size:13px}
+  .contBtn{margin-top:10px;padding:8px 16px;border-radius:10px;background:#2a3040;color:#f6be37;border:1px solid #f6be37;cursor:pointer;font-size:14px;font-weight:700}
   .msg.daily{background:transparent;border:none;padding:4px 6px}
   .welcomeRow{display:flex;gap:20px;justify-content:center;align-items:stretch;max-width:880px;margin:25px auto 0;text-align:left}
   .welcomeRow .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:0;flex:1 1 360px;max-width:440px;align-content:start}
@@ -500,13 +501,18 @@ function saveKey(){
 }
 window.setGeminiKey = function(k){ setKeyStore((k||'').trim()); return getKey() ? 'Key saved - ab bot direct Gemini se chalega.' : 'Key removed.'; };
 const FALLBACK_MODEL = 'gemini-2.5-flash';
+function fetchTimeout(url, opts, ms){
+  const ctrl = new AbortController();
+  const t = setTimeout(function(){ ctrl.abort(); }, ms);
+  return fetch(url, Object.assign({}, opts, {signal:ctrl.signal})).finally(function(){ clearTimeout(t); });
+}
 async function geminiDirect(systemPrompt){
   const key = getKey();
   if(!key) return null;
-  const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+FALLBACK_MODEL+':generateContent?key='+encodeURIComponent(key),{
+  const res = await fetchTimeout('https://generativelanguage.googleapis.com/v1beta/models/'+FALLBACK_MODEL+':generateContent?key='+encodeURIComponent(key),{
     method:'POST', headers:{'Content-Type':'application/json'},
     body: JSON.stringify({system_instruction:{parts:[{text:systemPrompt}]}, contents:chatHistory, generationConfig:{maxOutputTokens:8192, temperature:0.4, thinkingConfig:{thinkingBudget:0}}})
-  });
+  }, 60000);
   const data = await res.json();
   const c = (data.candidates && data.candidates[0]) || {};
   const ans = (c.content && c.content.parts && c.content.parts[0] && c.content.parts[0].text) || "";
@@ -546,15 +552,15 @@ function langDirective(t){
   return "[LANGUAGE DIRECTIVE: Reply in the SAME language and style the user used above.]";
 }
 function looksTruncated(t){
-  if(!t || t.length<200) return false;
+  if(!t || t.length<100) return false;
   const lines = t.trim().split('\n');
   let last = lines[lines.length-1].trim();
   while(!last && lines.length>1){ lines.pop(); last = lines[lines.length-1].trim(); }
   if(!last) return false;
   if(/^[\d\s\-\.\(\)A-Da-d]{1,600}$/.test(last)) return false;
-  if(/[.!?:;)"\]۔]$/.test(last)) return false;
+  if(/[.!?)"\]۔]$/.test(last)) return false;
   if(/(continue|aur likhein|No Tension|Best of luck|Good luck|Allah Hafiz)/i.test(last)) return false;
-  return /[A-Za-z\u0600-\u06FF]$/.test(last);
+  return /[A-Za-z\u0600-\u06FF:;,]$/.test(last);
 }
 async function callApi(systemPrompt, userText){
   chatHistory.push({role:'user', parts:[{text:userText + "\n\n" + langDirective(userText)}]});
@@ -564,7 +570,7 @@ async function callApi(systemPrompt, userText){
   for(let attempt=0; attempt<2 && !ans; attempt++){
     if(attempt===1){ await new Promise(r=>setTimeout(r,600)); }
     try{
-      const res = await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemPrompt:systemPrompt, chatHistory:chatHistory})});
+      const res = await fetchTimeout('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemPrompt:systemPrompt, chatHistory:chatHistory})}, 45000);
       if(res.ok){
         const data = await res.json();
         const c = (data.candidates && data.candidates[0]) || {};
@@ -737,6 +743,24 @@ function showDailyWords(){
   const box=document.getElementById('dailyWordsBox');
   if(box) box.innerHTML=wordsCardHTML();
 })();
+let lastFull = '', lastSys = '';
+function manualContinue(){
+  const chat = document.getElementById('chat');
+  const aiEl = document.createElement('div');
+  aiEl.className = 'msg ai';
+  aiEl.innerHTML = 'Three H AI likha ja raha hai... ⏳';
+  chat.appendChild(aiEl);
+  chat.scrollTop = chat.scrollHeight;
+  callApi(lastSys, "Apna jawab wahi se continue karo jahan ruka tha. Pichla content dobara mat likho.").then(function(out){
+    if(out.finish==='ERR'){ aiEl.innerHTML = out.text; chat.scrollTop = chat.scrollHeight; return; }
+    lastFull += (lastFull? "\n" : "") + out.text;
+    aiEl.innerHTML = render(lastFull);
+    if(window.MathJax && MathJax.typesetPromise){ MathJax.typesetPromise(); }
+    chat.scrollTop = chat.scrollHeight;
+  }).catch(function(e){
+    aiEl.innerHTML = "⚠️ Error aa gaya: " + e.message + " - dobara try karein.";
+  });
+}
 async function sendMsg(){
   const inp = document.getElementById('inp');
   const text = inp.value.trim();
@@ -793,6 +817,10 @@ async function sendMsg(){
         full += "\n" + out.text;
         aiEl.innerHTML = render(full);
         cont++;
+      }
+      lastFull = full; lastSys = systemPrompt;
+      if(looksTruncated(full)){
+        aiEl.innerHTML = render(full) + "<br><br><button class='contBtn' onclick='manualContinue()'>▶ Jawab aage continue karo</button>";
       }
     }
     if(window.MathJax && MathJax.typesetPromise){ MathJax.typesetPromise(); }
