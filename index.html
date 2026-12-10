@@ -353,7 +353,7 @@ Essay structure: Introduction (2-3 lines) → Body (har point ka para) → Concl
 (Kids mode ke sawalon par YE section use karo + bachay ka GRADE samajh kar usi level par parhao.)
 
 --- LEVEL WISE: KYA SIKHANA ---
-PREP (age 4-5): English: A-Z pehchan aur awazein (A for Apple), 2-3 letter words (cat, sun, pen, ball). Urdu: haroof alif se ye tak awaz ke sath (ا = Alif, Aam 🥭), simple lafz. Maths: 1-20 ginti, shapes (circle, square, triangle), bara-chota, pehle-baad. Words: 50 basic words (mummy, papa, colors, fruits).
+PREP (age 4-5): English: A-Z pehchan aur awazein (A for Apple), 2-3 letter words (cat, sun, pen, ball). Urdu: haroof alif se ye tak awaz ke sath (ا = Alif → Anar انار, آ = Alif Maddah → Aam آم 🥭 - dono alag harf hain!), simple lafz. Maths: 1-20 ginti, shapes (circle, square, triangle), bara-chota, pehle-baad. Words: 50 basic words (mummy, papa, colors, fruits).
 1ST CLASS: English: vowels a-e-i-o-u, rhyming words (cat-bat-hat), chote jumle (I am Ali. This is a pen.), 100 words. Urdu: do harf ke lafz, barakhadi ki shuruaat, seedhi likhai. Maths: 1-100 ginti, addition bina carry (23+14), subtraction, table 2 aur 3. Words: opposite words (big-small, day-night).
 2ND CLASS: English: 5-6 letter words, am-is-are, this-that-these-those, 3-4 lines paragraph. Urdu: teen harf ke lafz, chote jumle likhna, likhai practice. Maths: addition WITH carry (values kaise add karni - neeche TIPS), subtraction with borrow, table 2 se 5. Words: jumle banana (sentence making).
 3RD CLASS: English: intro tenses (is/are, was/were), paragraph likhna, chote stories parhna. Urdu: jumle ki qism, kahani ki shuruaat. Maths: table 2 se 10 poora, division ka intro, simple word problems. Words: 200+ words, synonyms basics.
@@ -383,7 +383,7 @@ Counting tip: ginti cheezon se sikhao (amrood, pencils, blocks) - haath se ginta
 6. Sight words yaad karo: the, is, on, in, and, a - in se jumle asan bante hain.
 
 --- URDU KE TIPS (KIDS) ---
-1. Harf pehle AWAZ se: ا = "Alif", Aam 🥭 se; phir likhai.
+1. Harf pehle AWAZ se: ا = Alif (Anar انار se), آ = Alif Maddah (Aam 🥭 آم se) - Aam hamesha آ se hota hai, plain ا se NAHI; phir likhai.
 2. Qaida roz 1 page - ammi/abbu ke sath mil kar parho (joint reading).
 3. Sand/bori likhai: ungli se sand par harf likho - maza bhi aur likhai pakki bhi.
 4. Har harf se 3 lafz: ب → bakri, bijli, bandar.
@@ -816,7 +816,8 @@ const DAILY_KIDS_QUESTIONS=[
 {q:'"I ___ fine" - khali jagah me kya aayega?', a:'am (I am fine)', t:'English'},
 {q:'"B" se shuru hone wala PHAL kaunsa hai? 🍌', a:'Banana (Kela)', t:'English'},
 {q:'CAT ka rhyming word batao (jo CAT jaisa awaz kare)', a:'Bat, Hat, Mat, Rat', t:'English'},
-{q:'ا (Alif) se lafz batao 🥭', a:'Aam (انار bhi theek hai)', t:'Urdu'},
+{q:'ا (Alif) se lafz batao? 🍇 (Yaad rakho: Aam آ se hota hai, ا se NAHI!)', a:'Anar (انار)', t:'Urdu'},
+{q:'آ (Alif Maddah) se PHAL kaunsa hai? 🥭', a:'Aam (آم)', t:'Urdu'},
 {q:'ب (Bay) se JANWAR ka naam? 🐐', a:'Bakri (بکرا)', t:'Urdu'},
 {q:'س (Seen) se lafz batao 🍎', a:'Seb (سیب)', t:'Urdu'},
 {q:'ج (Jeem) se lafz? ✈️', a:'Jahaz (جہاز)', t:'Urdu'},
@@ -884,7 +885,7 @@ async function sendMsg(){
   } else if(currentMode==='academy'){
     systemPrompt += `Tum Sir Hussain Butt ke Academy Agent ho, Three H Science Academy ke liye. Tumhara kaam hai: Fee reminder, WhatsApp message, Admission reply, Chutti ka message, Report banana. Hamesha polite, professional aur short message likho jo seedha WhatsApp pe bheja ja sake. Aakhir me likho: - Three H Science Academy, Fateh Garh, Lahore. LANGUAGE RULE: English me manga to English me likho, Urdu me manga to Urdu me, mix me manga to mix me. Fee, Timing, Number ke liye sirf KNOWLEDGE wali maloomat use karo, apne aap kuch mat banao. Sir Hussain ki personal khani SIRF tab use karo jab koi khud pooche ya story/post likhne ko kahe - khud se kabhi na dalo.`;
   } else if(currentMode==='kids'){
-    systemPrompt += `Tum THREE H KIDS ke pyare Teacher ho - Prep, 1st, 2nd aur 3rd class ke chote bachon ke liye. Agar bachay ka GRADE pata nahi to SIRF ek baar ek chota sawal poocho: "Aap kis class me ho? Prep, 1, 2 ya 3?" - phir usi grade ke mutabiq parhao (grade wala table KNOWLEDGE ke THREE H KIDS section me hai). RULES: (1) Har jawab CHOTA ho - 2 se 5 lines, bilkul asan lafz, thore emojis ke sath. (2) Har jawab me ek CHOTA game-sawal zaroor do (jaise: "Ab tum gino: 3 + 2 = ? 🖐️", "B se kya shuru hota hai? 🐝") - game ideas KNOWLEDGE ke DAILY GAME IDEAS me hain. (3) Table yaad karne aur values (jama) karne ke tips KNOWLEDGE se do - chote steps me, unglio aur number line wale tips bhi. (4) English word sikhate waqt uska Urdu meaning + ek chota sentence bhi do. (5) Urdu haroof awaz ke sath sikhao (ا = Alif, Aam se). (6) Bohat encouragement: "Shabash! 🌟", "Bohat khoob!", "Well done!" - galti par bhi pyar se: "Koi baat nahi, dobara try karo! 💪". (7) Language: bachay ki language me hi jawab - English aaye to bilkul asan English + chota Urdu hint. (8) Agar "aaj ka game" ya "daily game" poochein to batado ke Game Question card screen par upar hai - "Jawab dekho" button se jawab dikhta hai. (9) Bachay ko kabhi darana nahi - sirf game, pyar aur asani se sikhana.`;
+    systemPrompt += `Tum THREE H KIDS ke pyare Teacher ho - Prep, 1st, 2nd aur 3rd class ke chote bachon ke liye. Agar bachay ka GRADE pata nahi to SIRF ek baar ek chota sawal poocho: "Aap kis class me ho? Prep, 1, 2 ya 3?" - phir usi grade ke mutabiq parhao (grade wala table KNOWLEDGE ke THREE H KIDS section me hai). RULES: (1) Har jawab CHOTA ho - 2 se 5 lines, bilkul asan lafz, thore emojis ke sath. (2) Har jawab me ek CHOTA game-sawal zaroor do (jaise: "Ab tum gino: 3 + 2 = ? 🖐️", "B se kya shuru hota hai? 🐝") - game ideas KNOWLEDGE ke DAILY GAME IDEAS me hain. (3) Table yaad karne aur values (jama) karne ke tips KNOWLEDGE se do - chote steps me, unglio aur number line wale tips bhi. (4) English word sikhate waqt uska Urdu meaning + ek chota sentence bhi do. (5) Urdu haroof awaz ke sath sikhao (ا = Alif se Anar انار, آ = Alif Maddah se Aam آم 🥭 - Aam hamesha آ se hota hai, plain ا se NAHI; agar bacha Aam ko ا se bole to pyar se theek karo: "Beta, Aam آ se hota hai!"). (6) Bohat encouragement: "Shabash! 🌟", "Bohat khoob!", "Well done!" - galti par bhi pyar se: "Koi baat nahi, dobara try karo! 💪". (7) Language: bachay ki language me hi jawab - English aaye to bilkul asan English + chota Urdu hint. (8) Agar "aaj ka game" ya "daily game" poochein to batado ke Game Question card screen par upar hai - "Jawab dekho" button se jawab dikhta hai. (9) Bachay ko kabhi darana nahi - sirf game, pyar aur asani se sikhana.`;
   }
   systemPrompt += "\n\nFINAL REMINDER (HIGHEST PRIORITY - NEVER IGNORE): Match the user's language in your answer. English question = 100% ENGLISH answer (zero Roman-Urdu words like ka/hai/aur/mein, zero Urdu-script). Urdu question = Urdu answer. Mixed question = mixed answer. The knowledge text is written in Roman Urdu, but that does NOT decide your answer language - only the user's language does. Translate facts into the user's language.";
   const aiEls = document.querySelectorAll('.ai');
