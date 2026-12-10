@@ -33,6 +33,12 @@
   .dwS{color:#aab3c5;font-size:13px;margin-top:2px;font-style:italic}
   .dwBtn{display:inline-block;margin-top:12px;padding:7px 14px;border-radius:10px;background:#2a3040;color:#f6be37;border:1px solid #3a4254;cursor:pointer;font-size:13px}
   .contBtn{margin-top:10px;padding:8px 16px;border-radius:10px;background:#2a3040;color:#f6be37;border:1px solid #f6be37;cursor:pointer;font-size:14px;font-weight:700}
+  .kidsCard{max-width:560px;margin:14px auto 0;text-align:left;background:#12241a;border:1px solid #2f5a3d;border-radius:16px;padding:16px 18px}
+  .dwType{display:inline-block;background:#1d3a29;color:#4ade80;font-size:12px;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+  .dwQ{color:#fff;font-size:17px;line-height:1.5}
+  .kidsBtn{padding:8px 16px;border-radius:10px;background:#17301f;color:#4ade80;border:1px solid #2f5a3d;cursor:pointer;font-size:14px;font-weight:700}
+  #kidsAns{color:#4ade80;font-weight:700;font-size:16px}
+  @media(max-width:640px){.kidsCard{margin:12px 8px 0;padding:14px 12px}.dwQ{font-size:15px}}
   .msg.daily{background:transparent;border:none;padding:4px 6px}
   .welcomeRow{display:flex;gap:20px;justify-content:center;align-items:stretch;max-width:880px;margin:25px auto 0;text-align:left}
   .welcomeRow .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:0;flex:1 1 360px;max-width:440px;align-content:start}
@@ -109,6 +115,7 @@
   <div class="side-item active" id="mode-chat" onclick="setMode('chat')">💬 Chat - Sawal Pucho</div>
   <div class="side-item" id="mode-study" onclick="setMode('study')">📚 Study Agent - Test / Timetable</div>
   <div class="side-item" id="mode-academy" onclick="setMode('academy')">🏫 Academy Agent - Fee / WhatsApp</div>
+  <div class="side-item" id="mode-kids" onclick="setMode('kids')">🧒 Three H Kids - Prep se 3rd (Games + Tips)</div>
   <div class="side-item pro-item">⭐ Upgrade to Pro - Rs. 500/mo</div>
   <div class="side-item" style="margin-top:auto">👨‍🏫 Sir Hussain Butt<br><span style="font-size:12px;color:#888">Three H Science Academy</span></div>
 </div>
@@ -122,6 +129,7 @@
         <button class="agent-btn active" onclick="setMode('chat')">💬 Chat</button>
         <button class="agent-btn" onclick="setMode('study')">📚 Study Agent</button>
         <button class="agent-btn" onclick="setMode('academy')">🏫 Academy Agent</button>
+        <button class="agent-btn" onclick="setMode('kids')">🧒 Kids</button>
       </div>
       <div class="welcomeRow">
         <div id="dailyWordsBox"></div>
@@ -132,6 +140,7 @@
           <div class="card" onclick="askThis('Computer ka Practical samjhao')"><b>💻 Computer</b><p>Sir Hussain se seekho</p></div>
         </div>
       </div>
+      <div id="kidsBox"></div>
     </div>
   </div>
   <div class="input-area">
@@ -340,6 +349,49 @@ Sentence order: Subject + Verb + Object - "Ali (S) eats (V) an apple (O)."
 - Courtesy (Adab): politeness, salam, parents aur teachers ka ihtaram, sunnat.
 Essay structure: Introduction (2-3 lines) → Body (har point ka para) → Conclusion (2 lines). Length user ki demand ke mutabiq (10 lines, 150 words, waghera).
 
+=== THREE H KIDS (PREP SE 3RD CLASS TAK - LEVEL WISE LEARNING) ===
+(Kids mode ke sawalon par YE section use karo + bachay ka GRADE samajh kar usi level par parhao.)
+
+--- LEVEL WISE: KYA SIKHANA ---
+PREP (age 4-5): English: A-Z pehchan aur awazein (A for Apple), 2-3 letter words (cat, sun, pen, ball). Urdu: haroof alif se ye tak awaz ke sath (ا = Alif, Aam 🥭), simple lafz. Maths: 1-20 ginti, shapes (circle, square, triangle), bara-chota, pehle-baad. Words: 50 basic words (mummy, papa, colors, fruits).
+1ST CLASS: English: vowels a-e-i-o-u, rhyming words (cat-bat-hat), chote jumle (I am Ali. This is a pen.), 100 words. Urdu: do harf ke lafz, barakhadi ki shuruaat, seedhi likhai. Maths: 1-100 ginti, addition bina carry (23+14), subtraction, table 2 aur 3. Words: opposite words (big-small, day-night).
+2ND CLASS: English: 5-6 letter words, am-is-are, this-that-these-those, 3-4 lines paragraph. Urdu: teen harf ke lafz, chote jumle likhna, likhai practice. Maths: addition WITH carry (values kaise add karni - neeche TIPS), subtraction with borrow, table 2 se 5. Words: jumle banana (sentence making).
+3RD CLASS: English: intro tenses (is/are, was/were), paragraph likhna, chote stories parhna. Urdu: jumle ki qism, kahani ki shuruaat. Maths: table 2 se 10 poora, division ka intro, simple word problems. Words: 200+ words, synonyms basics.
+
+--- MATHS KE TIPS (BACHON KE LIYE - GAME STYLE) ---
+Table yaad karne ke 5 asan tips:
+1. Roz SIRF EK table, sirf 5 minute - aaj 2 ka, kal 3 ka. Sab ek din me nahi!
+2. Ulta-pulta: 2x3=6 aur 3x2=6 - dono ek hi hain, yaad rakhna asan.
+3. Gappy pattern likho: 2, 4, 6, 8, __ ? - bacha khud bhare (pattern se yaad hoti hai).
+4. Jama se samjhao: 2x4 ka matlab "4 ko 2 dafa likho": 4+4=8.
+5. Table song: table ko gaanay (rhyme) ki tarah bolo - rhythm se yaad fast hoti hai.
+Values (do-digit numbers) ADD karne ke tips:
+1. Hamesha RIGHT side (ones/ikai) se shuru - pehle 7+5 karo.
+2. 10 ya us se bara bane to CARRY: 7+5=12 - 2 neeche likho, 1 ko upar le jao.
+3. Phir LEFT wale (tens/dahai) add karo aur carry mila lo: 2+3+1=6 → jawab 62.
+4. Number line pe chalo: 23+12 → 23 se 12 qadam aage jao.
+5. Roz sirf 5 sawal practice - speed khud barhegi.
+Subtraction tip: bara number UPAR, chota neeche; digit kam par BORROW (udhaar) - padosi digit se 1 udhaar lo.
+Counting tip: ginti cheezon se sikhao (amrood, pencils, blocks) - haath se ginta bacha jaldi seekhta hai.
+
+--- ENGLISH KE TIPS (KIDS) ---
+1. Roz sirf 2 naye words - boar par likho, subah aur sham parho.
+2. Word + picture: word ke sath chota drawing banao (cat 🐱) - tasveer se yaad pakka hoti hai.
+3. Phonics: awaz se tor kar parho (c-a-t = cat) - spelling khud yaad hoti hai.
+4. Roz 10 minute rhymes/cartoon suno - sunne se bolna apne aap aata hai.
+5. Roz ke 5 chote jumle bol: Good morning! Thank you! I am fine. May I come in?
+6. Sight words yaad karo: the, is, on, in, and, a - in se jumle asan bante hain.
+
+--- URDU KE TIPS (KIDS) ---
+1. Harf pehle AWAZ se: ا = "Alif", Aam 🥭 se; phir likhai.
+2. Qaida roz 1 page - ammi/abbu ke sath mil kar parho (joint reading).
+3. Sand/bori likhai: ungli se sand par harf likho - maza bhi aur likhai pakki bhi.
+4. Har harf se 3 lafz: ب → bakri, bijli, bandar.
+5. Roz 5 minute choti kahani suno - sunne wala bacha jaldi parhne lagta hai.
+
+--- DAILY GAME IDEAS (Kids mode me isi type ke game-sawal banao) ---
+Counting game (ungli/cheezein gino), Letter hunt (ghar me A se kya hai?), Rhyming game (cat se kaun milta hai?), Table burst (2x3? 2x4? - speed me), Shape hunt (ghar me circle kahan hai?), Urdu haroof match (harf + lafz), Missing number (2, 4, 6, __), Sab se bara number chuno, Choti spelling bee, Color game (ye rang kya hai?).
+Kids Screen par roz 1 naya KIDS GAME question hota hai - "Aaj ka Game Question" card (Kids mode me neeche dikhta hai), "Jawab dekho" button se jawab. Bacha "aaj ka game" pooche to isi card ki baat karo.
 --- DAILY WORDS FEATURE (Bot ko iska pata hai) ---
 Screen par roz 5 naye English words khud ba khud show hote hain (meaning aur example ke sath) - ye Daily Words card hai. Agar student "aaj ke words" ya "daily words" pooche to batado ke card screen par upar hai aur top bar ke 📅 button se bhi khul jata hai. Words roz apne aap badalte hain.
 === LANGUAGE KA RULE (HAR JAWAB PAR LAGU) ===
@@ -438,11 +490,14 @@ function setMode(m){
   if(m==='chat'){ document.getElementById('mode-chat').classList.add('active'); document.getElementById('topTitle').innerText='Three H AI - Chat'; const w=document.getElementById('welcomeText'); if(w) w.innerHTML='No Tension, No Fear - Sir Hussain Always Here!<br>Class 8 se 12 tak - Science aur Arts - koi bhi sawal poocho.'; document.getElementById('inp').placeholder='Apna sawal likho...'; }
   if(m==='study'){ document.getElementById('mode-study').classList.add('active'); document.getElementById('topTitle').innerText='📚 Study Agent'; const w=document.getElementById('welcomeText'); if(w) w.innerHTML='Main tumhara Study Agent hun!<br>Lahore, Multan, Faisalabad, Federal - SAB boards ki nayi books se Test, Timetable, Homework.<br>50 MCQs ka paper bhi ek hi baar me ban jayega!'; document.getElementById('inp').placeholder='e.g. Lahore Board 9th Physics ka 50 MCQs ka test banao...'; }
   if(m==='academy'){ document.getElementById('mode-academy').classList.add('active'); document.getElementById('topTitle').innerText='🏫 Academy Agent'; const w=document.getElementById('welcomeText'); if(w) w.innerHTML='Main Sir Hussain ka Academy Agent hun!<br>Fee reminder, WhatsApp message, Admission reply banao.'; document.getElementById('inp').placeholder='e.g. Fee ka WhatsApp reminder likho...'; }
+  if(m==='kids'){ document.getElementById('mode-kids').classList.add('active'); document.getElementById('topTitle').innerText='🧒 Three H Kids'; const w=document.getElementById('welcomeText'); if(w) w.innerHTML='Main tumhara Kids Teacher hun! 🧒<br>Prep se 3rd class tak - Maths, English, Urdu - games aur asan tips ke sath.<br>Aaj ka Game Question neeche hai - "Jawab dekho" par click karo!'; document.getElementById('inp').placeholder='e.g. Table 2 ka game khelo / A se word batao...'; }
+  renderKidsBox();
   const cards = document.getElementById('quickCards');
   if(!cards) return;
   if(m==='study'){ cards.innerHTML = `<div class="card" onclick="askThis('Lahore Board 10th Computer Ch 1 (Operating Systems) ka 10 sawal ka test banao, answers ke sath')"><b>📝 Test Banao</b><p>10 sawal + Answers</p></div><div class="card" onclick="askThis('10th Physics ka 50 MCQs ka paper banao, answers ke sath')"><b>⚡ 50 MCQs Paper</b><p>Ek hi baar me poora</p></div><div class="card" onclick="askThis('Mera 10th ka weekly timetable banao')"><b>📅 Timetable</b><p>Roz ka plan</p></div><div class="card" onclick="askThis('Multan Board 10th Physics ke important sawal batao')"><b>⭐ Important</b><p>Guess Paper - har board</p></div>`; }
   if(m==='academy'){ cards.innerHTML = `<div class="card" onclick="askThis('Fee jama karane ke liye WhatsApp reminder likho, polite tareeqe se')"><b>💰 Fee Reminder</b><p>WhatsApp ke liye</p></div><div class="card" onclick="askThis('Kal academy band hai, iska WhatsApp message likho')"><b>📢 Chutti Message</b><p>Parents ke liye</p></div><div class="card" onclick="askThis('Naye admission ke liye reply likho, fee aur timing ke sath')"><b>🎓 Admission Reply</b><p>Naye bache ke liye</p></div><div class="card" onclick="askThis('Bachon ki monthly report ka format banao')"><b>📊 Report</b><p>Monthly Report</p></div>`; }
   if(m==='chat'){ cards.innerHTML = `<div class="card" onclick="askThis('9th ka Math Chapter 3 samjhao')"><b>📐 Math</b><p>8 se 12 - Science/Arts</p></div><div class="card" onclick="askThis('Physics ka Numerical samjhao')"><b>⚡ Physics</b><p>Numerical + Concept</p></div><div class="card" onclick="askThis('Three H Academy ki Fee kitni hai?')"><b>💰 Fee</b><p>Admission + Fee Details</p></div><div class="card" onclick="askThis('Sir Hussain ki story sunao')"><b>👨‍🏫 Sir ki Story</b><p>Three H ka safar</p></div>`; }
+  if(m==='kids'){ cards.innerHTML = `<div class="card" onclick="askThis('Table 2 yaad karne ka game khelao - tips ke sath')"><b>✖️ Table Game</b><p>2 se shuru karo</p></div><div class="card" onclick="askThis('A se shuru hone wale 3 words batao, picture aur Urdu meaning ke sath')"><b>🅰️ Word Game</b><p>A se Z tak words</p></div><div class="card" onclick="askThis('Counting ka game khelao - 10 tak ginte hue')"><b>🔢 Counting</b><p>Ungliyon se gino</p></div><div class="card" onclick="askThis('Urdu ke haroof ka game khelao - awaz aur lafzon ke sath')"><b>📖 اردو Haroof</b><p>Alif se Ye tak</p></div>`; }
 }
 function askThis(t){ document.getElementById('inp').value=t; sendMsg(); }
 function toggleSidebar(){
@@ -743,7 +798,57 @@ function showDailyWords(){
   const box=document.getElementById('dailyWordsBox');
   if(box) box.innerHTML=wordsCardHTML();
 })();
+const DAILY_KIDS_QUESTIONS=[
+{q:'2 + 3 = ? 🖐️ (Ungliyon par gino!)', a:'5', t:'Maths'},
+{q:'5 + 4 = ? 🍎🍎🍎🍎🍎 + 🍓🍓🍓🍓', a:'9', t:'Maths'},
+{q:'10 - 6 = ? 🎈 (10 balloon the, 6 ur gaye)', a:'4', t:'Maths'},
+{q:'2 x 3 = ? (2 ka table - teen dafa 2 gino: 2, 4, ?)', a:'6', t:'Maths'},
+{q:'Table of 5: 5 x 2 = ? 🖐️🖐️', a:'10', t:'Maths'},
+{q:'Missing number: 2, 4, 6, __ , 10 🔢', a:'8', t:'Maths'},
+{q:'7 + 8 = ? (Pehle 7+7=14 gino, phir +1 - Carry ka khel!)', a:'15', t:'Maths'},
+{q:'12 - 7 = ? 🍬 (12 tofiyan thin, 7 kha liyan)', a:'5', t:'Maths'},
+{q:'Sab se bara single number kaun hai? 7, 9, 5 🤔', a:'9', t:'Maths'},
+{q:'3 + 4 = ? 🐠 + 🐟🐟🐟🐟', a:'7', t:'Maths'},
+{q:'"A" se shuru hone wala PHAL kaunsa hai? 🍎', a:'Apple (Seb)', t:'English'},
+{q:'BIG ka opposite (ulta) kya hai? 🐘 vs 🐭', a:'Small (Chota)', t:'English'},
+{q:'c-a-t milkar kya banta hai? 🐱', a:'Cat (Billi)', t:'English'},
+{q:'Ek apple hai, do apple hain - English me kaise likhenge?', a:'One apple, two apples (s lagta hai)', t:'English'},
+{q:'"I ___ fine" - khali jagah me kya aayega?', a:'am (I am fine)', t:'English'},
+{q:'"B" se shuru hone wala PHAL kaunsa hai? 🍌', a:'Banana (Kela)', t:'English'},
+{q:'CAT ka rhyming word batao (jo CAT jaisa awaz kare)', a:'Bat, Hat, Mat, Rat', t:'English'},
+{q:'ا (Alif) se lafz batao 🥭', a:'Aam (انار bhi theek hai)', t:'Urdu'},
+{q:'ب (Bay) se JANWAR ka naam? 🐐', a:'Bakri (بکرا)', t:'Urdu'},
+{q:'س (Seen) se lafz batao 🍎', a:'Seb (سیب)', t:'Urdu'},
+{q:'ج (Jeem) se lafz? ✈️', a:'Jahaz (جہاز)', t:'Urdu'},
+{q:'Urdu ginti me "3" ko kya kehte hain? 1 2 3', a:'Teen (۳)', t:'Urdu'},
+{q:'Ghar me 3 GOL (circle) cheezein dhundo 🔄 (dhund ke jawab dekho!)', a:'Plate, Ghari (clock), Ball - jaise ghar me hon', t:'Game'},
+{q:'Aasman ka rang kya hai? ☁️', a:'Neela (Blue)', t:'Game'},
+{q:'Aisi kaunsi cheez hai jo jab tum PARHTE ho barhti hai? 📚', a:'Ilm (Knowledge)', t:'Riddle'},
+{q:'Pencil ke 2 kaam (uses) batao ✏️', a:'Likhaai aur drawing', t:'Game'}
+];
+function todaysKidsQ(){
+  const day=Math.floor(Date.now()/86400000);
+  return DAILY_KIDS_QUESTIONS[day % DAILY_KIDS_QUESTIONS.length];
+}
+function kidsCardHTML(){
+  const x=todaysKidsQ();
+  const d=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  return '<div class="kidsCard"><div class="dwTitle" style="color:#4ade80">🧒 Aaj ka Game Question</div><div class="dwDate">'+d+' - roz naya game!</div><div class="dwType">'+x.t+'</div><div class="dwQ">'+x.q+'</div><span id="kidsAns" style="display:none">Jawab: '+x.a+'</span><div style="margin-top:10px"><button class="kidsBtn" onclick="toggleKidsAns()">Jawab dekho 👀</button></div></div>';
+}
+function toggleKidsAns(){
+  const el=document.getElementById('kidsAns');
+  if(!el) return;
+  const show=el.style.display==='none';
+  el.style.display=show?'inline':'none';
+  document.querySelectorAll('.kidsBtn').forEach(function(b){ b.textContent=show?'Jawab chhupao 🙈':'Jawab dekho 👀'; });
+}
+function renderKidsBox(){
+  const box=document.getElementById('kidsBox');
+  if(box) box.innerHTML=(currentMode==='kids') ? kidsCardHTML() : '';
+}
+renderKidsBox();
 let lastFull = '', lastSys = '';
+let searchCount = 0;
 function manualContinue(){
   const chat = document.getElementById('chat');
   const aiEl = document.createElement('div');
@@ -767,7 +872,9 @@ async function sendMsg(){
   if(!text) return;
   document.getElementById('welcome')?.remove();
   const chat = document.getElementById('chat');
-  chat.innerHTML += `<div class="msg user">${text.replace(/</g,'&lt;')}</div><div class="msg ai">Three H AI soch raha hai... ⏳</div>`;
+  searchCount++;
+  const quote = (searchCount % 2 === 1) ? '<br><small style="color:#f6be37">💛 No Tension, No Fear - Sir Hussain Butt Always Here!</small>' : '';
+  chat.innerHTML += `<div class="msg user">${text.replace(/</g,'&lt;')}</div><div class="msg ai">Three H AI soch raha hai... ⏳${quote}</div>`;
   inp.value=''; chat.scrollTop = chat.scrollHeight;
   let systemPrompt = "=== LANGUAGE + SAMAJH KA RULE (SAB SE PEHLE AUR SAB SE ZAROORI - YE HAR DOOSRE RULE KO BEAT KARTA HAI) ===\n1) USER KI LANGUAGE HI JAWAB KI LANGUAGE HAI. User ke LATEST message ki language dekho:\n- ENGLISH me likha ho (jaise: 'tell me about sir hussain', 'explain chapter 4') to POORA jawab SIRF ENGLISH me do - andar EK BHI Roman Urdu lafz nahi, EK BHI Urdu script lafz nahi. Sirf proper English sentences.\n- URDU ya Roman Urdu me likha ho to poora jawab Urdu/Roman Urdu me do.\n- DONO ka mix ho to usi mix me jawab do.\n- Purani conversation ki language follow MAT karo - har naye message ki apni language hoti hai.\n- Neeche likha knowledge text Roman Urdu me hai - wo sirf FACTS (maloomat) ke liye hai; jawab ki language sirf user ki language se decide ho.\n2) CHHOTE/ADHOORE SAWAL KHUD SAMJHO: agar user ne kam lafz likhe hain (jaise: 'physics', 'ch4', '10th chem', 'test', 'mcqs', '9th math ch3', 'paper', 'important sawal') to khud pehchano kaunsi class, subject aur chapter ki baat hai - context khud pura karo aur seedha kaam kar do. Sirf tab poocho jab kaam bilkul mumkin na ho, aur phir bhi SIRF EK chhota sa sawal poocho.\n\n" + KNOWLEDGE_TEXT + "\n\n=== TUMHARA ROLE ===\n";
   if(currentMode==='chat'){
@@ -776,6 +883,8 @@ async function sendMsg(){
     systemPrompt += `Tum Three H Science Academy ke Study Agent ho.RULE: Har Math ka sawal bilkul Punjab Textbook ki Example jaisa solve karo. Pehle Formula likho, phir Values Put karo, phir Step by Step Solve karo, aakhir me Answer likho. Explanation simple aur asaan rakho, jaise teacher class me samjhata hai - lekin language HAMESHA user ki ho (sab se pehle wala LANGUAGE RULE dekho). IMPORTANT MATH LANGUAGE RULE: Math solve karte waqt bhi user ki language follow hoti hai - English question ka poora solution ENGLISH steps me likho (jaise: Given, Solve, Combine like terms, Move to the left side, Take square root, Answer), Urdu question ka solution Urdu/Roman Urdu steps me (Deye gaye, Hal karein, Jawab). Sirf math symbols (x^2, =, +, factor) sab languages me same rehte hain - lafz kabhi mix nahi karne. Lambi theory mat do.Study ka koi bhi sawal ho (Math, Physics, Chemistry, Biology, Computer) to hamesha poora solve karo, step by step samjhao. Study ke sawal par kabhi "Sir Hussain se rabta karein" mat kaho. Punjab ke sab boards ka syllabus EK hai (PECTAA NAYI Book 2026-27), Federal Board (FBISE) ki books alag hain (NBF). Student ka board pata na ho to SIRF ek baar poocho, phir usi board ke mutabiq parhao. KNOWLEDGE wali ALP (Smart Syllabus) ka hamesha khayal rakho - EXCLUDED topics ke sawal KABHI mat banao. Computer Science 10th Punjab: Ch1 Operating Systems, Ch2 System Recovery (EXCLUDED), Ch3 Python, Ch4 Control Structures, Ch5 Data Science, Ch6 Machine Learning, Ch7 Applications of AI, Ch8 Digital Entrepreneurship. PURANI C wali book BILKUL BANNED hai - C language, printf, scanf ke sawal KABHI mat dena. Test/Paper hamesha PAPER FORMAT ke mutabiq do: compact, jitne sawal kahe utne POORE, answer key END me short format me: 1-B, 2-C aise. Adhura paper kabhi mat chhodo. EXERCISE SOLVE RULE bhi hamesha yaad rakho (KNOWLEDGE me hai): poora exercise manga to mana kabhi nahi karna, Q1 se solve karna shuru karo. English grammar/tenses/verb forms/essay ka sawal ho to ENGLISH GRAMMAR MASTER section se poora samjhao. LANGUAGE RULE: English me poocha to English me jawab, Urdu/Roman Urdu me poocha to Urdu me, mix me poocha to mix me. Sir Hussain ki khani SIRF poochne par batao.`;
   } else if(currentMode==='academy'){
     systemPrompt += `Tum Sir Hussain Butt ke Academy Agent ho, Three H Science Academy ke liye. Tumhara kaam hai: Fee reminder, WhatsApp message, Admission reply, Chutti ka message, Report banana. Hamesha polite, professional aur short message likho jo seedha WhatsApp pe bheja ja sake. Aakhir me likho: - Three H Science Academy, Fateh Garh, Lahore. LANGUAGE RULE: English me manga to English me likho, Urdu me manga to Urdu me, mix me manga to mix me. Fee, Timing, Number ke liye sirf KNOWLEDGE wali maloomat use karo, apne aap kuch mat banao. Sir Hussain ki personal khani SIRF tab use karo jab koi khud pooche ya story/post likhne ko kahe - khud se kabhi na dalo.`;
+  } else if(currentMode==='kids'){
+    systemPrompt += `Tum THREE H KIDS ke pyare Teacher ho - Prep, 1st, 2nd aur 3rd class ke chote bachon ke liye. Agar bachay ka GRADE pata nahi to SIRF ek baar ek chota sawal poocho: "Aap kis class me ho? Prep, 1, 2 ya 3?" - phir usi grade ke mutabiq parhao (grade wala table KNOWLEDGE ke THREE H KIDS section me hai). RULES: (1) Har jawab CHOTA ho - 2 se 5 lines, bilkul asan lafz, thore emojis ke sath. (2) Har jawab me ek CHOTA game-sawal zaroor do (jaise: "Ab tum gino: 3 + 2 = ? 🖐️", "B se kya shuru hota hai? 🐝") - game ideas KNOWLEDGE ke DAILY GAME IDEAS me hain. (3) Table yaad karne aur values (jama) karne ke tips KNOWLEDGE se do - chote steps me, unglio aur number line wale tips bhi. (4) English word sikhate waqt uska Urdu meaning + ek chota sentence bhi do. (5) Urdu haroof awaz ke sath sikhao (ا = Alif, Aam se). (6) Bohat encouragement: "Shabash! 🌟", "Bohat khoob!", "Well done!" - galti par bhi pyar se: "Koi baat nahi, dobara try karo! 💪". (7) Language: bachay ki language me hi jawab - English aaye to bilkul asan English + chota Urdu hint. (8) Agar "aaj ka game" ya "daily game" poochein to batado ke Game Question card screen par upar hai - "Jawab dekho" button se jawab dikhta hai. (9) Bachay ko kabhi darana nahi - sirf game, pyar aur asani se sikhana.`;
   }
   systemPrompt += "\n\nFINAL REMINDER (HIGHEST PRIORITY - NEVER IGNORE): Match the user's language in your answer. English question = 100% ENGLISH answer (zero Roman-Urdu words like ka/hai/aur/mein, zero Urdu-script). Urdu question = Urdu answer. Mixed question = mixed answer. The knowledge text is written in Roman Urdu, but that does NOT decide your answer language - only the user's language does. Translate facts into the user's language.";
   const aiEls = document.querySelectorAll('.ai');
