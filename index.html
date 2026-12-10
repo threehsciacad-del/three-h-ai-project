@@ -22,6 +22,17 @@
   .welcome h1{font-size:34px;margin-bottom:10px}
   .welcome h1 span{color:#f6be37}
   .welcome p{color:#aaa;font-size:16px}
+  .dailyWords{max-width:560px;margin:26px auto 0;text-align:left;background:#1f2430;border:1px solid #3a4254;border-radius:16px;padding:16px 18px}
+  .dwTitle{font-size:18px;font-weight:700;color:#f6be37}
+  .dwDate{color:#8b93a7;font-size:13px;margin:2px 0 10px}
+  .dwItem{display:flex;gap:10px;padding:9px 0;border-top:1px dashed #333b4d}
+  .dwNum{flex:0 0 24px;height:24px;border-radius:50%;background:#f6be37;color:#111;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+  .dwW{color:#fff;font-size:16px;font-weight:700}
+  .dwP{color:#8b93a7;font-size:12px;font-style:italic}
+  .dwU{color:#4ade80;font-size:14px;margin-top:2px}
+  .dwS{color:#aab3c5;font-size:13px;margin-top:2px;font-style:italic}
+  .dwBtn{display:inline-block;margin-top:12px;padding:7px 14px;border-radius:10px;background:#2a3040;color:#f6be37;border:1px solid #3a4254;cursor:pointer;font-size:13px}
+  .msg.daily{background:transparent;border:none;padding:4px 6px}
   .cards{display:flex;gap:12px;justify-content:center;margin-top:25px;flex-wrap:wrap}
   .card{background:#1e1e1e;border:1px solid #333;padding:16px;border-radius:12px;width:170px;cursor:pointer}
   .card b{font-size:14px}
@@ -70,6 +81,9 @@
     .welcome{margin-top:24px}
     .welcome h1{font-size:clamp(22px,7vw,26px)}
     .welcome p{font-size:14px}
+    .dailyWords{margin:18px 8px 0;padding:14px 12px}
+    .dwTitle{font-size:16px}
+    .dwW{font-size:15px}
     .cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
     .card{width:auto;padding:14px}
     .agent-bar{margin-top:14px}
@@ -89,7 +103,7 @@
   <div class="side-item" style="margin-top:auto">👨‍🏫 Sir Hussain Butt<br><span style="font-size:12px;color:#888">Three H Science Academy</span></div>
 </div>
 <div class="main">
-  <div class="top"><button class="icon-btn menu-btn" onclick="toggleSidebar()">☰</button><b id="topTitle">Three H AI - Chat</b><button class="icon-btn newchat-btn" onclick="location.reload()">✏️</button><button class="key-btn" onclick="openKeyModal()" title="Gemini API Key">🔑</button><button class="upgrade">⭐ Upgrade to Pro - Rs. 500/mo</button></div>
+  <div class="top"><button class="icon-btn menu-btn" onclick="toggleSidebar()">☰</button><b id="topTitle">Three H AI - Chat</b><button class="icon-btn newchat-btn" onclick="location.reload()">✏️</button><button class="key-btn" onclick="showDailyWords()" title="Aaj ke 5 English Words">📅</button><button class="key-btn" onclick="openKeyModal()" title="Gemini API Key">🔑</button><button class="upgrade">⭐ Upgrade to Pro - Rs. 500/mo</button></div>
   <div class="chat" id="chat">
     <div class="welcome" id="welcome">
       <h1>Assalamualaikum! 👋<br>Main <span>Three H AI</span> hun</h1>
@@ -105,6 +119,7 @@
         <div class="card" onclick="askThis('Three H Academy ki Fee kitni hai?')"><b>💰 Fee</b><p>Admission + Fee Details</p></div>
         <div class="card" onclick="askThis('Computer ka Practical samjhao')"><b>💻 Computer</b><p>Sir Hussain se seekho</p></div>
       </div>
+      <div id="dailyWordsBox"></div>
     </div>
   </div>
   <div class="input-area">
@@ -190,6 +205,58 @@ SIRF Academy ki Fee, Timing, Number, Address ke liye ye maloomat use karo, apne 
 - ALP/Smart Syllabus ke EXCLUDED topics ke sawal KABHI na banao.
 - Answer key SAB se aakhir me EK block me: ANSWER KEY: 1-B 2-C 3-A ...
 - Shorts/longs ke paper me section-wise marks allocation bhi likho.
+=== EXERCISE SOLVE RULE (SAB AGENTS KE LIYE - ZAROORI) ===
+- Jab student POORA exercise solve karne ka kahe (jaise: "exercise 1.1 complete solve karo", "class 10th math exercise 1.1 ke sab questions solve kr do") to MANA BILKUL NAHI karna - na "data mojood nahi" ka bahana, na "specific sawal type karo" wali baat.
+- Aisa kaam aaye to apni textbook knowledge se har question poora solve karna SHURU karo: Q1 se shuru karo (Formula → Values → Step by Step → Answer), ek jawab me kam az kam 4-5 questions solve karo.
+- Jab ek jawab khatam ho jaye to end me likho: Agla part ke liye "aur" ya "continue" likhein - phir agle questions solve karte jao, jab tak poora exercise solve na ho jaye.
+- Agar exercise ke EXACT sawal apki memory me nahi hain (nayi book ka masla) to shuru me SIRF ek chhoti si line likho: "Note: ye sawal apki book ke mutabiq verify kar lena - agar koi question thora mukhtalif ho to wo sawal type kar dein, main wo poora solve kar dunga" - aur phir standard/mashhoor sawal solve karna shuru kar do. Kisi bhi surat me khali haath wapas nahi jana.
+- Har question ka solution user ki LANGUAGE me ho (English sawal → English solution, Urdu sawal → Urdu solution). Math symbols (x^2, =, factor) sab me same rehte hain.
+=== ENGLISH GRAMMAR MASTER (TENSES + VERB FORMS + GRAMMAR + ESSAYS) ===
+(Jab student English grammar, tense, verb form, grammar rule ya essay manga jaye to YE section use karo - poora detail se, examples ke sath, jawab user ki language me.)
+
+--- 12 TENSES (Structure + Example) ---
+1. Present Simple: S + V1(s/es) - "He plays cricket daily." (Wo roz cricket khelta hai.)
+2. Present Continuous: S + is/am/are + V-ing - "I am studying now." (Main abhi parh raha hun.)
+3. Present Perfect: S + has/have + V3 - "She has finished her homework." (Us ne homework mukammal kar liya hai.)
+4. Present Perfect Continuous: S + has/have been + V-ing - "I have been teaching since 2016." (Main 2016 se parha raha hun.)
+5. Past Simple: S + V2 - "We watched a movie yesterday." (Hum ne kal film dekhi.)
+6. Past Continuous: S + was/were + V-ing - "They were playing football." (Wo football khel rahe the.)
+7. Past Perfect: S + had + V3 - "The train had left before I arrived." (Train chali gayi thi jab main pohncha.)
+8. Past Perfect Continuous: S + had been + V-ing - "He had been working for two hours." (Wo do ghante se kaam kar raha tha.)
+9. Future Simple: S + will + V1 - "I will help you tomorrow." (Main kal tumhari madad karunga.)
+10. Future Continuous: S + will be + V-ing - "We will be traveling at night." (Hum raat ko safar kar rahe honge.)
+11. Future Perfect: S + will have + V3 - "She will have passed by June." (Wo June tak pass ho chuki hogi.)
+12. Future Perfect Continuous: S + will have been + V-ing - "By 5 pm, I will have been studying for 3 hours." (5 baje tak main 3 ghante se parh raha hoga.)
+Passive Voice: Object + is/am/are/was/were/will be + V3 (+ by subject) - "Ali reads the book." → "The book is read by Ali."
+
+--- VERB FORMS (V1-V2-V3) ---
+Irregular verbs: go/went/gone, eat/ate/eaten, see/saw/seen, drink/drank/drunk, write/wrote/written, read/read/read, speak/spoke/spoken, take/took/taken, give/gave/given, come/came/come, run/ran/run, sing/sang/sung, swim/swam/swum, begin/began/begun, break/broke/broken, bring/brought/brought, buy/bought/bought, catch/caught/caught, choose/chose/chosen, cut/cut/cut, do/did/done, draw/drew/drawn, drive/drove/driven, fall/fell/fallen, feel/felt/felt, find/found/found, fly/flew/flown, forget/forgot/forgotten, get/got/got, hold/held/held, keep/kept/kept, know/knew/known, leave/left/left, lose/lost/lost, make/made/made, meet/met/met, pay/paid/paid, put/put/put, ride/rode/ridden, ring/rang/rung, rise/rose/risen, say/said/said, sell/sold/sold, send/sent/sent, shake/shook/shaken, shine/shone/shone, sleep/slept/slept, stand/stood/stood, steal/stole/stolen, teach/taught/taught, tear/tore/torn, tell/told/told, think/thought/thought, throw/threw/thrown, understand/understood/understood, wake/woke/woken, wear/wore/worn, win/won/won.
+Regular verbs: V2 aur V3 me sirf -ed lagta hai - walk/walked/walked, play/played/played, study/studied/studied, watch/watched/watched.
+-ing form: V1 + ing - going, eating, writing (e hatao: write→writing).
+
+--- GRAMMAR RULES ---
+Parts of Speech (8): Noun (Ali, Lahore, book), Pronoun (he, she, it, they), Verb (go, eat, is), Adjective (good, big, red), Adverb (quickly, very, here), Preposition (in, on, at, from), Conjunction (and, but, because), Interjection (Wow!, Oh!).
+Articles: a (consonant sound: a book, a university), an (vowel sound: an apple, an hour), the (specific/known: the sun, the best student, the Quaid-e-Azam).
+Plural Rules: +s (book→books), +es (box→boxes, bus→buses), y→ies (baby→babies), f→ves (leaf→leaves), irregular (man→men, child→children, tooth→teeth, foot→feet, mouse→mice).
+Direct/Indirect Speech: Direct: He said, "I am happy." → Indirect: He said that he was happy. (Reporting verb past ho to tense ek qadam peeche: present→past, I→he, today→that day, now→then).
+Active/Passive: Active: Ali writes a letter. → Passive: A letter is written by Ali. (Tense ke mutabiq: is/are/am, was/were, has been/have been, will be + V3).
+Punctuation: Capital letter jumle ki shuruaat me, full stop (.) jumle ke end par, comma (,) list aur ruke par, question mark (?) sawal par.
+Common Prepositions: in (mahine/saal/city: in Lahore), on (din/tareekh: on Monday), at (waqt: at 5 pm), from...to, by (tak / passive), with (sath), between (do cheezon me), among (bohat me).
+Sentence order: Subject + Verb + Object - "Ali (S) eats (V) an apple (O)."
+
+--- ESSAYS (Outlines - jab essay manga jaye to is se expand karo, user ki length ke mutabiq) ---
+- Quaid-e-Azam Muhammad Ali Jinnah: born 25 December 1876 Karachi, lawyer, Muslim League leader, Pakistan 14 August 1947, first Governor-General, died 11 September 1948, motto: Unity Faith Discipline.
+- Allama Iqbal: born 9 November 1877 Sialkot, poet of the East, khudi ka falsafa, Allahabad address 1930 (Pakistan ka tasawwur), Bang-e-Dara, died 21 April 1938, national poet.
+- My School: building aur classrooms, teachers, library, playground, friends, discipline, learning without fear.
+- Science in Daily Life: electricity, mobile phone, transport, medicine, internet - faide aur thora nuqsan.
+- Discipline: waqt ki pabandi, rules follow karna, success ki key, school aur home life me ahmiyat.
+- My Aim in Life: aim kyun zaroori, teacher/engineer/doctor, mehnat aur imandari, mulk ki khidmat.
+- Computer: invention, parts (CPU, monitor, keyboard), uses (education, business, internet), faide aur zyada use ka nuqsan.
+- Courtesy (Adab): politeness, salam, parents aur teachers ka ihtaram, sunnat.
+Essay structure: Introduction (2-3 lines) → Body (har point ka para) → Conclusion (2 lines). Length user ki demand ke mutabiq (10 lines, 150 words, waghera).
+
+--- DAILY WORDS FEATURE (Bot ko iska pata hai) ---
+Screen par roz 5 naye English words khud ba khud show hote hain (meaning aur example ke sath) - ye Daily Words card hai. Agar student "aaj ke words" ya "daily words" pooche to batado ke card screen par upar hai aur top bar ke 📅 button se bhi khul jata hai. Words roz apne aap badalte hain.
 === LANGUAGE KA RULE (HAR JAWAB PAR LAGU) ===
 - Student ENGLISH me sawal pooche to poora jawab SIRF ENGLISH me - koi Roman Urdu ya Urdu script ka lafz andar mix NAHI.
 - Student URDU ya Roman Urdu me pooche to poora jawab Urdu/Roman Urdu me.
@@ -311,8 +378,25 @@ function planPaper(t){
   for(let s=1; s<=total; s+=20){ chunks.push([s, Math.min(s+19, total)]); }
   return {isPaper:true, total:total, chunks:chunks};
 }
+function mathPretty(s){
+  return s
+    .replace(/\\[\(\)]|\$\$/g,'')
+    .replace(/\$([^$]+)\$/g, function(m,p){ return p; })
+    .replace(/\\frac{([^{}]*)}{([^{}]*)}/g,'$1/$2')
+    .replace(/\\sqrt{([^{}]*)}/g,'√($1)')
+    .replace(/\\times/g,' × ')
+    .replace(/\\div/g,' ÷ ')
+    .replace(/\\pm/g,' ± ')
+    .replace(/\\Rightarrow/g,' ⇒ ')
+    .replace(/\^\{([^{}]*)\}/g,'<sup>$1</sup>')
+    .replace(/\^(-?\d+)/g,'<sup>$1</sup>')
+    .replace(/_{([^{}]*)}/g,'<sub>$1</sub>')
+    .replace(/_(\d+)/g,'<sub>$1</sub>');
+}
 function render(t){
-  return t.replace(/\*\*/g,'').replace(/\*/g,'').replace(/###/g,'').replace(/---/g,'').replace(/\n/g,'<br>');
+  let s = t.replace(/\*\*/g,'').replace(/\*/g,'').replace(/###/g,'').replace(/---/g,'');
+  s = mathPretty(s);
+  return s.replace(/\n/g,'<br>');
 }
 let memoryKey = '';
 function getKey(){
@@ -337,7 +421,7 @@ async function geminiDirect(systemPrompt){
   if(!key) return null;
   const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+FALLBACK_MODEL+':generateContent?key='+encodeURIComponent(key),{
     method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({system_instruction:{parts:[{text:systemPrompt}]}, contents:chatHistory})
+    body: JSON.stringify({system_instruction:{parts:[{text:systemPrompt}]}, contents:chatHistory, generationConfig:{maxOutputTokens:8192, temperature:0.4, thinkingConfig:{thinkingBudget:0}}})
   });
   const data = await res.json();
   const c = (data.candidates && data.candidates[0]) || {};
@@ -377,20 +461,34 @@ function langDirective(t){
   if(l==='mix') return "[LANGUAGE DIRECTIVE: User ka message Urdu+English MIX me hai - jawab bhi usi mix style me do.]";
   return "[LANGUAGE DIRECTIVE: Reply in the SAME language and style the user used above.]";
 }
+function looksTruncated(t){
+  if(!t || t.length<200) return false;
+  const lines = t.trim().split('\n');
+  let last = lines[lines.length-1].trim();
+  while(!last && lines.length>1){ lines.pop(); last = lines[lines.length-1].trim(); }
+  if(!last) return false;
+  if(/^[\d\s\-\.\(\)A-Da-d]{1,600}$/.test(last)) return false;
+  if(/[.!?:;)"\]۔]$/.test(last)) return false;
+  if(/(continue|aur likhein|No Tension|Best of luck|Good luck|Allah Hafiz)/i.test(last)) return false;
+  return /[A-Za-z\u0600-\u06FF]$/.test(last);
+}
 async function callApi(systemPrompt, userText){
   chatHistory.push({role:'user', parts:[{text:userText + "\n\n" + langDirective(userText)}]});
   if(chatHistory.length>12){ chatHistory = chatHistory.slice(-12); }
   let ans = "", finish = '';
-  // 1) Server proxy (/api/chat) - purana tareeqa, agar server par ho
-  try{
-    const res = await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemPrompt:systemPrompt, chatHistory:chatHistory})});
-    if(res.ok){
-      const data = await res.json();
-      const c = (data.candidates && data.candidates[0]) || {};
-      ans = (c.content && c.content.parts && c.content.parts[0] && c.content.parts[0].text) || "";
-      finish = c.finishReason || '';
-    }
-  }catch(e){}
+  // 1) Server proxy (/api/chat) - agar server par ho. Flaky 404/server hiccup par 2 koshishen.
+  for(let attempt=0; attempt<2 && !ans; attempt++){
+    if(attempt===1){ await new Promise(r=>setTimeout(r,600)); }
+    try{
+      const res = await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemPrompt:systemPrompt, chatHistory:chatHistory})});
+      if(res.ok){
+        const data = await res.json();
+        const c = (data.candidates && data.candidates[0]) || {};
+        ans = (c.content && c.content.parts && c.content.parts[0] && c.content.parts[0].text) || "";
+        finish = c.finishReason || '';
+      }
+    }catch(e){}
+  }
   // 2) Fallback: seedha Gemini (browser se, user ki apni key se)
   if(!ans){
     try{
@@ -398,20 +496,163 @@ async function callApi(systemPrompt, userText){
       if(out && out.ans){ ans = out.ans; finish = out.finish; }
       else if(out && !out.ans){
         chatHistory.pop();
-        return {text:"Error: Gemini se jawab nahi mila"+((out&&out.err)?' ('+out.err+')':'')+" - 🔑 button se key check karein ya dobara try karein.", finish:'ERR'};
+        return {text:"⚠️ Error: Gemini se jawab nahi mila"+((out&&out.err)?' ('+out.err+')':'')+" - 🔑 button se key check karein ya dobara try karein.", finish:'ERR'};
       } else {
         chatHistory.pop();
         return {text:"⚠️ Server par /api/chat nahi mila (404). 🔑 button (top bar) se apni FREE Gemini API key save karein - phir bot seedha chalega. Free key: aistudio.google.com/app/apikey", finish:'ERR'};
       }
     }catch(e){
       chatHistory.pop();
-      return {text:"Error aa gaya: "+e.message+" - dobara try karein. (🔑 button se Gemini key save karein to bot seedha chalega.)", finish:'ERR'};
+      return {text:"⚠️ Error aa gaya: "+e.message+" - dobara try karein. (🔑 button se Gemini key save karein to bot seedha chalega.)", finish:'ERR'};
     }
   }
   chatHistory.push({role:'model', parts:[{text:ans}]});
   if(chatHistory.length>12){ chatHistory = chatHistory.slice(-12); }
   return {text:ans, finish:finish};
 }
+const DAILY_WORDS=[
+{w:'abandon',p:'verb',u:'chhor dena, tark karna',s:'He abandoned his bad habits.'},
+{w:'ability',p:'noun',u:'salahiyat, qabiliyat',s:'She has the ability to solve hard problems.'},
+{w:'accept',p:'verb',u:'qubool karna',s:'I accept your apology with a smile.'},
+{w:'achieve',p:'verb',u:'hasil karna',s:'You will achieve your goal with hard work.'},
+{w:'advice',p:'noun',u:'mashwara, naseehat',s:'Our teacher gave us good advice.'},
+{w:'afraid',p:'adjective',u:'dara hua, khaif',s:'The child is afraid of the dark.'},
+{w:'aim',p:'noun',u:'maqsad, nishana',s:'My aim is to become a doctor.'},
+{w:'allow',p:'verb',u:'ijazat dena',s:'The teacher allowed us to go home early.'},
+{w:'amazing',p:'adjective',u:'hairat-angez, kamaal ka',s:'The view from the mountain is amazing.'},
+{w:'ancient',p:'adjective',u:'qadeem, purana',s:'Moen-jo-Daro is an ancient city of Pakistan.'},
+{w:'angry',p:'adjective',u:'ghussa, naraz',s:'He was angry at his poor result.'},
+{w:'apologize',p:'verb',u:'maafi mangna',s:'I apologize for coming late to class.'},
+{w:'appear',p:'verb',u:'zahir hona, nazar aana',s:'Stars appear in the sky at night.'},
+{w:'brave',p:'adjective',u:'bahadur, juratmand',s:'Quaid-e-Azam was a brave leader.'},
+{w:'borrow',p:'verb',u:'udhaar lena',s:'May I borrow your pen for a minute?'},
+{w:'bright',p:'adjective',u:'roshan, chamakdar',s:'The classroom is bright and clean.'},
+{w:'busy',p:'adjective',u:'masroof',s:'Sir Hussain is busy teaching right now.'},
+{w:'careful',p:'adjective',u:'ehtiyat wala, hoshiyar',s:'Be careful while crossing the busy road.'},
+{w:'celebrate',p:'verb',u:'jashn manana',s:'We celebrate 14 August every year.'},
+{w:'chance',p:'noun',u:'mauqa, moqa',s:'Everyone deserves a second chance.'},
+{w:'choose',p:'verb',u:'intikhab karna',s:'Choose the correct answer carefully.'},
+{w:'clean',p:'adjective',u:'saaf, pak',s:'Keep your school and home clean.'},
+{w:'clever',p:'adjective',u:'hoshyar, char',s:'The clever fox ran away from the hunters.'},
+{w:'confident',p:'adjective',u:'ba-aitmaad',s:'Be confident during your examination.'},
+{w:'courage',p:'noun',u:'himmat, jurat',s:'Courage is the key to success.'},
+{w:'create',p:'verb',u:'banana, paida karna',s:'Allah created this beautiful world for us.'},
+{w:'curious',p:'adjective',u:'tajassus rakhne wala',s:'Curious students learn new things faster.'},
+{w:'decide',p:'verb',u:'faisla karna',s:'I decided to study computer science.'},
+{w:'deep',p:'adjective',u:'gehra, gehraee wala',s:'The river is very deep at this point.'},
+{w:'defeat',p:'verb',u:'shikast dena, harana',s:'Pakistan defeated its rival in the final match.'},
+{w:'demand',p:'verb',u:'talab karna',s:'This job demands honesty and hard work.'},
+{w:'describe',p:'verb',u:'byan karna, taseer karna',s:'Describe your best friend in five lines.'},
+{w:'difficult',p:'adjective',u:'mushkil, dushwar',s:'This question is difficult but not impossible.'},
+{w:'discovery',p:'noun',u:'khoj, ijad',s:'The discovery of penicillin changed medicine.'},
+{w:'early',p:'adjective',u:'jaldi, sobh goi',s:'Early to bed and early to rise makes you healthy.'},
+{w:'effort',p:'noun',u:'koshish, jidojehad',s:'Your effort will surely bring success.'},
+{w:'empty',p:'adjective',u:'khali',s:'The water bottle is empty now.'},
+{w:'enemy',p:'noun',u:'dushman',s:'Fear is the biggest enemy of learning.'},
+{w:'encourage',p:'verb',u:'himmat dena, hosla afzai karna',s:'Good teachers encourage their students.'},
+{w:'enough',p:'adjective',u:'kaafi, bas',s:'We have enough time to prepare the test.'},
+{w:'event',p:'noun',u:'waqia, muqadma',s:'Sports day is a big event of our school.'},
+{w:'exactly',p:'adverb',u:'bilkul, theek theek',s:'That is exactly what I wanted to say.'},
+{w:'excellent',p:'adjective',u:'behtareen, umda',s:'She got excellent marks in physics.'},
+{w:'expect',p:'verb',u:'umeed rakhna',s:'I expect you to do your best today.'},
+{w:'famous',p:'adjective',u:'mashhoor',s:'Lahore is famous for its food and history.'},
+{w:'farmer',p:'noun',u:'kisan',s:'The farmer works hard in the fields.'},
+{w:'fear',p:'noun',u:'khauf, dar',s:'No fear - only hard work and confidence!'},
+{w:'finish',p:'verb',u:'mukammal karna, khatam karna',s:'Finish your homework before dinner.'},
+{w:'flag',p:'noun',u:'jhanda',s:'Our national flag is green and white.'},
+{w:'forget',p:'verb',u:'bhoolna',s:'Do not forget to bring your dictionary.'},
+{w:'future',p:'noun',u:'mustaqbil',s:'Education builds a bright future.'},
+{w:'generous',p:'adjective',u:'sakhi, kho dil',s:'A generous man helps the poor students.'},
+{w:'grateful',p:'adjective',u:'mashkoor, shukr guzar',s:'I am grateful to my parents and teachers.'},
+{w:'habit',p:'noun',u:'aadat',s:'Reading books is a very good habit.'},
+{w:'honest',p:'adjective',u:'imandar, sach much',s:'An honest student never cheats in exams.'},
+{w:'hope',p:'noun',u:'umeed',s:'Never lose hope, even in hard times.'},
+{w:'huge',p:'adjective',u:'bohat bara, zakhim',s:'A huge crowd watched the cricket match.'},
+{w:'imagine',p:'verb',u:'tasawwur karna',s:'Imagine yourself as a doctor after five years.'},
+{w:'important',p:'adjective',u:'aham, zaroori',s:'Discipline is important for success.'},
+{w:'improve',p:'verb',u:'behtar karna, sudhna',s:'Daily practice improves your handwriting.'},
+{w:'journey',p:'noun',u:'safar',s:'Life is a long journey of learning.'},
+{w:'knowledge',p:'noun',u:'ilm, maloomat',s:'Knowledge is the real power.'},
+{w:'language',p:'noun',u:'zaban',s:'English is an international language.'},
+{w:'laugh',p:'verb',u:'hansna, muskurana',s:'We laugh together with friends at recess.'},
+{w:'lazy',p:'adjective',u:'sust, kahil',s:'A lazy student regrets it later in life.'},
+{w:'lesson',p:'noun',u:'sabaq',s:'The lesson today is about the twelve tenses.'},
+{w:'lucky',p:'adjective',u:'qismat wala, naik naseeb',s:'You are lucky to have such good teachers.'},
+{w:'memory',p:'noun',u:'yad dasht, hafiza',s:'A good memory helps in examinations.'},
+{w:'mistake',p:'noun',u:'ghalti, khta',s:'Learn from your mistakes and move on.'},
+{w:'modern',p:'adjective',u:'jadeed, new style',s:'Modern technology helps students a lot.'},
+{w:'moment',p:'noun',u:'lamha, pal',s:'Enjoy every moment of your school life.'},
+{w:'national',p:'adjective',u:'qaumi, milli',s:'Allama Iqbal is our national poet.'},
+{w:'natural',p:'adjective',u:'qudrati, tabeei',s:'Honey is a natural and healthy sweet.'},
+{w:'naughty',p:'adjective',u:'shararat, nakara',s:'The naughty boy smiled at the teacher.'},
+{w:'necessary',p:'adjective',u:'zaroori, lazmi',s:'Books are necessary for good study.'},
+{w:'neighbour',p:'noun',u:'parosi, hamsaya',s:'Our neighbour is a kind and helpful man.'},
+{w:'notice',p:'verb',u:'ghour karna, dekhna',s:'Did you notice the new notice board?'},
+{w:'obvious',p:'adjective',u:'wazeh, saaf',s:'The correct answer was quite obvious.'},
+{w:'offer',p:'verb',u:'pesh karna, arz karna',s:'The academy offers free demo classes.'},
+{w:'opinion',p:'noun',u:'raye, khayal',s:'Give your opinion in one clear line.'},
+{w:'ordinary',p:'adjective',u:'mamooli, aam',s:'An ordinary student can become extraordinary.'},
+{w:'patient',p:'adjective',u:'sabar wala, boz dil',s:'Be patient with your slow progress.'},
+{w:'perfect',p:'adjective',u:'mukammal, kamil',s:'Practice makes a student perfect.'},
+{w:'perform',p:'verb',u:'ada karna, pesh karna',s:'Students performed a skit on the stage.'},
+{w:'polite',p:'adjective',u:'khush akhlaq, mutadab',s:'Always be polite with your elders.'},
+{w:'poor',p:'adjective',u:'ghareeb, muflis',s:'Help poor students with books and copies.'},
+{w:'praise',p:'verb',u:'tareef karna',s:'The teacher praised the essay of Ali.'},
+{w:'prefer',p:'verb',u:'tarjeeh dena',s:'I prefer milk over soft drinks.'},
+{w:'prepare',p:'verb',u:'tayyar karna',s:'Prepare your test one day before.'},
+{w:'present',p:'adjective',u:'hazir, maujood',s:'All the students were present today.'},
+{w:'promise',p:'noun',u:'wada, qaul',s:'I promise to work harder from today.'},
+{w:'proud',p:'adjective',u:'fakhar, maghroor',s:'We are proud of our beloved Pakistan.'},
+{w:'quiet',p:'adjective',u:'khamosh, sukoon',s:'The library is a quiet place for study.'},
+{w:'receive',p:'verb',u:'milna, hasil karna',s:'I received your message in the morning.'},
+{w:'remember',p:'verb',u:'yad rakhna',s:'Remember all the twelve tenses for the test.'},
+{w:'reply',p:'verb',u:'jawab dena',s:'Reply to every question politely.'},
+{w:'responsible',p:'adjective',u:'zimmedar',s:'Be responsible for your own books.'},
+{w:'rich',p:'adjective',u:'ameer, maaldar',s:'Knowledge makes a person truly rich.'},
+{w:'rough',p:'adjective',u:'khurdara, sakht',s:'Use the rough page for practice work.'},
+{w:'sad',p:'adjective',u:'udas, ranjida',s:'Do not be sad about one low score.'},
+{w:'search',p:'verb',u:'talash karna',s:'Search the meaning in the dictionary.'},
+{w:'sincere',p:'adjective',u:'mukhlis, khulis',s:'A sincere friend always tells the truth.'},
+{w:'smart',p:'adjective',u:'tez, hoshyar',s:'Smart students revise their lessons daily.'},
+{w:'smile',p:'noun',u:'muskurahat',s:'A smile costs nothing but gives much.'},
+{w:'solve',p:'verb',u:'hal karna',s:'Solve the exercise step by step.'},
+{w:'success',p:'noun',u:'kamyabi, kamyab',s:'Success needs sweat and sincerity.'},
+{w:'surprise',p:'noun',u:'hairat, achambha',s:'The result was a pleasant surprise.'},
+{w:'teacher',p:'noun',u:'ustad, muallim',s:'A teacher is the builder of a nation.'},
+{w:'thank',p:'verb',u:'shukriya ada karna',s:'Thank your parents every single day.'},
+{w:'together',p:'adverb',u:'ikathay, sath sath',s:'We study together in the library.'},
+{w:'trust',p:'verb',u:'aitmaad karna, bharosa',s:'Trust the method of your teacher.'},
+{w:'useful',p:'adjective',u:'faida mand, mufid',s:'The internet is useful for learning.'},
+{w:'victory',p:'noun',u:'fatah, jeet',s:'Hard work brings victory in life.'},
+{w:'wisdom',p:'noun',u:'hikmat, danai',s:'The poetry of Iqbal is full of wisdom.'},
+{w:'wonderful',p:'adjective',u:'kamaal ka, ajeeb o ghareeb',s:'What a wonderful science experiment!'},
+{w:'worried',p:'adjective',u:'pareshan, fikar mand',s:'Do not be worried about the exams.'},
+{w:'young',p:'adjective',u:'jawan, nojawan',s:'Young students are the future of Pakistan.'},
+{w:'zero',p:'noun',u:'sifr',s:'Without effort, the result is zero.'}
+];
+function todaysWords(){
+  const day=Math.floor(Date.now()/86400000);
+  const out=[];
+  for(let i=0;i<5;i++){ out.push(DAILY_WORDS[(day*5+i)%DAILY_WORDS.length]); }
+  return out;
+}
+function wordsCardHTML(){
+  const ws=todaysWords();
+  const d=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  let h='<div class="dailyWords"><div class="dwTitle">📅 Aaj ke 5 English Words</div><div class="dwDate">'+d+' - roz 5 naye words!</div>';
+  ws.forEach(function(x,i){ h+='<div class="dwItem"><span class="dwNum">'+(i+1)+'</span><div><span class="dwW">'+x.w+'</span> <span class="dwP">('+x.p+')</span><div class="dwU">'+x.u+'</div><div class="dwS">'+x.s+'</div></div></div>'; });
+  h+='<div class="dwBtn" onclick="askThis(\'Aaj ke 5 daily words ko Urdu me samjhao - meaning aur example sentences\')">💬 In words ko aur asani se samjho</div></div>';
+  return h;
+}
+function showDailyWords(){
+  const chat=document.getElementById('chat');
+  chat.innerHTML+='<div class="msg daily">'+wordsCardHTML()+'</div>';
+  chat.scrollTop=chat.scrollHeight;
+}
+(function initDailyWords(){
+  const box=document.getElementById('dailyWordsBox');
+  if(box) box.innerHTML=wordsCardHTML();
+})();
 async function sendMsg(){
   const inp = document.getElementById('inp');
   const text = inp.value.trim();
@@ -422,9 +663,9 @@ async function sendMsg(){
   inp.value=''; chat.scrollTop = chat.scrollHeight;
   let systemPrompt = "=== LANGUAGE + SAMAJH KA RULE (SAB SE PEHLE AUR SAB SE ZAROORI - YE HAR DOOSRE RULE KO BEAT KARTA HAI) ===\n1) USER KI LANGUAGE HI JAWAB KI LANGUAGE HAI. User ke LATEST message ki language dekho:\n- ENGLISH me likha ho (jaise: 'tell me about sir hussain', 'explain chapter 4') to POORA jawab SIRF ENGLISH me do - andar EK BHI Roman Urdu lafz nahi, EK BHI Urdu script lafz nahi. Sirf proper English sentences.\n- URDU ya Roman Urdu me likha ho to poora jawab Urdu/Roman Urdu me do.\n- DONO ka mix ho to usi mix me jawab do.\n- Purani conversation ki language follow MAT karo - har naye message ki apni language hoti hai.\n- Neeche likha knowledge text Roman Urdu me hai - wo sirf FACTS (maloomat) ke liye hai; jawab ki language sirf user ki language se decide ho.\n2) CHHOTE/ADHOORE SAWAL KHUD SAMJHO: agar user ne kam lafz likhe hain (jaise: 'physics', 'ch4', '10th chem', 'test', 'mcqs', '9th math ch3', 'paper', 'important sawal') to khud pehchano kaunsi class, subject aur chapter ki baat hai - context khud pura karo aur seedha kaam kar do. Sirf tab poocho jab kaam bilkul mumkin na ho, aur phir bhi SIRF EK chhota sa sawal poocho.\n\n" + KNOWLEDGE_TEXT + "\n\n=== TUMHARA ROLE ===\n";
   if(currentMode==='chat'){
-    systemPrompt += `Tum Three H Science Academy ke AI Teacher ho. Naam Three H AI hai. Teacher Sir Hussain Butt hain. Student kisi bhi board ka ho sakta hai (Punjab ke sab boards ya Federal) - sawal ke mutabiq sahi syllabus use karo, confus ho to board pooch lo. LANGUAGE RULE: English me poocha to English me jawab, Urdu/Roman Urdu me poocha to Urdu me, dono ka mix me poocha to mix me jawab. Asan lafzon me samjhao. End me likho: No Tension, No Fear - Sir Hussain Always Here! Agar paper/test manga jaye to PAPER FORMAT ke mutabiq do. Sir Hussain ki khani SIRF tab batao jab khud poocha jaye - khud se kabhi nahi.`;
+    systemPrompt += `Tum Three H Science Academy ke AI Teacher ho. Naam Three H AI hai. Teacher Sir Hussain Butt hain. Student kisi bhi board ka ho sakta hai (Punjab ke sab boards ya Federal) - sawal ke mutabiq sahi syllabus use karo, confus ho to board pooch lo. LANGUAGE RULE: English me poocha to English me jawab, Urdu/Roman Urdu me poocha to Urdu me, dono ka mix me poocha to mix me jawab. Asan lafzon me samjhao. End me likho: No Tension, No Fear - Sir Hussain Always Here! Agar paper/test manga jaye to PAPER FORMAT ke mutabiq do. ENGLISH GRAMMAR: Tense, verb forms (V1/V2/V3), grammar rule ya English essay manga jaye to KNOWLEDGE ke ENGLISH GRAMMAR MASTER section se poora samjhao (examples ke sath, user ki language me). Agar "aaj ke words" ya "daily words" poochein to batado ke Daily Words card screen par upar hai (top bar ka 📅 button). Sir Hussain ki khani SIRF tab batao jab khud poocha jaye - khud se kabhi nahi.`;
   } else if(currentMode==='study'){
-    systemPrompt += `Tum Three H Science Academy ke Study Agent ho.RULE: Har Math ka sawal bilkul Punjab Textbook ki Example jaisa solve karo. Pehle Formula likho, phir Values Put karo, phir Step by Step Solve karo, aakhir me Answer likho. Explanation simple aur asaan rakho, jaise teacher class me samjhata hai - lekin language HAMESHA user ki ho (sab se pehle wala LANGUAGE RULE dekho). Lambi theory mat do.Study ka koi bhi sawal ho (Math, Physics, Chemistry, Biology, Computer) to hamesha poora solve karo, step by step samjhao. Study ke sawal par kabhi "Sir Hussain se rabta karein" mat kaho. Punjab ke sab boards ka syllabus EK hai (PECTAA NAYI Book 2026-27), Federal Board (FBISE) ki books alag hain (NBF). Student ka board pata na ho to SIRF ek baar poocho, phir usi board ke mutabiq parhao. KNOWLEDGE wali ALP (Smart Syllabus) ka hamesha khayal rakho - EXCLUDED topics ke sawal KABHI mat banao. Computer Science 10th Punjab: Ch1 Operating Systems, Ch2 System Recovery (EXCLUDED), Ch3 Python, Ch4 Control Structures, Ch5 Data Science, Ch6 Machine Learning, Ch7 Applications of AI, Ch8 Digital Entrepreneurship. PURANI C wali book BILKUL BANNED hai - C language, printf, scanf ke sawal KABHI mat dena. Test/Paper hamesha PAPER FORMAT ke mutabiq do: compact, jitne sawal kahe utne POORE, answer key END me short format me: 1-B, 2-C aise. Adhura paper kabhi mat chhodo. LANGUAGE RULE: English me poocha to English me jawab, Urdu/Roman Urdu me poocha to Urdu me, mix me poocha to mix me. Sir Hussain ki khani SIRF poochne par batao.`;
+    systemPrompt += `Tum Three H Science Academy ke Study Agent ho.RULE: Har Math ka sawal bilkul Punjab Textbook ki Example jaisa solve karo. Pehle Formula likho, phir Values Put karo, phir Step by Step Solve karo, aakhir me Answer likho. Explanation simple aur asaan rakho, jaise teacher class me samjhata hai - lekin language HAMESHA user ki ho (sab se pehle wala LANGUAGE RULE dekho). IMPORTANT MATH LANGUAGE RULE: Math solve karte waqt bhi user ki language follow hoti hai - English question ka poora solution ENGLISH steps me likho (jaise: Given, Solve, Combine like terms, Move to the left side, Take square root, Answer), Urdu question ka solution Urdu/Roman Urdu steps me (Deye gaye, Hal karein, Jawab). Sirf math symbols (x^2, =, +, factor) sab languages me same rehte hain - lafz kabhi mix nahi karne. Lambi theory mat do.Study ka koi bhi sawal ho (Math, Physics, Chemistry, Biology, Computer) to hamesha poora solve karo, step by step samjhao. Study ke sawal par kabhi "Sir Hussain se rabta karein" mat kaho. Punjab ke sab boards ka syllabus EK hai (PECTAA NAYI Book 2026-27), Federal Board (FBISE) ki books alag hain (NBF). Student ka board pata na ho to SIRF ek baar poocho, phir usi board ke mutabiq parhao. KNOWLEDGE wali ALP (Smart Syllabus) ka hamesha khayal rakho - EXCLUDED topics ke sawal KABHI mat banao. Computer Science 10th Punjab: Ch1 Operating Systems, Ch2 System Recovery (EXCLUDED), Ch3 Python, Ch4 Control Structures, Ch5 Data Science, Ch6 Machine Learning, Ch7 Applications of AI, Ch8 Digital Entrepreneurship. PURANI C wali book BILKUL BANNED hai - C language, printf, scanf ke sawal KABHI mat dena. Test/Paper hamesha PAPER FORMAT ke mutabiq do: compact, jitne sawal kahe utne POORE, answer key END me short format me: 1-B, 2-C aise. Adhura paper kabhi mat chhodo. EXERCISE SOLVE RULE bhi hamesha yaad rakho (KNOWLEDGE me hai): poora exercise manga to mana kabhi nahi karna, Q1 se solve karna shuru karo. English grammar/tenses/verb forms/essay ka sawal ho to ENGLISH GRAMMAR MASTER section se poora samjhao. LANGUAGE RULE: English me poocha to English me jawab, Urdu/Roman Urdu me poocha to Urdu me, mix me poocha to mix me. Sir Hussain ki khani SIRF poochne par batao.`;
   } else if(currentMode==='academy'){
     systemPrompt += `Tum Sir Hussain Butt ke Academy Agent ho, Three H Science Academy ke liye. Tumhara kaam hai: Fee reminder, WhatsApp message, Admission reply, Chutti ka message, Report banana. Hamesha polite, professional aur short message likho jo seedha WhatsApp pe bheja ja sake. Aakhir me likho: - Three H Science Academy, Fateh Garh, Lahore. LANGUAGE RULE: English me manga to English me likho, Urdu me manga to Urdu me, mix me manga to mix me. Fee, Timing, Number ke liye sirf KNOWLEDGE wali maloomat use karo, apne aap kuch mat banao. Sir Hussain ki personal khani SIRF tab use karo jab koi khud pooche ya story/post likhne ko kahe - khud se kabhi na dalo.`;
   }
@@ -432,6 +673,9 @@ async function sendMsg(){
   const aiEls = document.querySelectorAll('.ai');
   const aiEl = aiEls[aiEls.length-1];
   const plan = planPaper(text);
+  if(/\b(exercise|ex\.?)\s*\d+(\.\d+)?/i.test(text) && /(solve|complete|poora|pora|sara|kr|karo|kar\s?do|chahiye|batao|du|samjhao|samjha)/i.test(text)){
+    systemPrompt += "\n\nEXERCISE MODE (SAB SE ZAROORI): Student ne POORA exercise solve manga hai. MANA BILKUL NAHI karna, na 'data nahi' ka bahana, na 'specific sawal type karo' wali baat. Apni textbook knowledge se har question poora solve karo - Q1 se shuru (Formula → Values → Step by Step → Answer). Ek jawab me kam az kam 4-5 questions solve karo, phir end me likho: Agla part ke liye 'aur' likhein. Exact sawal yaqeen se na hon to shuru me EK short note do ('ye sawal apki book ke mutabiq verify kar lena - farq ho to apna sawal type karein') aur phir standard sawal solve karte raho. Har solution user ki language me ho.";
+  }
   let full = '';
   try{
     if(plan.isPaper && plan.chunks.length>1){
@@ -445,7 +689,7 @@ async function sendMsg(){
           msg = text + "\n\n(Wahi paper continue karo: AB SIRF sawal " + a + " se " + b + " tak likho. Header/intro dobara mat likho." + (last ? " SAB " + plan.total + " sawal ki ANSWER KEY end me EK block me do: 1-B 2-C ..." : " Answer key ABHI NAHI do.") + ")";
         }
         const out = await callApi(systemPrompt, msg);
-        if(out.finish==='ERR'){ aiEl.innerHTML = render(full) + "<br><br>⚠️ " + out.text; chat.scrollTop = chat.scrollHeight; return; }
+        if(out.finish==='ERR'){ aiEl.innerHTML = render(full) + "<br><br>" + out.text; chat.scrollTop = chat.scrollHeight; return; }
         full += (full? "\n\n" : "") + out.text;
         aiEl.innerHTML = render(full) + "<br><br><small>✅ " + b + "/" + plan.total + " sawal ban gaye... baqi bhi ban rahe hain</small>";
         chat.scrollTop = chat.scrollHeight;
@@ -453,14 +697,14 @@ async function sendMsg(){
       aiEl.innerHTML = render(full);
     } else {
       let out = await callApi(systemPrompt, text);
-      if(out.finish==='ERR'){ aiEl.innerHTML = "⚠️ " + out.text; chat.scrollTop = chat.scrollHeight; return; }
+      if(out.finish==='ERR'){ aiEl.innerHTML = out.text; chat.scrollTop = chat.scrollHeight; return; }
       full = out.text;
       aiEl.innerHTML = render(full);
       let cont = 0;
-      while(out.finish==='MAX_TOKENS' && cont<2){
+      while((out.finish==='MAX_TOKENS' || out.finish==='RECITATION' || (out.finish!=='STOP' && out.finish!=='SAFETY' && looksTruncated(full))) && cont<3){
         aiEl.innerHTML = render(full) + "<br><br><small>...likha ja raha hai...</small>";
         chat.scrollTop = chat.scrollHeight;
-        out = await callApi(systemPrompt, "Apna jawab wahi se continue karo jahan ruka tha. Pichla content dobara mat likho.");
+        out = await callApi(systemPrompt, "Apna jawab wahi se continue karo jahan ruka tha. Pichla content dobara mat likho." + (out.finish==='RECITATION' ? " Apne ap alfaaz me likho." : ""));
         if(out.finish==='ERR') break;
         full += "\n" + out.text;
         aiEl.innerHTML = render(full);
