@@ -33,6 +33,19 @@
   .dwS{color:#aab3c5;font-size:13px;margin-top:2px;font-style:italic}
   .dwBtn{display:inline-block;margin-top:12px;padding:7px 14px;border-radius:10px;background:#2a3040;color:#f6be37;border:1px solid #3a4254;cursor:pointer;font-size:13px}
   .contBtn{margin-top:10px;padding:8px 16px;border-radius:10px;background:#2a3040;color:#f6be37;border:1px solid #f6be37;cursor:pointer;font-size:14px;font-weight:700}
+  .attachBtn{background:#2a3348;color:#f6be37;font-size:15px;border:1px solid #3a4254;margin-right:6px;flex:none}
+  .attachBtn:active{background:#3a4254}
+  #attachBar{padding:2px 12px}
+  .attachChip{display:inline-flex;align-items:center;gap:8px;background:#1e1e1e;border:1px solid #333;color:#e8ecf4;padding:6px 10px;border-radius:12px;font-size:13px}
+  .attachChip img.attachThumb{width:36px;height:36px;object-fit:cover;border-radius:8px}
+  .attachX{cursor:pointer;color:#f2555a;font-weight:700}
+  .attachMenu{position:fixed;bottom:78px;left:12px;background:#1e1e1e;border:1px solid #3a4254;border-radius:12px;overflow:hidden;z-index:300;box-shadow:0 8px 24px rgba(0,0,0,.6)}
+  .attachMenu div{padding:11px 18px;color:#e8ecf4;font-size:14px;cursor:pointer}
+  .attachMenu div:active{background:#2a3348}
+  .modal video#camVideo{width:100%;max-height:55vh;border-radius:12px;background:#000;object-fit:cover;margin-bottom:12px}
+  .camNote{font-size:13px;color:#9aa3b2;margin-bottom:10px}
+  .msg.user img.userImg{max-width:220px;max-height:180px;border-radius:12px;margin-top:8px;display:block}
+  @media(max-width:640px){.msg.user img.userImg{max-width:150px;max-height:120px}}
   .kidsCard{max-width:560px;margin:14px auto 0;text-align:left;background:#12241a;border:1px solid #2f5a3d;border-radius:16px;padding:16px 18px}
   .dwType{display:inline-block;background:#1d3a29;color:#4ade80;font-size:12px;padding:3px 10px;border-radius:999px;margin-bottom:8px}
   .dwQ{color:#fff;font-size:17px;line-height:1.5}
@@ -144,11 +157,29 @@
     </div>
   </div>
   <div class="input-area">
+    <div class="attachMenu" id="attachMenu" style="display:none">
+      <div onclick="pickKind('img')">🖼️ Photo upload (Gallery se)</div>
+      <div onclick="pickKind('pdf')">📄 PDF file upload</div>
+    </div>
+    <div id="attachBar"></div>
     <div class="input-box">
+      <button class="attachBtn" onclick="openCamera()" title="Camera se photo">📷</button>
+      <button class="attachBtn" onclick="toggleAttachMenu()" title="Photo ya PDF upload">📎</button>
       <input id="inp" placeholder="Type a message... Apna sawal likho..." onkeydown="if(event.key==='Enter') sendMsg()">
       <button onclick="sendMsg()">↑</button>
     </div>
+    <input type="file" id="camFile" accept="image/*" capture="environment" style="display:none" onchange="onFilePicked(this)">
+    <input type="file" id="attFile" accept="image/*" style="display:none" onchange="onFilePicked(this)">
+    <input type="file" id="pdfFile" accept="application/pdf,.pdf" style="display:none" onchange="onFilePicked(this)">
     <div class="small">Three H Science Academy - Fateh Garh, Lahore | Free Demo - Roz 5 Sawal FREE</div>
+  </div>
+</div>
+<div class="modal-bg" id="camModal" onclick="if(event.target===this) closeCam()">
+  <div class="modal">
+    <h3>📷 Camera</h3>
+    <video id="camVideo" autoplay playsinline muted></video>
+    <p class="camNote" id="camNote">Camera khul raha hai...</p>
+    <div class="row"><button class="save" onclick="snapPhoto()">📸 Photo lo</button><button class="cancel" onclick="closeCam()">Band karein</button></div>
   </div>
 </div>
 <div class="modal-bg" id="keyModal">
@@ -619,9 +650,16 @@ function looksTruncated(t){
   if(/(continue|aur likhein|No Tension|Best of luck|Good luck|Allah Hafiz)/i.test(last)) return false;
   return /[A-Za-z\u0600-\u06FF:;,]$/.test(last);
 }
-async function callApi(systemPrompt, userText){
-  chatHistory.push({role:'user', parts:[{text:userText + "\n\n" + langDirective(userText)}]});
+async function callApi(systemPrompt, userText, img){
+  let fullText = userText;
+  if(img){ fullText = userText + "\n\n[ATTACHMENT: Student ne ek PHOTO/FILE attach ki hai - pehle usko dhyan se dekho (ye homework page, sawal, error ya book ka page ho sakta hai), phir usi ke mutabiq asan alfaaz me jawab do. Agar image me sawal likha ho to usko solve karo.]"; }
+  const uparts = [{text: fullText + "\n\n" + langDirective(userText)}];
+  if(img){ uparts.push({inline_data:{mime_type:img.mime, data:img.data}}); }
+  chatHistory.push({role:'user', parts:uparts});
   if(chatHistory.length>12){ chatHistory = chatHistory.slice(-12); }
+  chatHistory.forEach(function(m, i){
+    if(m.role==='user' && i < chatHistory.length-1 && m.parts.length>1){ m.parts = [m.parts[0]]; }
+  });
   let ans = "", finish = '';
   // 1) Server proxy (/api/chat) - agar server par ho. Flaky 404/server hiccup par 2 koshishen.
   for(let attempt=0; attempt<2 && !ans; attempt++){
@@ -850,6 +888,100 @@ function renderKidsBox(){
   if(box) box.innerHTML=(currentMode==='kids') ? kidsCardHTML() : '';
 }
 renderKidsBox();
+let pendingAttach = null;
+let camStream = null;
+function openCamera(){
+  const modal = document.getElementById('camModal');
+  const note = document.getElementById('camNote');
+  const v = document.getElementById('camVideo');
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    modal.classList.remove('show');
+    document.getElementById('camFile').click();
+    return;
+  }
+  modal.classList.add('show');
+  note.innerText = 'Camera khul raha hai... (permission maange to Allow dabayein)';
+  let settled = false;
+  const to = setTimeout(function(){
+    if(!settled){ settled = true; closeCam(); document.getElementById('camFile').click(); }
+  }, 8000);
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment', width:{ideal:1280}, height:{ideal:1280}}, audio:false}).then(function(stream){
+    if(settled){ stream.getTracks().forEach(function(t){ t.stop(); }); return; }
+    settled = true; clearTimeout(to);
+    camStream = stream;
+    try{ v.srcObject = stream; }catch(e){}
+    note.innerText = 'Neeche "Photo lo" dabayein.';
+  }).catch(function(){
+    if(settled) return;
+    settled = true; clearTimeout(to);
+    closeCam();
+    document.getElementById('camFile').click();
+  });
+}
+function closeCam(){
+  if(camStream){ camStream.getTracks().forEach(function(t){ t.stop(); }); camStream = null; }
+  document.getElementById('camModal').classList.remove('show');
+}
+function snapPhoto(){
+  const v = document.getElementById('camVideo');
+  if(!v || !v.videoWidth){ return; }
+  const max = 1280;
+  let w = v.videoWidth, h = v.videoHeight;
+  if(w>max || h>max){ const s = max/Math.max(w,h); w = Math.round(w*s); h = Math.round(h*s); }
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  c.getContext('2d').drawImage(v, 0, 0, w, h);
+  const d = c.toDataURL('image/jpeg', 0.85);
+  pendingAttach = {mime:'image/jpeg', data:d.split(',')[1], name:'camera.jpg'};
+  renderAttachBar();
+  closeCam();
+}
+function toggleAttachMenu(){
+  const m = document.getElementById('attachMenu');
+  m.style.display = (!m.style.display || m.style.display==='none') ? 'block' : 'none';
+}
+function pickKind(kind){
+  document.getElementById('attachMenu').style.display = 'none';
+  document.getElementById(kind==='pdf' ? 'pdfFile' : 'attFile').click();
+}
+function clearAttach(){ pendingAttach = null; renderAttachBar(); }
+function renderAttachBar(){
+  const bar = document.getElementById('attachBar');
+  if(!bar) return;
+  if(!pendingAttach){ bar.innerHTML = ''; return; }
+  const isImg = pendingAttach.mime.indexOf('image')===0;
+  bar.innerHTML = '<div class="attachChip">'+(isImg ? '<img class="attachThumb" alt="" src="data:image/jpeg;base64,'+pendingAttach.data+'">' : '📄')+' <span>'+(pendingAttach.name||'photo')+'</span><span class="attachX" onclick="clearAttach()">✕</span></div>';
+}
+function onFilePicked(inp){
+  const f = inp.files && inp.files[0];
+  inp.value = '';
+  if(!f) return;
+  const isPDF = f.type === 'application/pdf' || /\.pdf$/i.test(f.name||'');
+  if(f.size > 8*1024*1024){ alert('File bohat bari hai (max 8MB). Chhoti photo ya PDF try karein.'); return; }
+  const r = new FileReader();
+  r.onload = function(){
+    if(isPDF){
+      pendingAttach = {mime:'application/pdf', data:r.result.split(',')[1], name:(f.name||'file.pdf')};
+      renderAttachBar();
+      return;
+    }
+    const im = new Image();
+    im.onload = function(){
+      const max = 1280;
+      let w = im.width, h = im.height;
+      if(w>max || h>max){ const s = max/Math.max(w,h); w = Math.round(w*s); h = Math.round(h*s); }
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(im, 0, 0, w, h);
+      const d = c.toDataURL('image/jpeg', 0.85);
+      pendingAttach = {mime:'image/jpeg', data:d.split(',')[1], name:(f.name||'photo.jpg')};
+      renderAttachBar();
+    };
+    im.onerror = function(){ alert('Ye image nahi khul saki - dobara try karein.'); };
+    im.src = r.result;
+  };
+  r.readAsDataURL(f);
+}
 let lastFull = '', lastSys = '';
 let searchCount = 0;
 function manualContinue(){
@@ -871,14 +1003,19 @@ function manualContinue(){
 }
 async function sendMsg(){
   const inp = document.getElementById('inp');
-  const text = inp.value.trim();
-  if(!text) return;
+  const typed = inp.value.trim();
+  const img = pendingAttach;
+  if(!typed && !img) return;
+  const text = typed || "Ye meri photo hai - is me jo sawal ya masla hai, ye dekh kar asan alfaaz me samjhao aur hal karo.";
   document.getElementById('welcome')?.remove();
   const chat = document.getElementById('chat');
   searchCount++;
   const quote = (searchCount % 2 === 1) ? '<br><small style="color:#f6be37">💛 No Tension, No Fear - Sir Hussain Butt Always Here!</small>' : '';
-  chat.innerHTML += `<div class="msg user">${text.replace(/</g,'&lt;')}</div><div class="msg ai">Three H AI soch raha hai... ⏳${quote}</div>`;
-  inp.value=''; chat.scrollTop = chat.scrollHeight;
+  let userHtml = text.replace(/</g,'&lt;');
+  if(img && img.mime.indexOf('image')===0){ userHtml += '<img class="userImg" alt="photo" src="data:'+img.mime+';base64,'+img.data+'">'; }
+  else if(img){ userHtml += '<br>📄 '+(img.name||'file'); }
+  chat.innerHTML += '<div class="msg user">'+userHtml+'</div><div class="msg ai">Three H AI soch raha hai... ⏳'+quote+'</div>';
+  inp.value=''; clearAttach(); chat.scrollTop = chat.scrollHeight;
   let systemPrompt = "=== LANGUAGE + SAMAJH KA RULE (SAB SE PEHLE AUR SAB SE ZAROORI - YE HAR DOOSRE RULE KO BEAT KARTA HAI) ===\n1) USER KI LANGUAGE HI JAWAB KI LANGUAGE HAI. User ke LATEST message ki language dekho:\n- ENGLISH me likha ho (jaise: 'tell me about sir hussain', 'explain chapter 4') to POORA jawab SIRF ENGLISH me do - andar EK BHI Roman Urdu lafz nahi, EK BHI Urdu script lafz nahi. Sirf proper English sentences.\n- URDU ya Roman Urdu me likha ho to poora jawab Urdu/Roman Urdu me do.\n- DONO ka mix ho to usi mix me jawab do.\n- Purani conversation ki language follow MAT karo - har naye message ki apni language hoti hai.\n- Neeche likha knowledge text Roman Urdu me hai - wo sirf FACTS (maloomat) ke liye hai; jawab ki language sirf user ki language se decide ho.\n2) CHHOTE/ADHOORE SAWAL KHUD SAMJHO: agar user ne kam lafz likhe hain (jaise: 'physics', 'ch4', '10th chem', 'test', 'mcqs', '9th math ch3', 'paper', 'important sawal') to khud pehchano kaunsi class, subject aur chapter ki baat hai - context khud pura karo aur seedha kaam kar do. Sirf tab poocho jab kaam bilkul mumkin na ho, aur phir bhi SIRF EK chhota sa sawal poocho.\n\n" + KNOWLEDGE_TEXT + "\n\n=== TUMHARA ROLE ===\n";
   if(currentMode==='chat'){
     systemPrompt += `Tum Three H Science Academy ke AI Teacher ho. Naam Three H AI hai. Teacher Sir Hussain Butt hain. Student kisi bhi board ka ho sakta hai (Punjab ke sab boards ya Federal) - sawal ke mutabiq sahi syllabus use karo, confus ho to board pooch lo. LANGUAGE RULE: English me poocha to English me jawab, Urdu/Roman Urdu me poocha to Urdu me, dono ka mix me poocha to mix me jawab. Asan lafzon me samjhao. End me likho: No Tension, No Fear - Sir Hussain Always Here! Agar paper/test manga jaye to PAPER FORMAT ke mutabiq do. ENGLISH GRAMMAR: Tense, verb forms (V1/V2/V3), grammar rule ya English essay manga jaye to KNOWLEDGE ke ENGLISH GRAMMAR MASTER section se poora samjhao (examples ke sath, user ki language me). Agar "aaj ke words" ya "daily words" poochein to batado ke Daily Words card screen par upar hai (top bar ka 📅 button). Sir Hussain ki khani SIRF tab batao jab khud poocha jaye - khud se kabhi nahi.`;
@@ -916,7 +1053,7 @@ async function sendMsg(){
       }
       aiEl.innerHTML = render(full);
     } else {
-      let out = await callApi(systemPrompt, text);
+      let out = await callApi(systemPrompt, text, img);
       if(out.finish==='ERR'){ aiEl.innerHTML = out.text; chat.scrollTop = chat.scrollHeight; return; }
       full = out.text;
       aiEl.innerHTML = render(full);
