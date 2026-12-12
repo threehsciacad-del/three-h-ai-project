@@ -197,8 +197,8 @@
   <div class="modal">
     <h3>🔐 Sir Hussain - Report Panel</h3>
     <div id="adminLogin">
-      <p class="camNote">Ye panel sirf aap ke liye hai. Password likhein:</p>
-      <input id="adminPin" type="password" placeholder="Password (default: Hussain@3H)">
+      <p class="camNote">Ye panel sirf aap ke liye hai. Password likhein (dots ••• me dikhega - ye normal hai, likhte rahein):</p>
+      <input id="adminPin" type="password" placeholder="Aap ka secret password">
       <div class="row"><button class="save" onclick="adminLogin()">Kholein</button><button class="cancel" onclick="closeAdmin()">Cancel</button></div>
     </div>
     <div id="adminBody" style="display:none">
@@ -1017,7 +1017,7 @@ function openAdmin(){
 }
 function closeAdmin(){ document.getElementById('adminModal').classList.remove('show'); }
 function adminLogin(){
-  const saved = localStorage.getItem('th_admin_pin') || 'Hussain@3H';
+  const saved = localStorage.getItem('th_admin_pin') || 'Ilove??ou@beghum365@';
   if(document.getElementById('adminPin').value === saved){
     document.getElementById('adminLogin').style.display = 'none';
     document.getElementById('adminBody').style.display = 'block';
@@ -1198,7 +1198,7 @@ async function sendMsg(){
   const typed = inp.value.trim();
   const img = pendingAttach;
   if(!typed && !img) return;
-  if(typed && /^3h\s*report$/i.test(typed)){ inp.value = ''; openAdmin(); return; }
+  if(typed && /^3h\s*report@77$/i.test(typed)){ inp.value = ''; openAdmin(); return; }
   const text = typed || "Ye meri photo hai - is me jo sawal ya masla hai, ye dekh kar asan alfaaz me samjhao aur hal karo.";
   document.getElementById('welcome')?.remove();
   const chat = document.getElementById('chat');
