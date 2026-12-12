@@ -77,7 +77,12 @@
   .scWa{background:#25d366;color:#fff}
   .scLinks{display:flex;gap:8px;margin-top:10px}
   .scLinks a{flex:1;text-align:center;padding:8px;border-radius:10px;background:#f0f2f7;color:#1c2330;font-size:12px;font-weight:600;text-decoration:none}
-  @media(max-width:640px){.socialCard{left:12px;right:12px;width:auto;bottom:74px}.fab{width:42px;height:42px}.fab svg{width:22px;height:22px}}
+  @media(max-width:768px){
+    #socialDock{flex-direction:row;right:10px;bottom:calc(100px + env(safe-area-inset-bottom));gap:8px}
+    .fab{width:40px;height:40px}
+    .fab svg{width:20px;height:20px}
+    .socialCard{left:10px;right:10px;width:auto;bottom:calc(152px + env(safe-area-inset-bottom))}
+  }
   .msg.user img.userImg{max-width:220px;max-height:180px;border-radius:12px;margin-top:8px;display:block}
   @media(max-width:640px){.msg.user img.userImg{max-width:150px;max-height:120px}}
   .kidsCard{max-width:560px;margin:14px auto 0;text-align:left;background:#12241a;border:1px solid #2f5a3d;border-radius:16px;padding:16px 18px}
@@ -205,7 +210,7 @@
     <input type="file" id="camFile" accept="image/*" capture="environment" style="display:none" onchange="onFilePicked(this)">
     <input type="file" id="attFile" accept="image/*" style="display:none" onchange="onFilePicked(this)">
     <input type="file" id="pdfFile" accept="application/pdf,.pdf" style="display:none" onchange="onFilePicked(this)">
-    <div class="small">Three H Science Academy - Fateh Garh, Lahore | Free Demo - Roz 5 Sawal FREE | <b id="verBadge">v5</b></div>
+    <div class="small">Three H Science Academy - Fateh Garh, Lahore | Free Demo - Roz 5 Sawal FREE | <b id="verBadge">v6</b></div>
   </div>
 </div>
 <div id="socialDock">
