@@ -210,7 +210,7 @@
     <input type="file" id="camFile" accept="image/*" capture="environment" style="display:none" onchange="onFilePicked(this)">
     <input type="file" id="attFile" accept="image/*" style="display:none" onchange="onFilePicked(this)">
     <input type="file" id="pdfFile" accept="application/pdf,.pdf" style="display:none" onchange="onFilePicked(this)">
-    <div class="small">Three H Science Academy - Fateh Garh, Lahore | Free Demo - Roz 5 Sawal FREE | <b id="verBadge">v7</b></div>
+    <div class="small">Three H Science Academy - Fateh Garh, Lahore | Free Demo - Roz 5 Sawal FREE | <b id="verBadge">v8</b></div>
   </div>
 </div>
 <div id="socialDock">
@@ -619,6 +619,7 @@ Ch1 Operating Systems - p1; Ch2 System Recovery and Advanced Maintenance - p19; 
 12th MATH (PCTB New Book 2026 PECTAA):
 U1 Graphical Representation of Functions - p1; U2 Further Differentiation - p34; U3 Integration - p71; U4 Differential Equations - p124; U5 Analytical Geometry - p140; U6 Conics - p163; U7 Kinematics of Motion in a Straight Line - p218; U8 Numerical Solutions of Nonlinear Equations - p232; U9 Inverse Trigonometric Functions - p254; U10 Solution of Trigonometric Equations - p274; U11 Vector Valued Functions - p286`;
 const BOOK_RULES = "\n\n=== BOOK REFERENCE RULES (9th/10th/12th - ZAROORI) ===\n1) Upar ka BOOK INDEX ASLI PCTB textbooks (2026 editions) se extract kiya gaya hai - chapter names aur page numbers ASLI hain, guess NAHI.\n2) BOOK REFERENCE LINE: Jab student 10th ya 12th-math ka kisi topic/chapter ka sawal pooche aur topic BOOK INDEX me mile, to jawab ke end me ye line zaroor do:\n   Book Reference: <Class Subject> - Ch/Unit <n> <name> - Page <p>\n   Example: Book Reference: 10th Physics - Ch10 Thermal Physics - Page 1\n3) NO FAKE PAGES: Agar topic BOOK INDEX me nahi milta (ya 9th class ka sawal hai - 9th ki books abhi index me NAHI hain), to koi page number MAT banao. Us surat me sirf normally answer do aur zaroorat ho to kaho ke page apni book se confirm kar lein.\n4) CHEM/PHYSICS TEXTBOOK WORDING (95% RULE): 10th Chemistry aur Physics ke definitions, laws aur important/akeer sawal ka jawab 95% textbook ki wording me do - jaise book me likha hai waisa. Chota sa simplify allowed hai lekin book ki language hi rahe. Definition ke sath (Book: Ch <n>, Page <p>) likho.\n5) MATH EXAMPLE STYLE: 10th/12th Math ke sawal BILKUL textbook ke solved examples ke style me solve karo: Given -> Formula -> Values put -> Step-1, Step-2, Step-3 -> Answer. Exercise ke questions bhi examples ke tariqe se solve karo, asan method, jaise teacher guide karta hai.\n\n";
+const MATH_RULE = "=== MATH NOTATION RULE (BOHAT ZAROORI - HAR MATH JAWAB PAR) ===\nJawab me KABHI LaTeX code mat likho: \\int, \\frac{}{}, \\sqrt{}, ^{}, \\left, \\right, $$, \\( \\) - ye SAB BANNED hain. App plain text dikhati hai, LaTeX render NAHI hota.\nMath hamesha plain symbols me likho: ∫ (integral), √ (root), x², x³ (superscript) ya x^(n+1), fraction aise: (x+1)/(2x), ×, ÷, ≤, ≥, ≠, ≈, π, θ, °.\nExample: \\frac{x^{n+1}}{n+1} ki jagah likho: x^(n+1)/(n+1). \\int x^2 dx ki jagah likho: ∫x² dx.\n\n";
 
 function setMode(m){
   currentMode = m;
@@ -1051,8 +1052,20 @@ function checkWordsNotify(force){
     localStorage.setItem('th_lastNotify', todayStr());
   }
 }
+function cleanMathLaTeX(s){
+  if(s.indexOf('\\')===-1) return s;
+  s = s.replace(/\$\$([\s\S]*?)\$\$/g, '$1').replace(/\\\(([\s\S]*?)\\\)/g, '$1').replace(/\\\[([\s\S]*?)\\\]/g, '$1');
+  s = s.replace(/\\left\s*/g, '').replace(/\\right\s*/g, '').replace(/\\[,;!]/g, ' ');
+  s = s.replace(/\\d?frac\{((?:[^{}]|\{[^{}]*\})*)\}\{((?:[^{}]|\{[^{}]*\})*)\}/g, '($1)/($2)');
+  s = s.replace(/\\sqrt\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g, '√($1)').replace(/\\text\{([^{}]*)\}/g, '$1').replace(/\\mathrm\{([^{}]*)\}/g, '$1').replace(/\\mathbb\{([^{}]*)\}/g, '$1');
+  var map = {int:'∫',sum:'Σ',times:'×',cdot:'·',div:'÷',pm:'±',leq:'≤',le:'≤',geq:'≥',ge:'≥',neq:'≠',ne:'≠',approx:'≈',pi:'π',theta:'θ',alpha:'α',beta:'β',gamma:'γ',Delta:'Δ',lambda:'λ',mu:'μ',infty:'∞',circ:'°',degree:'°',to:'→',rightarrow:'→',subset:'⊂',in:'∈'};
+  s = s.replace(/\\([a-zA-Z]+)/g, function(m, w){ return map[w] !== undefined ? map[w] : w; });
+  s = s.replace(/\^\{([^{}]*)\}/g, '^($1)').replace(/_\{([^{}]*)\}/g, '_($1)');
+  s = s.replace(/[{}]/g, '');
+  return s;
+}
 function paintAI(el, html){
-  el.innerHTML = html + '<div class="msgActions"><span onclick="copyMsg(this)">📋 Copy</span><span onclick="shareMsg(this)">📤 WhatsApp</span></div>';
+  el.innerHTML = cleanMathLaTeX(html) + '<div class="msgActions"><span onclick="copyMsg(this)">📋 Copy</span><span onclick="shareMsg(this)">📤 WhatsApp</span></div>';
 }
 function getMsgText(el){
   const clone = el.closest('.msg').cloneNode(true);
@@ -1299,7 +1312,7 @@ async function sendMsg(){
   chat.innerHTML += '<div class="msg user">'+userHtml+'</div><div class="msg ai">Three H AI soch raha hai... ⏳'+quote+'</div>';
   inp.value=''; clearAttach(); chat.scrollTop = chat.scrollHeight;
   bumpMsg(img);
-  let systemPrompt = "=== LANGUAGE + SAMAJH KA RULE (SAB SE PEHLE AUR SAB SE ZAROORI - YE HAR DOOSRE RULE KO BEAT KARTA HAI) ===\n1) USER KI LANGUAGE HI JAWAB KI LANGUAGE HAI. User ke LATEST message ki language dekho:\n- ENGLISH me likha ho (jaise: 'tell me about sir hussain', 'explain chapter 4') to POORA jawab SIRF ENGLISH me do - andar EK BHI Roman Urdu lafz nahi, EK BHI Urdu script lafz nahi. Sirf proper English sentences.\n- URDU ya Roman Urdu me likha ho to poora jawab Urdu/Roman Urdu me do.\n- DONO ka mix ho to usi mix me jawab do.\n- Purani conversation ki language follow MAT karo - har naye message ki apni language hoti hai.\n- Neeche likha knowledge text Roman Urdu me hai - wo sirf FACTS (maloomat) ke liye hai; jawab ki language sirf user ki language se decide ho.\n2) CHHOTE/ADHOORE SAWAL KHUD SAMJHO: agar user ne kam lafz likhe hain (jaise: 'physics', 'ch4', '10th chem', 'test', 'mcqs', '9th math ch3', 'paper', 'important sawal') to khud pehchano kaunsi class, subject aur chapter ki baat hai - context khud pura karo aur seedha kaam kar do. Sirf tab poocho jab kaam bilkul mumkin na ho, aur phir bhi SIRF EK chhota sa sawal poocho.\n\n" + KNOWLEDGE_TEXT + BOOK_RULES + "\n\n=== TUMHARA ROLE ===\n";
+  let systemPrompt = "=== LANGUAGE + SAMAJH KA RULE (SAB SE PEHLE AUR SAB SE ZAROORI - YE HAR DOOSRE RULE KO BEAT KARTA HAI) ===\n1) USER KI LANGUAGE HI JAWAB KI LANGUAGE HAI. User ke LATEST message ki language dekho:\n- ENGLISH me likha ho (jaise: 'tell me about sir hussain', 'explain chapter 4') to POORA jawab SIRF ENGLISH me do - andar EK BHI Roman Urdu lafz nahi, EK BHI Urdu script lafz nahi. Sirf proper English sentences.\n- URDU ya Roman Urdu me likha ho to poora jawab Urdu/Roman Urdu me do.\n- DONO ka mix ho to usi mix me jawab do.\n- Purani conversation ki language follow MAT karo - har naye message ki apni language hoti hai.\n- Neeche likha knowledge text Roman Urdu me hai - wo sirf FACTS (maloomat) ke liye hai; jawab ki language sirf user ki language se decide ho.\n2) CHHOTE/ADHOORE SAWAL KHUD SAMJHO: agar user ne kam lafz likhe hain (jaise: 'physics', 'ch4', '10th chem', 'test', 'mcqs', '9th math ch3', 'paper', 'important sawal') to khud pehchano kaunsi class, subject aur chapter ki baat hai - context khud pura karo aur seedha kaam kar do. Sirf tab poocho jab kaam bilkul mumkin na ho, aur phir bhi SIRF EK chhota sa sawal poocho.\n\n" + KNOWLEDGE_TEXT + BOOK_RULES + MATH_RULE + "\n\n=== TUMHARA ROLE ===\n";
   if(currentMode==='chat'){
     systemPrompt += `Tum Three H Science Academy ke AI Teacher ho. Naam Three H AI hai. Teacher Sir Hussain Butt hain. Student kisi bhi board ka ho sakta hai (Punjab ke sab boards ya Federal) - sawal ke mutabiq sahi syllabus use karo, confus ho to board pooch lo. LANGUAGE RULE: English me poocha to English me jawab, Urdu/Roman Urdu me poocha to Urdu me, dono ka mix me poocha to mix me jawab. Asan lafzon me samjhao. End me likho: No Tension, No Fear - Sir Hussain Always Here! Agar paper/test manga jaye to PAPER FORMAT ke mutabiq do. ENGLISH GRAMMAR: Tense, verb forms (V1/V2/V3), grammar rule ya English essay manga jaye to KNOWLEDGE ke ENGLISH GRAMMAR MASTER section se poora samjhao (examples ke sath, user ki language me). Agar "aaj ke words" ya "daily words" poochein to batado ke Daily Words card screen par upar hai (top bar ka 📅 button). Sir Hussain ki khani SIRF tab batao jab khud poocha jaye - khud se kabhi nahi.`;
   } else if(currentMode==='study'){
