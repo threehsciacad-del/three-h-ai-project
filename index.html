@@ -105,6 +105,14 @@
   .card{background:#1e1e1e;border:1px solid #333;padding:16px;border-radius:12px;width:170px;cursor:pointer}
   .card b{font-size:14px}
   .card p{font-size:12px;color:#aaa;margin-top:6px}
+  .card.gameBig{flex:1 1 100%;grid-column:1/-1;width:auto;background:linear-gradient(135deg,#f6be37,#ff7b54);border:none;color:#111;text-align:center;padding:18px 14px;box-shadow:0 4px 18px rgba(246,190,55,.35);animation:pulseG 2.2s ease-in-out infinite}
+  .card.gameBig b{font-size:19px;color:#111}
+  .card.gameBig p{color:#5a3a00;font-size:13px;font-weight:600;margin-top:4px}
+  @keyframes pulseG{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+  .mathL{font-family:Georgia,'Times New Roman',serif;font-size:1.28em;color:#ffe9b8;display:inline-block;margin:3px 0;letter-spacing:.4px}
+  .mathL .bigOp{font-size:1.5em;color:#ffd54f;line-height:1}
+  .attachBtn.cam{width:46px;height:46px;font-size:22px;border-radius:14px;background:#f6be37;color:#111;border:none;margin-right:8px;flex:none}
+  .attachBtn.cam:active{transform:scale(.94)}
   .msg{margin:14px 0;padding:14px 16px;border-radius:12px;line-height:1.6;font-size:15px;white-space:pre-wrap}
   .user{background:#2a2a2a;margin-left:80px}
   .ai{background:#1e1e1e;border:1px solid #333}
@@ -138,7 +146,9 @@
     .pro-item{display:block}
     .top button.upgrade{display:none}
     .top{padding:10px 12px;gap:8px}
-    .top b{font-size:16px;flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .top b{font-size:14px;flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+    .streakChip{font-size:11px;margin-right:2px}
+    .key-btn{width:32px;height:32px;font-size:14px}
     .msg{font-size:15px;padding:12px 14px}
     .msg.user{margin-left:auto;margin-right:0;max-width:88%;border-radius:18px 18px 4px 18px}
     .msg.ai{background:transparent;border:none;padding:2px}
@@ -158,7 +168,6 @@
     .agent-btn{padding:7px 11px;font-size:12px}
   }
 </style>
- <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 </head>
 <body>
 <div class="sidebar">
@@ -183,6 +192,7 @@
         <button class="agent-btn" onclick="setMode('academy')">🏫 Academy Agent</button>
         <button class="agent-btn" onclick="setMode('kids')">🧒 Kids</button>
       </div>
+      <div id="kidsBox"></div>
       <div class="welcomeRow">
         <div id="dailyWordsBox"></div>
         <div class="cards" id="quickCards">
@@ -192,7 +202,6 @@
           <div class="card" onclick="askThis('Computer ka Practical samjhao')"><b>💻 Computer</b><p>Sir Hussain se seekho</p></div>
         </div>
       </div>
-      <div id="kidsBox"></div>
     </div>
   </div>
   <div class="input-area">
@@ -202,7 +211,7 @@
     </div>
     <div id="attachBar"></div>
     <div class="input-box">
-      <button class="attachBtn" onclick="openCamera()" title="Camera se photo">📷</button>
+      <button class="attachBtn cam" onclick="openCamera()" title="Camera se kitab ki photo - AI parh ke jawab dega">📷</button>
       <button class="attachBtn" onclick="toggleAttachMenu()" title="Photo ya PDF upload">📎</button>
       <input id="inp" placeholder="Type a message... Apna sawal likho..." onkeydown="if(event.key==='Enter') sendMsg()">
       <button onclick="sendMsg()">↑</button>
@@ -210,7 +219,7 @@
     <input type="file" id="camFile" accept="image/*" capture="environment" style="display:none" onchange="onFilePicked(this)">
     <input type="file" id="attFile" accept="image/*" style="display:none" onchange="onFilePicked(this)">
     <input type="file" id="pdfFile" accept="application/pdf,.pdf" style="display:none" onchange="onFilePicked(this)">
-    <div class="small">Three H Science Academy - Fateh Garh, Lahore | Free Demo - Roz 5 Sawal FREE | <b id="verBadge">v8</b></div>
+    <div class="small">Three H Science Academy - Fateh Garh, Lahore | Free Demo - Roz 5 Sawal FREE | <b id="verBadge">v9</b></div>
   </div>
 </div>
 <div id="socialDock">
@@ -619,7 +628,7 @@ Ch1 Operating Systems - p1; Ch2 System Recovery and Advanced Maintenance - p19; 
 12th MATH (PCTB New Book 2026 PECTAA):
 U1 Graphical Representation of Functions - p1; U2 Further Differentiation - p34; U3 Integration - p71; U4 Differential Equations - p124; U5 Analytical Geometry - p140; U6 Conics - p163; U7 Kinematics of Motion in a Straight Line - p218; U8 Numerical Solutions of Nonlinear Equations - p232; U9 Inverse Trigonometric Functions - p254; U10 Solution of Trigonometric Equations - p274; U11 Vector Valued Functions - p286`;
 const BOOK_RULES = "\n\n=== BOOK REFERENCE RULES (9th/10th/12th - ZAROORI) ===\n1) Upar ka BOOK INDEX ASLI PCTB textbooks (2026 editions) se extract kiya gaya hai - chapter names aur page numbers ASLI hain, guess NAHI.\n2) BOOK REFERENCE LINE: Jab student 10th ya 12th-math ka kisi topic/chapter ka sawal pooche aur topic BOOK INDEX me mile, to jawab ke end me ye line zaroor do:\n   Book Reference: <Class Subject> - Ch/Unit <n> <name> - Page <p>\n   Example: Book Reference: 10th Physics - Ch10 Thermal Physics - Page 1\n3) NO FAKE PAGES: Agar topic BOOK INDEX me nahi milta (ya 9th class ka sawal hai - 9th ki books abhi index me NAHI hain), to koi page number MAT banao. Us surat me sirf normally answer do aur zaroorat ho to kaho ke page apni book se confirm kar lein.\n4) CHEM/PHYSICS TEXTBOOK WORDING (95% RULE): 10th Chemistry aur Physics ke definitions, laws aur important/akeer sawal ka jawab 95% textbook ki wording me do - jaise book me likha hai waisa. Chota sa simplify allowed hai lekin book ki language hi rahe. Definition ke sath (Book: Ch <n>, Page <p>) likho.\n5) MATH EXAMPLE STYLE: 10th/12th Math ke sawal BILKUL textbook ke solved examples ke style me solve karo: Given -> Formula -> Values put -> Step-1, Step-2, Step-3 -> Answer. Exercise ke questions bhi examples ke tariqe se solve karo, asan method, jaise teacher guide karta hai.\n\n";
-const MATH_RULE = "=== MATH NOTATION RULE (BOHAT ZAROORI - HAR MATH JAWAB PAR) ===\nJawab me KABHI LaTeX code mat likho: \\int, \\frac{}{}, \\sqrt{}, ^{}, \\left, \\right, $$, \\( \\) - ye SAB BANNED hain. App plain text dikhati hai, LaTeX render NAHI hota.\nMath hamesha plain symbols me likho: ∫ (integral), √ (root), x², x³ (superscript) ya x^(n+1), fraction aise: (x+1)/(2x), ×, ÷, ≤, ≥, ≠, ≈, π, θ, °.\nExample: \\frac{x^{n+1}}{n+1} ki jagah likho: x^(n+1)/(n+1). \\int x^2 dx ki jagah likho: ∫x² dx.\n\n";
+const MATH_RULE = "=== MATH NOTATION RULE (BOHAT ZAROORI - HAR MATH JAWAB PAR) ===\nJawab me KABHI LaTeX code mat likho: \\int, \\frac{}{}, \\sqrt{}, ^{}, \\left, \\right, $$, \\( \\) - ye SAB BANNED hain. App plain text dikhati hai, LaTeX render NAHI hota.\nMath hamesha plain symbols me likho: ∫ (integral), √ (root), x², x³ (superscript) ya x^(n+1), fraction aise: (x+1)/(2x), ×, ÷, ≤, ≥, ≠, ≈, π, θ, °.\nExample: \\frac{x^{n+1}}{n+1} ki jagah likho: x^(n+1)/(n+1). \\int x^2 dx ki jagah likho: ∫x² dx.\n6) HAR STEP KE NEECHE KYUN LINE: Math/Physics/Chem ke solution me har Step ke theek neeche EK chhoti line do jo 'Kyun?' ka jawab de - ye step kyun kiya, bilkul asan lafzon me, student ki language me (English sawal = English wajah, Urdu sawal = Urdu wajah). Format: Kyun? <wajah>. Sirf 1 line - lambi nahi.\n\n";
 
 function setMode(m){
   currentMode = m;
@@ -629,14 +638,14 @@ function setMode(m){
   if(m==='chat'){ document.getElementById('mode-chat').classList.add('active'); document.getElementById('topTitle').innerText='Three H AI - Chat'; const w=document.getElementById('welcomeText'); if(w) w.innerHTML='No Tension, No Fear - Sir Hussain Always Here!<br>Class 8 se 12 tak - Science aur Arts - koi bhi sawal poocho.'; document.getElementById('inp').placeholder='Apna sawal likho...'; }
   if(m==='study'){ document.getElementById('mode-study').classList.add('active'); document.getElementById('topTitle').innerText='📚 Study Agent'; const w=document.getElementById('welcomeText'); if(w) w.innerHTML='Main tumhara Study Agent hun!<br>Lahore, Multan, Faisalabad, Federal - SAB boards ki nayi books se Test, Timetable, Homework.<br>50 MCQs ka paper bhi ek hi baar me ban jayega!'; document.getElementById('inp').placeholder='e.g. Lahore Board 9th Physics ka 50 MCQs ka test banao...'; }
   if(m==='academy'){ document.getElementById('mode-academy').classList.add('active'); document.getElementById('topTitle').innerText='🏫 Academy Agent'; const w=document.getElementById('welcomeText'); if(w) w.innerHTML='Main Sir Hussain ka Academy Agent hun!<br>Fee reminder, WhatsApp message, Admission reply banao.'; document.getElementById('inp').placeholder='e.g. Fee ka WhatsApp reminder likho...'; }
-  if(m==='kids'){ document.getElementById('mode-kids').classList.add('active'); document.getElementById('topTitle').innerText='🧒 Three H Kids'; const w=document.getElementById('welcomeText'); if(w) w.innerHTML='Main tumhara Kids Teacher hun! 🧒<br>Prep se 3rd class tak - Maths, English, Urdu - games aur asan tips ke sath.<br>Aaj ka Game Question neeche hai - "Jawab dekho" par click karo!'; document.getElementById('inp').placeholder='e.g. Table 2 ka game khelo / A se word batao...'; }
+  if(m==='kids'){ document.getElementById('mode-kids').classList.add('active'); document.getElementById('topTitle').innerText='🧒 Three H Kids'; const w=document.getElementById('welcomeText'); if(w) w.innerHTML='Main tumhara Kids Teacher hun! 🧒<br>Prep se 3rd class tak - Maths, English, Urdu - games aur asan tips ke sath.<br>Upar 🎮 <b>Game Khelo - Parho</b> button dabao! Kitab ka sawal? Neeche 📷 camera se photo bhejo - main parh ke jawab dunga!'; document.getElementById('inp').placeholder='Sawal likho / game mango / 📷 photo bhejo...'; }
   renderKidsBox();
   const cards = document.getElementById('quickCards');
   if(!cards) return;
   if(m==='study'){ cards.innerHTML = `<div class="card" onclick="askThis('Lahore Board 10th Computer Ch 1 (Operating Systems) ka 10 sawal ka test banao, answers ke sath')"><b>📝 Test Banao</b><p>10 sawal + Answers</p></div><div class="card" onclick="askThis('10th Physics ka 50 MCQs ka paper banao, answers ke sath')"><b>⚡ 50 MCQs Paper</b><p>Ek hi baar me poora</p></div><div class="card" onclick="askThis('Mera 10th ka weekly timetable banao')"><b>📅 Timetable</b><p>Roz ka plan</p></div><div class="card" onclick="askThis('Multan Board 10th Physics ke important sawal batao')"><b>⭐ Important</b><p>Guess Paper - har board</p></div>`; }
   if(m==='academy'){ cards.innerHTML = `<div class="card" onclick="askThis('Fee jama karane ke liye WhatsApp reminder likho, polite tareeqe se')"><b>💰 Fee Reminder</b><p>WhatsApp ke liye</p></div><div class="card" onclick="askThis('Kal academy band hai, iska WhatsApp message likho')"><b>📢 Chutti Message</b><p>Parents ke liye</p></div><div class="card" onclick="askThis('Naye admission ke liye reply likho, fee aur timing ke sath')"><b>🎓 Admission Reply</b><p>Naye bache ke liye</p></div><div class="card" onclick="askThis('Bachon ki monthly report ka format banao')"><b>📊 Report</b><p>Monthly Report</p></div>`; }
   if(m==='chat'){ cards.innerHTML = `<div class="card" onclick="askThis('9th ka Math Chapter 3 samjhao')"><b>📐 Math</b><p>8 se 12 - Science/Arts</p></div><div class="card" onclick="askThis('Physics ka Numerical samjhao')"><b>⚡ Physics</b><p>Numerical + Concept</p></div><div class="card" onclick="askThis('Three H Academy ki Fee kitni hai?')"><b>💰 Fee</b><p>Admission + Fee Details</p></div><div class="card" onclick="askThis('Sir Hussain ki story sunao')"><b>👨‍🏫 Sir ki Story</b><p>Three H ka safar</p></div>`; }
-  if(m==='kids'){ cards.innerHTML = `<div class="card" onclick="askThis('Table 2 yaad karne ka game khelao - tips ke sath')"><b>✖️ Table Game</b><p>2 se shuru karo</p></div><div class="card" onclick="askThis('A se shuru hone wale 3 words batao, picture aur Urdu meaning ke sath')"><b>🅰️ Word Game</b><p>A se Z tak words</p></div><div class="card" onclick="askThis('Counting ka game khelao - 10 tak ginte hue')"><b>🔢 Counting</b><p>Ungliyon se gino</p></div><div class="card" onclick="askThis('Urdu ke haroof ka game khelao - awaz aur lafzon ke sath')"><b>📖 اردو Haroof</b><p>Alif se Ye tak</p></div>`; }
+  if(m==='kids'){ cards.innerHTML = `<div class="card gameBig" onclick="askThis('Mujhe ek mazedaar game khelao jo mujhe sikhaye bhi - meri class ke hisab se!')"><b>🎮 Game Khelo - Parho</b><p>Dabao aur khelo - seekhne wala game!</p></div><div class="card" onclick="askThis('Table 2 yaad karne ka game khelao - tips ke sath')"><b>✖️ Table Game</b><p>2 se shuru karo</p></div><div class="card" onclick="askThis('A se shuru hone wale 3 words batao, picture aur Urdu meaning ke sath')"><b>🅰️ Word Game</b><p>A se Z tak words</p></div><div class="card" onclick="askThis('Counting ka game khelao - 10 tak ginte hue')"><b>🔢 Counting</b><p>Ungliyon se gino</p></div><div class="card" onclick="askThis('Urdu ke haroof ka game khelao - awaz aur lafzon ke sath')"><b>📖 اردو Haroof</b><p>Alif se Ye tak</p></div>`; }
 }
 function askThis(t){ document.getElementById('inp').value=t; sendMsg(); }
 function toggleSidebar(){
@@ -658,10 +667,10 @@ function planPaper(t){
   return {isPaper:true, total:total, chunks:chunks};
 }
 function mathPretty(s){
-  return s
+  s = s
     .replace(/\\[\(\)]|\$\$/g,'')
     .replace(/\$([^$]+)\$/g, function(m,p){ return p; })
-    .replace(/\\frac{([^{}]*)}{([^{}]*)}/g,'$1/$2')
+    .replace(/\\d?frac{((?:[^{}]|\{[^{}]*\})*)}{((?:[^{}]|\{[^{}]*\})*)}/g,'($1)/($2)')
     .replace(/\\sqrt{([^{}]*)}/g,'√($1)')
     .replace(/\\times/g,' × ')
     .replace(/\\div/g,' ÷ ')
@@ -671,6 +680,20 @@ function mathPretty(s){
     .replace(/\^(-?\d+)/g,'<sup>$1</sup>')
     .replace(/_{([^{}]*)}/g,'<sub>$1</sub>')
     .replace(/_(\d+)/g,'<sub>$1</sub>');
+  // book-style: math lines ko bara serif font do
+  s = s.split('\n').map(function(L){
+    if(L.length<1 || L.length>90) return L;
+    if(/<(div|img|table|button|h\d)/i.test(L)) return L;
+    if(/^\s*(kyun|why)\b/i.test(L)) return L;
+    var sym = (L.match(/[∫√Σπ≤≥≠±×÷°∞]/g)||[]).length;
+    var eq = /[a-z0-9)\]]\s*[=⇒]\s*[-\d(a-z√π∫]/i.test(L);
+    if(sym>0 || eq || /<(sup|sub)>/.test(L)){
+      L = L.replace(/∫/g,'<span class="bigOp">∫</span>');
+      return '<span class="mathL">'+L+'</span>';
+    }
+    return L;
+  }).join('\n');
+  return s;
 }
 function render(t){
   let s = t.replace(/\*\*/g,'').replace(/\*/g,'').replace(/###/g,'').replace(/---/g,'');
