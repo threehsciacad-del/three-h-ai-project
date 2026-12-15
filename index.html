@@ -8,7 +8,7 @@
   *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif}
   body{background:#0f0f0f;color:white;display:flex;height:100vh}
   .sidebar{width:260px;background:#171717;padding:16px;display:flex;flex-direction:column}
-  .logo{font-size:22px;font-weight:bold;color:#f6be37;margin-bottom:20px}
+  .logo{font-size:20px;font-weight:bold;color:#f6be37;margin-bottom:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
   .logo span{color:white}
   .new-chat{background:#f6be37;color:black;border:none;padding:12px;border-radius:10px;font-weight:bold;cursor:pointer}
   .side-item{padding:10px;margin-top:10px;background:#222;border-radius:8px;font-size:14px;color:#ccc;cursor:pointer}
@@ -138,12 +138,13 @@
   .modal .save{background:#f6be37;color:black}
   .modal .cancel{background:#222;color:#ccc;border:1px solid #333}
   @media(max-width:768px){
-    .sidebar{position:fixed;left:0;top:0;bottom:0;height:100%;width:280px;transform:translateX(-100%);transition:transform .3s ease;z-index:100;padding:14px}
+    .sidebar{position:fixed;left:0;top:0;bottom:0;height:100%;width:280px;transform:translateX(-100%);transition:transform .3s ease;z-index:101;padding:14px;overflow-y:auto}
     .sidebar.open{transform:translateX(0)}
     .backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:90;opacity:0;pointer-events:none;transition:opacity .3s}
     .backdrop.show{opacity:1;pointer-events:auto}
     .menu-btn,.newchat-btn{display:inline-flex}
     .pro-item{display:block}
+    .logo{font-size:17px;margin-bottom:12px}
     .top button.upgrade{display:none}
     .top{padding:10px 12px;gap:8px}
     .top b{font-size:14px;flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -167,16 +168,29 @@
     .agent-bar{margin-top:14px}
     .agent-btn{padding:7px 11px;font-size:12px}
   }
+
+  /* ===== MERGED PAGE OVERLAYS ===== */
+  .pageOverlay{position:fixed;top:0;left:0;right:0;bottom:0;overflow-y:auto;display:none;-webkit-overflow-scrolling:touch}
+  #gamePage{z-index:1000}
+  #lbPage{z-index:1000}
+  /* index ke global .card / .modal rules pages par leak na hon - neutralizers */
+  #gamePage .card,#lbPage .card{width:auto;max-width:none}
+  #gamePage .card b,#lbPage .card b{font-size:16px;color:#2a1b4d}
+  #lbPage .modal button.closeX{padding:0;flex:none}
+  .gameTop{background:linear-gradient(135deg,#ff7b54,#f6be37);color:#111;font-weight:900;font-size:16px;text-align:center;padding:14px 10px;border-radius:14px;box-shadow:0 4px 16px rgba(255,123,84,.4);animation:pulseG 2.2s ease-in-out infinite;margin-top:12px}
+  .gameTop:active{transform:scale(.97)}
 </style>
 </head>
 <body>
 <div class="sidebar">
   <div class="logo">Three H <span>AI</span></div>
   <button class="new-chat" onclick="location.reload()">+ New Chat</button>
+  <div class="side-item gameTop" onclick="openGamePage()">🎮 Game Khelo - Parho! 🎮</div>
   <div class="side-item active" id="mode-chat" onclick="setMode('chat')">💬 Chat - Sawal Pucho</div>
   <div class="side-item" id="mode-study" onclick="setMode('study')">📚 Study Agent - Test / Timetable</div>
   <div class="side-item" id="mode-academy" onclick="setMode('academy')">🏫 Academy Agent - Fee / WhatsApp</div>
   <div class="side-item" id="mode-kids" onclick="setMode('kids')">🧒 Three H Kids - Prep se 3rd (Games + Tips)</div>
+  <div class="side-item" style="background:#7c3aed;color:#fff;font-weight:bold" onclick="openLbPage()">🏆 Nia Pul Ka Topper Board</div>
   <div class="side-item pro-item">⭐ Upgrade to Pro - Rs. 500/mo</div>
   <div class="side-item" style="margin-top:auto">👨‍🏫 Sir Hussain Butt<br><span style="font-size:12px;color:#888">Three H Science Academy</span></div>
 </div>
@@ -219,7 +233,7 @@
     <input type="file" id="camFile" accept="image/*" capture="environment" style="display:none" onchange="onFilePicked(this)">
     <input type="file" id="attFile" accept="image/*" style="display:none" onchange="onFilePicked(this)">
     <input type="file" id="pdfFile" accept="application/pdf,.pdf" style="display:none" onchange="onFilePicked(this)">
-    <div class="small">Three H Science Academy - Fateh Garh, Lahore | Free Demo - Roz 5 Sawal FREE | <b id="verBadge">v9</b></div>
+    <div class="small">Three H Science Academy - Fateh Garh, Lahore | Free Demo - Roz 5 Sawal FREE | <b id="verBadge">v11</b></div>
   </div>
 </div>
 <div id="socialDock">
@@ -294,6 +308,166 @@
     <div class="row"><button class="save" onclick="saveKey()">Save</button><button class="cancel" onclick="closeKeyModal()">Cancel</button></div>
   </div>
 </div>
+<div id="gamePage" class="pageOverlay">
+<div class="wrap">
+  <div class="head">
+    <h1>🎮 Kids Game 🎮</h1>
+    <div class="pin">📍 Three H AI Academy - Chaman Park, Nia Pul, Lahore</div>
+    <p>Read, Play, Earn Points, Win Prizes! 💜💛</p>
+  </div>
+
+  <!-- ===== REGISTRATION (guest view) ===== -->
+  <div id="regBox" class="card hide">
+    <h3>📝 Registration - Fill Once (all fields required)</h3>
+    <div class="fld"><label>👦👧 Student Name</label><input type="text" id="rName" maxlength="26" placeholder="e.g. Ahmed Raza"></div>
+    <div class="fld"><label>📱 Phone Number (parent’s number is OK)</label><input type="tel" id="rPhone" maxlength="15" placeholder="03xx-xxxxxxx"></div>
+    <div class="fld"><label>🏫 Class (1 to 10)</label>
+      <select id="rCls"><option value="">-- Choose class --</option>
+        <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+        <option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
+      </select>
+    </div>
+    <div class="fld"><label>🏠 Home Address</label><textarea id="rAddr" rows="2" placeholder="e.g. Chaman Park, Nia Pul, Lahore"></textarea></div>
+    <div class="fld"><label>📸 Photo (required)</label>
+      <div class="photoRow">
+        <div class="photoPrev" id="rPhotoPrev">🙂</div>
+        <label class="upBtn" for="rPhoto">📷 Choose Photo</label>
+        <input type="file" id="rPhoto" accept="image/*" style="display:none" onchange="regPhoto(this)">
+      </div>
+    </div>
+    <button class="bigBtn bPurple" onclick="doRegister()">✅ Register &amp; Play!</button>
+  </div>
+
+  <!-- ===== HOME (registered view) ===== -->
+  <div id="homeBox" class="hide">
+    <div id="welcomeMsg"></div>
+    <button class="bigBtn bGreen" onclick="startGame()">▶ Start Game<small>30 minutes - New questions daily - +10/+20/+30 points</small></button>
+    <button class="bigBtn bPurple" onclick="openGrand()">🏆 Grand Test - Entry Fee Rs. 100<small>60 minutes - 50 questions - Prizes: Rs.1000 / 700 / 500</small></button>
+    <button class="bigBtn bYellow" id="subBtn" onclick="subscribeMe()">🔔 Subscribe - Daily Reminder</button>
+    <div class="card topper" id="weeklyTopperBox"></div>
+    <div class="card" id="myStatsBox"></div>
+  </div>
+
+  <!-- ===== GAME SCREEN ===== -->
+  <div id="gameBox" class="hide">
+    <div class="hud">
+      <div class="hudChip" id="timerChip"><small>⏰ TIME</small><span id="timerVal">30:00</span></div>
+      <div class="hudChip"><small>⭐ SCORE</small><span id="scoreVal">0</span></div>
+      <div class="hudChip"><small>🏫 CLASS</small><span id="clsVal">-</span></div>
+      <div class="hudChip"><small>🎯 LEVEL</small><span id="lvlWrap"><span class="lvlChip lvl-easy" id="lvlVal">Easy</span></span></div>
+    </div>
+    <div class="progress"><div id="timeBar" style="width:100%"></div></div>
+    <div class="card">
+      <div class="subjTag" id="subjTag">MATH</div>
+      <div class="qText" id="qText">...</div>
+      <div id="optBox"></div>
+      <div class="feedback" id="fb"></div>
+      <button class="bigBtn bPurple hide" id="nextBtn" onclick="nextStep()">Next Question ▶</button>
+    </div>
+    <button class="bigBtn bRed" onclick="quitGame()">✋ Quit Game (End)</button>
+  </div>
+
+  <!-- ===== SESSION RESULT ===== -->
+  <div id="resultBox" class="hide"></div>
+
+  <!-- ===== GRAND TEST FLOW ===== -->
+  <div id="grandBox" class="hide"></div>
+
+  <!-- ===== ADMIN PANEL ===== -->
+  <div id="adminBox" class="hide"></div>
+
+  <div class="foot">
+    <a class="back" onclick="openAppPage()" style="cursor:pointer">← Back to App</a><br>
+    💜 Three H AI Academy - Chaman Park, Nia Pul, Lahore 💛<br>
+    No Tension, No Fear - Sir Hussain Always Here!
+    <button class="adm" onclick="adminGate()">🔑</button>
+  </div>
+</div>
+
+<!-- POPUP -->
+<div class="popup" id="popup"><div class="inner" id="popupInner"></div></div>
+</div>
+<div id="lbPage" class="pageOverlay">
+<div class="wrap">
+  <div class="head">
+    <h1>🏆 Nia Pul Ka Topper Board<br><span class="urdu">نیا پُل کا ٹاپر بورڈ</span></h1>
+    <div class="pin">📍 Chaman Park, Nia Pul, Lahore</div>
+    <p>Three H AI Academy - Parho, Khelo, Chamko! ⭐</p>
+  </div>
+
+  <div class="actions">
+    <button class="bigBtn btnJoin" onclick="openJoin()">🎉 Join Leaderboard</button>
+    <button class="bigBtn btnShare" onclick="shareRank()">📤 Share My Rank</button>
+  </div>
+
+  <div id="champBox"></div>
+  <div id="listBox"></div>
+
+  <div class="rules">
+    <h3>🎯 Points kaise milte hain?</h3>
+    <div class="rule"><span class="ic">✅</span> Game ka sahi jawab <span class="pts-badge">+10 Points</span></div>
+    <div class="rule"><span class="ic">🔵</span> Roz app kholo (Daily Login) <span class="pts-badge">+20 Points</span></div>
+    <div class="rule"><span class="ic">❓</span> Homework ka sawal poocho <span class="pts-badge">+5 Points</span></div>
+    <div class="rule noNeg"><span class="ic">😄</span> Ghalat jawab par koi nuqsaan nahi - No Tension, No Fear!</div>
+  </div>
+
+  <div class="foot">
+    <a class="back" onclick="openAppPage()" style="cursor:pointer">← Back to App</a><br>
+    💜 Three H AI Academy - Chaman Park, Nia Pul, Lahore 💛<br>
+    No Tension, No Fear - Sir Hussain Always Here!
+    <button class="clr" onclick="clearAll()">🧹 Clear demo students</button>
+  </div>
+</div>
+
+<!-- JOIN MODAL -->
+<div class="modalBg" id="joinBg" onclick="if(event.target===this)closeJoin()">
+  <div class="modal">
+    <button class="closeX" onclick="closeJoin()">✕</button>
+    <h2>🎉 Join Leaderboard</h2>
+    <div class="sub">Enter your name, phone, class and photo - and become the champion!</div>
+    <div class="fld">
+      <label>👦👧 Student Name</label>
+      <input type="text" id="jName" maxlength="24" placeholder="e.g. Ahmed Raza">
+    </div>
+    <div class="fld">
+      <label>📱 Phone Number (parent's number is OK)</label>
+      <input type="tel" id="jPhone" maxlength="15" placeholder="03xx-xxxxxxx">
+    </div>
+    <div class="fld">
+      <label>🏫 Class (1 to 10)</label>
+      <select id="jCls">
+        <option value="">-- Choose class --</option>
+        <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+        <option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
+      </select>
+    </div>
+    <div class="fld">
+      <label>📸 Photo (optional)</label>
+      <div class="photoRow">
+        <div class="photoPrev" id="photoPrev">🙂</div>
+        <label class="upBtn" for="jPhoto">📷 Choose Photo<br><small style="font-weight:600;color:#8b74c4">(Gallery or Camera)</small></label>
+        <input type="file" id="jPhoto" accept="image/*" style="display:none" onchange="photoPicked(this)">
+      </div>
+    </div>
+    <button class="saveBtn" onclick="saveStudent()">💾 Save & Join!</button>
+  </div>
+</div>
+
+<!-- SHARE POPUP -->
+<div class="shareCard" id="shareCard">
+  <b style="color:#7c3aed;font-size:15px">📤 Share your rank!</b>
+  <div class="shareMsg" id="shareMsg"></div>
+  <div class="shareRow">
+    <button class="waBtn" onclick="shareWA()">💬 Send on WhatsApp</button>
+    <button class="cpBtn" onclick="copyShare()">📋 Copy</button>
+  </div>
+</div>
+</div>
+<script>
+function openGamePage(){ var p=document.getElementById('gamePage'); p.style.display='block'; document.body.style.overflow='hidden'; try{window.scrollTo(0,0);}catch(e){} }
+function openLbPage(){ var p=document.getElementById('lbPage'); p.style.display='block'; document.body.style.overflow='hidden'; try{window.scrollTo(0,0);}catch(e){} }
+function openAppPage(){ document.getElementById('gamePage').style.display='none'; document.getElementById('lbPage').style.display='none'; document.body.style.overflow=''; }
+</script>
 <script>
 let currentMode = 'chat';
 let chatHistory = [];
@@ -1397,6 +1571,1233 @@ async function sendMsg(){
   }
   chat.scrollTop = chat.scrollHeight;
 }
+</script>
+<style>
+#gamePage *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif}#gamePage{
+    background:#f6f2ff;
+    background-image:
+      radial-gradient(circle at 8% 6%, rgba(124,58,237,.13) 0 130px, transparent 150px),
+      radial-gradient(circle at 94% 14%, rgba(255,193,7,.16) 0 110px, transparent 140px),
+      radial-gradient(circle at 90% 85%, rgba(124,58,237,.11) 0 120px, transparent 150px),
+      radial-gradient(circle at 4% 82%, rgba(255,193,7,.14) 0 100px, transparent 130px);
+    color:#2a1b4d;min-height:100vh;padding:14px 12px calc(34px + env(safe-area-inset-bottom));
+  }#gamePage .wrap{max-width:620px;margin:0 auto}#gamePage .hide{display:none !important}#gamePage /* HEADER */
+  .head{text-align:center;margin-bottom:12px}#gamePage .head h1{font-size:clamp(22px,6.5vw,32px);font-weight:900;line-height:1.3;
+    background:linear-gradient(135deg,#7c3aed,#b366ff 55%,#f6be37);-webkit-background-clip:text;background-clip:text;color:transparent}#gamePage .head p{color:#6b5a95;font-size:13.5px;font-weight:700;margin-top:4px}#gamePage .pin{display:inline-flex;align-items:center;gap:5px;background:#fff;border:2px solid #e3d6ff;color:#7c3aed;border-radius:999px;padding:4px 14px;font-size:12px;font-weight:700;margin-top:7px;box-shadow:0 2px 8px rgba(124,58,237,.10)}#gamePage /* BIG BUTTONS */
+  .bigBtn{display:block;width:100%;border:none;border-radius:18px;padding:17px 14px;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.13);transition:transform .12s;color:#fff;text-align:center;margin-bottom:12px}#gamePage .bigBtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.13)}#gamePage .bPurple{background:linear-gradient(135deg,#8b3dff,#7c3aed)}#gamePage .bYellow{background:linear-gradient(135deg,#ffc107,#ffb300);color:#4a3200}#gamePage .bGreen{background:linear-gradient(135deg,#22c55e,#16a34a)}#gamePage .bRed{background:linear-gradient(135deg,#ef4444,#dc2626)}#gamePage .bigBtn small{display:block;font-size:12px;font-weight:700;opacity:.92;margin-top:3px}#gamePage /* CARDS */
+  .card{background:#fff;border:2px solid #e3d6ff;border-radius:20px;padding:18px 16px;margin-bottom:14px;box-shadow:0 4px 14px rgba(124,58,237,.09)}#gamePage .card h3{color:#7c3aed;font-size:17px;font-weight:900;margin-bottom:10px}#gamePage .stat{display:flex;justify-content:space-between;padding:8px 2px;border-top:1px dashed #e3d6ff;font-weight:800;font-size:14.5px;color:#3d2a66}#gamePage .stat:first-of-type{border-top:none}#gamePage .stat b{color:#7c3aed}#gamePage .topper{background:linear-gradient(160deg,#fff8e1,#ffe082);border:2px solid #f6be37}#gamePage .topper h3{color:#b8860b}#gamePage .topper .name{font-size:20px;font-weight:900;color:#7c3aed;margin:4px 0}#gamePage .ribbon{background:#7c3aed;color:#ffd54f;font-weight:900;font-size:14px;padding:9px;border-radius:12px;margin-top:10px;text-align:center;letter-spacing:.4px}#gamePage /* FORMS */
+  .fld{margin-bottom:12px}#gamePage .fld label{display:block;font-weight:800;font-size:13.5px;color:#3d2a66;margin-bottom:5px}#gamePage .fld input, #gamePage .fld select, #gamePage .fld textarea{width:100%;padding:13px 14px;border:2.5px solid #e3d6ff;border-radius:14px;font-size:16px;font-weight:700;color:#2a1b4d;outline:none;background:#faf8ff}#gamePage .fld input:focus, #gamePage .fld select:focus{border-color:#8b3dff}#gamePage .photoRow{display:flex;align-items:center;gap:13px}#gamePage .photoPrev{width:72px;height:72px;border-radius:50%;border:3px dashed #b366ff;background:#faf8ff;flex:none;display:flex;align-items:center;justify-content:center;font-size:29px;overflow:hidden}#gamePage .photoPrev img{width:100%;height:100%;object-fit:cover}#gamePage .upBtn{flex:1;background:#ede4ff;color:#7c3aed;border:2.5px dashed #b366ff;border-radius:14px;padding:13px 8px;font-size:14px;font-weight:800;cursor:pointer;text-align:center}#gamePage /* GAME HUD */
+  .hud{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:10px}#gamePage .hudChip{background:#fff;border:2px solid #e3d6ff;border-radius:14px;padding:8px 13px;font-weight:900;font-size:14px;color:#3d2a66;box-shadow:0 2px 8px rgba(124,58,237,.08);display:flex;flex-direction:column;align-items:center;gap:2px}#gamePage .hudChip small{display:block;font-size:10px;color:#8b74c4;font-weight:800}#gamePage #timerChip{min-width:104px;text-align:center}#gamePage #timerVal{font-size:21px;font-weight:900;color:#dc2626;letter-spacing:1px}#gamePage #timerVal.warn{color:#ea8a00}#gamePage #timerVal.safe{color:#16a34a}#gamePage .lvlChip{border-radius:14px;padding:8px 14px;font-weight:900;font-size:14px;color:#fff}#gamePage .lvl-easy{background:#22c55e}#gamePage .lvl-med{background:#f59e0b}#gamePage .lvl-hard{background:#dc2626}#gamePage .progress{height:9px;background:#ede4ff;border-radius:99px;overflow:hidden;margin-bottom:12px}#gamePage .progress div{height:100%;background:linear-gradient(90deg,#8b3dff,#f6be37);border-radius:99px;transition:width .3s}#gamePage /* QUESTION */
+  .subjTag{display:inline-block;background:#ede4ff;color:#7c3aed;font-size:12px;font-weight:900;padding:3px 12px;border-radius:999px;margin-bottom:9px}#gamePage .qText{font-size:clamp(19px,5.4vw,24px);font-weight:900;color:#2a1b4d;line-height:1.45;margin-bottom:16px}#gamePage .opt{display:flex;align-items:center;gap:12px;width:100%;background:#faf8ff;border:2.5px solid #e3d6ff;border-radius:16px;padding:15px 14px;font-size:17px;font-weight:800;color:#2a1b4d;cursor:pointer;margin-bottom:10px;text-align:left;transition:transform .1s}#gamePage .opt:active{transform:scale(.98)}#gamePage .opt .ol{flex:none;width:32px;height:32px;border-radius:50%;background:#ede4ff;color:#7c3aed;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px}#gamePage .opt.correct{background:#e7f9ee;border-color:#22c55e}#gamePage .opt.correct .ol{background:#22c55e;color:#fff}#gamePage .opt.wrong{background:#feecec;border-color:#ef4444}#gamePage .opt.wrong .ol{background:#ef4444;color:#fff}#gamePage .feedback{min-height:30px;font-weight:900;font-size:16px;margin:6px 0 2px}#gamePage .feedback.good{color:#16a34a}#gamePage .feedback.bad{color:#dc2626}#gamePage .ptsPop{position:fixed;top:18%;left:50%;transform:translateX(-50%);background:#7c3aed;color:#ffd54f;font-size:24px;font-weight:900;padding:12px 26px;border-radius:999px;z-index:80;box-shadow:0 8px 24px rgba(124,58,237,.45);animation:ptsUp .9s ease forwards}@keyframes ptsUp{0%{opacity:0;transform:translate(-50%,20px) scale(.7)}25%{opacity:1;transform:translate(-50%,0) scale(1.05)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-30px)}}#gamePage .popup{display:none;position:fixed;inset:0;background:rgba(42,27,77,.6);z-index:70;align-items:center;justify-content:center;padding:16px}#gamePage .popup.show{display:flex}#gamePage .popup .inner{background:#fff;border-radius:22px;padding:24px 20px;max-width:420px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.4)}#gamePage .popup .inner h2{color:#7c3aed;font-size:20px;font-weight:900;margin:8px 0}#gamePage .popup .inner p{color:#3d2a66;font-weight:700;font-size:15px;line-height:1.55}#gamePage .popup .inner .bigE{font-size:44px}#gamePage /* PAYMENTS / ADMIN */
+  .payCard{background:#fff;border:2px solid #e3d6ff;border-radius:16px;padding:13px;margin-bottom:11px}#gamePage .payCard img{width:100%;max-width:260px;border-radius:10px;border:2px solid #e3d6ff;margin:8px 0;display:block}#gamePage .stPend{background:#fff7dd;color:#b8860b;font-weight:900;font-size:12px;padding:3px 11px;border-radius:999px}#gamePage .stApp{background:#e7f9ee;color:#16a34a;font-weight:900;font-size:12px;padding:3px 11px;border-radius:999px}#gamePage .stRej{background:#feecec;color:#dc2626;font-weight:900;font-size:12px;padding:3px 11px;border-radius:999px}#gamePage .apRow{display:flex;gap:9px;margin-top:9px}#gamePage .apRow button{flex:1;border:none;border-radius:12px;padding:11px;font-weight:900;font-size:14px;cursor:pointer;color:#fff}#gamePage .okBtn{background:#22c55e}#gamePage .noBtn{background:#ef4444}#gamePage table.rep{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px;background:#fff;border-radius:12px;overflow:hidden}#gamePage table.rep th{background:#7c3aed;color:#fff;padding:7px 6px;text-align:left;font-size:11px}#gamePage table.rep td{padding:6px;border-bottom:1px solid #eee;color:#3d2a66;font-weight:600}#gamePage .scrollX{overflow-x:auto;border-radius:12px;border:1px solid #e3d6ff}#gamePage .banner{background:linear-gradient(135deg,#7c3aed,#b366ff);color:#fff;border-radius:16px;padding:13px 15px;font-weight:900;font-size:14.5px;margin-bottom:11px;line-height:1.5}#gamePage .banner b{color:#ffd54f}#gamePage .subOk{background:#e7f9ee;color:#16a34a;border:2.5px solid #22c55e}#gamePage .foot{text-align:center;margin-top:22px;color:#6b5a95;font-size:12px;font-weight:700}#gamePage .foot .back{display:inline-block;background:#7c3aed;color:#fff;text-decoration:none;border-radius:999px;padding:9px 20px;font-weight:900;font-size:14px;margin-bottom:9px}#gamePage .foot .adm{background:none;border:none;color:#b366ff;font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline;display:block;margin:8px auto 0}#gamePage .feeNum{background:#fff8e1;border:2.5px solid #f6be37;border-radius:16px;padding:16px;text-align:center;margin:10px 0}#gamePage .feeNum .num{font-size:clamp(22px,6vw,28px);font-weight:900;color:#7c3aed;letter-spacing:1px}
+</style>
+<style>
+#lbPage *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif}#lbPage{
+    background:#f6f2ff;
+    background-image:
+      radial-gradient(circle at 10% 8%, rgba(155,92,246,.14) 0 140px, transparent 160px),
+      radial-gradient(circle at 92% 20%, rgba(255,193,7,.18) 0 120px, transparent 150px),
+      radial-gradient(circle at 85% 88%, rgba(155,92,246,.12) 0 130px, transparent 160px),
+      radial-gradient(circle at 6% 78%, rgba(255,193,7,.15) 0 110px, transparent 140px);
+    color:#2a1b4d;
+    min-height:100vh;
+    padding:14px 12px calc(30px + env(safe-area-inset-bottom));
+  }#lbPage .wrap{max-width:560px;margin:0 auto}#lbPage /* ===== HEADER ===== */
+  .head{text-align:center;margin-bottom:14px}#lbPage .head h1{
+    font-size:clamp(24px,7vw,34px);font-weight:900;line-height:1.25;
+    background:linear-gradient(135deg,#7c3aed,#b366ff 55%,#f6be37);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 2px 0 rgba(255,193,7,.15);
+  }#lbPage .head h1 .urdu{display:block;font-size:.72em;color:#7c3aed;-webkit-text-fill-color:#7c3aed;text-shadow:none}#lbPage .head p{color:#6b5a95;font-size:14px;font-weight:600;margin-top:6px}#lbPage .head .pin{display:inline-flex;align-items:center;gap:5px;background:#fff;border:2px solid #e3d6ff;color:#7c3aed;border-radius:999px;padding:5px 14px;font-size:12.5px;font-weight:700;margin-top:8px;box-shadow:0 2px 8px rgba(124,58,237,.10)}#lbPage /* ===== ACTION BUTTONS ===== */
+  .actions{display:flex;gap:10px;margin:14px 0 6px}#lbPage .bigBtn{
+    flex:1;border:none;border-radius:16px;padding:15px 10px;font-size:16px;font-weight:900;cursor:pointer;
+    box-shadow:0 5px 0 rgba(0,0,0,.14);transition:transform .12s;color:#fff;
+  }#lbPage .bigBtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.14)}#lbPage .btnJoin{background:linear-gradient(135deg,#8b3dff,#7c3aed)}#lbPage .btnShare{background:linear-gradient(135deg,#ffc107,#ffb300);color:#4a3200}#lbPage /* ===== CHAMPION CARD ===== */
+  .champ{
+    margin:18px 0 8px;border-radius:24px;padding:26px 16px 20px;text-align:center;position:relative;
+    background:linear-gradient(160deg,#ffe082,#ffc107 45%,#ffb300);
+    border:3px solid #fff;
+    box-shadow:0 10px 28px rgba(255,179,0,.4), inset 0 0 0 6px rgba(255,255,255,.35);
+  }#lbPage .champTag{
+    position:absolute;top:-14px;left:50%;transform:translateX(-50%);
+    background:#7c3aed;color:#fff;font-weight:900;font-size:13px;white-space:nowrap;
+    padding:6px 18px;border-radius:999px;box-shadow:0 4px 10px rgba(124,58,237,.35);
+  }#lbPage .crown{font-size:44px;line-height:1;filter:drop-shadow(0 3px 3px rgba(122,80,0,.45));animation:crownBob 2.4s ease-in-out infinite}@keyframes crownBob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-5px) rotate(4deg)}}#lbPage .cphoto{
+    width:110px;height:110px;border-radius:50%;object-fit:cover;
+    border:5px solid #fff;box-shadow:0 6px 16px rgba(122,80,0,.35);
+    background:#fff;display:flex;align-items:center;justify-content:center;
+    font-size:44px;font-weight:900;color:#7c3aed;margin:6px auto 0;
+  }#lbPage .cname{font-size:clamp(20px,6vw,26px);font-weight:900;color:#4a3200;margin-top:10px}#lbPage .ccls{display:inline-block;background:#fff;color:#b3005e;font-weight:800;font-size:13px;border-radius:999px;padding:4px 14px;margin-top:6px}#lbPage .cpts{font-size:clamp(22px,6.5vw,28px);font-weight:900;color:#7c3aed;margin-top:8px}#lbPage .cpts small{font-size:.62em;color:#8a6d00;font-weight:800}#lbPage .ctoday{font-size:13px;font-weight:800;color:#5b4a00;margin-top:4px}#lbPage .champFoot{
+    margin:14px -16px -20px;background:#7c3aed;color:#ffd54f;font-weight:900;
+    font-size:15px;padding:11px;border-radius:0 0 21px 21px;letter-spacing:.4px;
+  }#lbPage /* ===== EMPTY STATE ===== */
+  .empty{
+    margin:18px 0 8px;background:#fff;border:3px dashed #b366ff;border-radius:20px;
+    padding:28px 16px;text-align:center;font-weight:800;color:#7c3aed;font-size:16px;
+  }#lbPage .empty .e1{font-size:40px}#lbPage /* ===== TOP 10 LIST ===== */
+  .listTitle{text-align:center;font-size:18px;font-weight:900;color:#7c3aed;margin:20px 0 10px}#lbPage .row{
+    display:flex;align-items:center;gap:11px;background:#fff;border-radius:16px;
+    padding:11px 13px;margin-bottom:9px;border:2px solid #eadfff;
+    box-shadow:0 3px 10px rgba(124,58,237,.08);
+  }#lbPage .row.r2{background:linear-gradient(135deg,#f3f4f6,#e8eaf0);border-color:#c9cedb}#lbPage .row.r3{background:linear-gradient(135deg,#ffdfb9,#f7cfa0);border-color:#e0b070}#lbPage .rankN{
+    flex:none;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:#ede4ff;color:#7c3aed;font-weight:900;font-size:16px;border:2px solid #d9c8ff;
+  }#lbPage .row.r2 .rankN{background:#c9cedb;border-color:#aeb6c8;color:#3d4457}#lbPage .row.r3 .rankN{background:#e0b070;border-color:#c89855;color:#5b3d10}#lbPage .medal{flex:none;font-size:21px}#lbPage .photo{
+    flex:none;width:46px;height:46px;border-radius:50%;object-fit:cover;border:3px solid #b366ff;background:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px;color:#fff;
+  }#lbPage .info{flex:1;min-width:0}#lbPage .name{font-weight:900;font-size:15.5px;color:#2a1b4d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#lbPage .cls{font-size:12.5px;color:#6b5a95;font-weight:700}#lbPage .pts{flex:none;font-weight:900;font-size:15.5px;color:#b8860b;background:#fff7dd;border:2px solid #ffe082;border-radius:999px;padding:5px 11px;white-space:nowrap}#lbPage .me{outline:3px solid #22c55e;outline-offset:2px;position:relative}#lbPage .meChip{background:#22c55e;color:#fff;font-size:10px;font-weight:900;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle}#lbPage /* ===== POINTS INFO ===== */
+  .rules{
+    margin:22px 0 8px;background:#fff;border:2px solid #e3d6ff;border-radius:18px;padding:16px 16px 8px;
+  }#lbPage .rules h3{color:#7c3aed;font-size:16.5px;font-weight:900;margin-bottom:10px}#lbPage .rule{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed #e3d6ff;font-weight:700;font-size:14.5px;color:#3d2a66}#lbPage .rule:first-of-type{border-top:none}#lbPage .rule .ic{font-size:20px;flex:none}#lbPage .rule .pts-badge{margin-left:auto;background:#ede4ff;color:#7c3aed;border-radius:999px;padding:3px 11px;font-weight:900;font-size:13.5px;flex:none}#lbPage .rule.noNeg{color:#a16900}#lbPage /* ===== MODAL (JOIN FORM) ===== */
+  .modalBg{display:none;position:fixed;inset:0;background:rgba(42,27,77,.55);z-index:50;align-items:flex-end;justify-content:center}#lbPage .modalBg.show{display:flex}#lbPage .modal{
+    background:#fff;border-radius:24px 24px 0 0;padding:22px 18px calc(20px + env(safe-area-inset-bottom));
+    width:100%;max-width:560px;max-height:92vh;overflow-y:auto;
+  }#lbPage .modal h2{color:#7c3aed;font-size:20px;font-weight:900;margin-bottom:4px}#lbPage .modal .sub{color:#6b5a95;font-size:13px;font-weight:600;margin-bottom:14px}#lbPage .fld{margin-bottom:13px}#lbPage .fld label{display:block;font-weight:800;font-size:13.5px;color:#3d2a66;margin-bottom:5px}#lbPage .fld input[type=text], #lbPage .fld select{
+    width:100%;padding:13px 14px;border:2.5px solid #e3d6ff;border-radius:14px;font-size:16px;font-weight:700;color:#2a1b4d;outline:none;background:#faf8ff;
+  }#lbPage .fld input:focus, #lbPage .fld select:focus{border-color:#8b3dff}#lbPage .photoRow{display:flex;align-items:center;gap:14px}#lbPage .photoPrev{
+    width:74px;height:74px;border-radius:50%;border:3px dashed #b366ff;background:#faf8ff;flex:none;
+    display:flex;align-items:center;justify-content:center;font-size:30px;overflow:hidden;
+  }#lbPage .photoPrev img{width:100%;height:100%;object-fit:cover}#lbPage .upBtn{
+    flex:1;background:#ede4ff;color:#7c3aed;border:2.5px dashed #b366ff;border-radius:14px;
+    padding:14px 8px;font-size:14px;font-weight:800;cursor:pointer;text-align:center;
+  }#lbPage .saveBtn{
+    width:100%;border:none;border-radius:16px;padding:16px;font-size:18px;font-weight:900;cursor:pointer;
+    background:linear-gradient(135deg,#8b3dff,#7c3aed);color:#fff;box-shadow:0 5px 0 #5b21b6;margin-top:6px;
+  }#lbPage .saveBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #5b21b6}#lbPage .closeX{float:right;background:#f1eaff;border:none;width:34px;height:34px;border-radius:50%;font-size:16px;font-weight:900;color:#7c3aed;cursor:pointer}#lbPage /* ===== SHARE POPUP ===== */
+  .shareCard{display:none;position:fixed;left:10px;right:10px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;background:#fff;border-radius:20px;padding:18px 16px;box-shadow:0 12px 40px rgba(42,27,77,.45);max-width:560px;margin:0 auto}#lbPage .shareCard.show{display:block}#lbPage .shareMsg{background:#faf8ff;border:2px solid #e3d6ff;border-radius:12px;padding:12px;font-size:14px;font-weight:700;color:#3d2a66;margin:10px 0}#lbPage .shareRow{display:flex;gap:9px}#lbPage .waBtn{flex:2;background:#25d366;color:#fff;border:none;border-radius:12px;padding:13px;font-weight:900;font-size:14.5px;cursor:pointer}#lbPage .cpBtn{flex:1;background:#ede4ff;color:#7c3aed;border:none;border-radius:12px;padding:13px;font-weight:900;font-size:14.5px;cursor:pointer}#lbPage /* ===== FOOTER ===== */
+  .foot{text-align:center;margin-top:26px;color:#6b5a95;font-size:12.5px;font-weight:700}#lbPage .foot .back{display:inline-block;background:#7c3aed;color:#fff;text-decoration:none;border-radius:999px;padding:9px 20px;font-weight:900;font-size:14px;margin-bottom:10px}#lbPage .foot .clr{background:none;border:none;color:#b366ff;font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline;display:block;margin:8px auto 0}@media(max-width:400px){#lbPage .actions{flex-direction:column}#lbPage .row{padding:10px 10px;gap:8px}#lbPage .rankN{width:33px;height:33px;font-size:14px}#lbPage .photo{width:41px;height:41px}#lbPage .pts{font-size:14px;padding:4px 9px}}
+</style>
+<script>
+(function(){
+/* MERGED PAGE SCRIPT - KIDS GAME (Three H AI Academy) */
+
+// ============ THREE H AI - KIDS GAME + PRIZE SYSTEM ============
+// Storage keys
+var G_STUD='th_game_students', G_DAILY='th_game_daily', G_GRAND='th_game_grand', G_PAY='th_game_pay', G_CUR='th_game_current', G_SUB='th_game_sub', G_LB='th_lb_v1';
+var FEE_NUM='0324-4073704', FEE_RS=100;
+var GAME_MIN=30, GRAND_MIN=60, GRAND_QS=50;
+var ADMIN_CODE='report @77', ADMIN_PASS='Ilove??ou@365@';
+
+function gl(k){ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ return null; } }
+function gs(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ alert('Data save nahi hua! Browser storage full ya block hai. File ko browser ke NORMAL tab me kholein (chat preview ya private window me save nahi hota), ya kuch purani photos/data delete karein.'); return false; } }
+function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function weekKey(){ var d=new Date(); var day=(d.getDay()+6)%7; var mon=new Date(d.getTime()-day*86400000); return mon.getFullYear()+'-W'+String(Math.floor((mon-new Date(mon.getFullYear(),0,1))/604800000)+1).padStart(2,'0'); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function AVCOLORS(){ return ['#8b3dff','#ff7b54','#22c55e','#0ea5e9','#ec4899','#f59e0b','#14b8a6','#a855f7']; }
+function avColor(n){ n=String(n); var x=0; for(var i=0;i<n.length;i++) x+=n.charCodeAt(i); return AVCOLORS()[x%AVCOLORS().length]; }
+function photoHTML(st,cls){ cls=cls||'photoPrev'; if(st.photo) return '<img class="'+cls+'" alt="" src="'+st.photo+'">'; return '<div class="'+cls+'" style="border-style:solid;border-color:'+avColor(st.name)+';background:'+avColor(st.name)+';color:#fff;font-weight:900">'+esc(String(st.name).charAt(0).toUpperCase())+'</div>'; }
+function show(id){ ['regBox','homeBox','gameBox','resultBox','grandBox','adminBox'].forEach(function(b){ document.getElementById(b).classList.add('hide'); }); if(id) document.getElementById(id).classList.remove('hide'); window.scrollTo(0,0); }
+function popup(html){ document.getElementById('popupInner').innerHTML=html; document.getElementById('popup').classList.add('show'); }
+function popClose(){ document.getElementById('popup').classList.remove('show'); }
+function ptsPop(txt){ var d=document.createElement('div'); d.className='ptsPop'; d.textContent=txt; document.body.appendChild(d); setTimeout(function(){ d.remove(); }, 950); }
+function mmss(sec){ var m=Math.floor(sec/60), s=sec%60; return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'); }
+
+// ============ REGISTRATION (PART 1) ============
+var regPhotoData='';
+function regPhoto(inp){
+  var f=inp.files&&inp.files[0]; if(!f) return;
+  var rd=new FileReader();
+  rd.onload=function(){ var img=new Image(); img.onload=function(){
+    var cv=document.createElement('canvas'); cv.width=128; cv.height=128; var cx=cv.getContext('2d');
+    var side=Math.min(img.width,img.height); cx.drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,128,128);
+    regPhotoData=cv.toDataURL('image/jpeg',0.72);
+    document.getElementById('rPhotoPrev').innerHTML='<img alt="" src="'+regPhotoData+'">';
+  }; img.src=rd.result; };
+  rd.readAsDataURL(f);
+}
+function me(){ var c=localStorage.getItem(G_CUR)||''; var st=gl(G_STUD)||[]; for(var i=0;i<st.length;i++){ if(st[i].id===c) return st[i]; } return null; }
+function doRegister(){
+  var name=document.getElementById('rName').value.trim();
+  var phone=document.getElementById('rPhone').value.trim();
+  var cls=document.getElementById('rCls').value;
+  var addr=document.getElementById('rAddr').value.trim();
+  if(!name){ alert('Please enter your name! 😊'); return; }
+  if(!/^[0-9+\-\s]{10,15}$/.test(phone)){ alert('Please enter a valid phone number (03xx-xxxxxxx)! 📱'); return; }
+  if(!cls){ alert('Please choose your class (1 to 10)! 😊'); return; }
+  if(!addr){ alert('Please enter your home address! 🏠'); return; }
+  if(!regPhotoData){ alert('Please add your photo! 📸 (photo is required)'); return; }
+  var st=gl(G_STUD)||[];
+  var id='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  st.push({id:id,name:name,phone:phone,cls:cls,addr:addr,photo:regPhotoData,joined:todayStr()});
+  gs(G_STUD,st); localStorage.setItem(G_CUR,id);
+  syncNote({action:'join', id:id, name:name, phone:phone, cls:cls, addr:addr});
+  enterHome('Welcome '+name+'! Start Playing! 🎉');
+}
+function enterHome(msg){
+  var m=me(); if(!m){ show('regBox'); return; }
+  var eff=gl('th_game_eff_'+m.id); eff=eff?eff.cls:m.cls;
+  document.getElementById('welcomeMsg').innerHTML='<div class="banner">🎉 <b>'+esc(msg)+'</b><br>Name: '+esc(m.name)+' | Class '+esc(String(m.cls))+' | Points: <b>'+myPts()+'</b></div>';
+  renderHome();
+  show('homeBox');
+}
+function myPts(){ var d=gl(G_DAILY)||[]; var c=localStorage.getItem(G_CUR)||''; var t=0; for(var i=0;i<d.length;i++){ if(d[i].id===c) t+=d[i].score; } return t; }
+function renderHome(){
+  var m=me(); if(!m) return;
+  var eff=gl('th_game_eff_'+m.id); eff=eff?eff.cls:null;
+  var sub=gl(G_SUB);
+  var subBtn=document.getElementById('subBtn');
+  if(sub&&sub.on&&sub.name===m.name){ subBtn.textContent='✅ Subscribed - Tumhe Roz Yaad Dilayenge'; subBtn.classList.add('subOk'); }
+  var wk=weekTopper();
+  document.getElementById('weeklyTopperBox').innerHTML=
+    '<h3>👑 Weekly Topper ('+esc(wk.label)+')</h3>'+
+    (wk.name? '<div class="name">🏆 '+esc(wk.name)+'</div><div class="stat"><span>⭐ Weekly Points</span><b>'+wk.pts+'</b></div><div class="stat"><span>🎁 Prize</span><b>Rs. 500</b></div><div class="ribbon">Weekly Topper - Rs. 500 Prize!</div>'
+            : '<p style="font-weight:700;color:#8a6d00">No topper yet - play and become the first! 🎯</p>');
+  var sessions=(gl(G_DAILY)||[]).filter(function(s){ return s.id===m.id; });
+  var today=sessions.filter(function(s){ return s.date===todayStr(); });
+  var tot=0; sessions.forEach(function(s){ tot+=s.score; });
+  var gents=(gl(G_GRAND)||[]).filter(function(g){ return g.id===m.id; });
+  var best=gents.length? Math.max.apply(null,gents.map(function(g){ return g.score; })) : null;
+  document.getElementById('myStatsBox').innerHTML=
+    '<h3>📊 My Profile</h3>'+
+    '<div class="stat"><span>⭐ Total Points</span><b>'+tot+'</b></div>'+
+    '<div class="stat"><span>📅 Today\'s Points</span><b>'+today.reduce(function(a,s){ return a+s.score; },0)+'</b></div>'+
+    '<div class="stat"><span>🎮 Games Khele</span><b>'+sessions.length+'</b></div>'+
+    '<div class="stat"><span>🏆 Grand Test Best</span><b>'+(best===null? '-':best+' / '+GRAND_QS)+'</b></div>'+
+    (eff&&String(eff)!==String(m.cls)? '<div class="stat"><span>🚀 Challenge Class</span><b>Class '+esc(String(eff))+' (Tum bohat tez ho!)</b></div>':'');
+}
+// ============ QUESTION BANK: CLASS 1-5 (emoji + easy words) ============
+// Format: {s:'MATH'|'SCIENCE'|'ENGLISH'|'URDU', q:'...', o:['..','..','..','..'], a:index}
+var QB = {};
+QB[1] = {
+e:[{s:'MATH',q:'2 + 3 = ?',o:['4','5','6','7'],a:1},
+   {s:'MATH',q:'🍎🍎🍎 — Kitne seb (apples) hain?',o:['2','3','4','5'],a:1},
+   {s:'ENGLISH',q:'"Apple" kis harf (letter) se shuru hota hai?',o:['A','B','S','M'],a:0},
+   {s:'URDU',q:'الف کے بعد کون سا حرف آتا ہے؟',o:['ب','ت','ث','ج'],a:0},
+   {s:'SCIENCE',q:'Suraj kis taraf se nikalta hai? 🌅',o:['Mashriq (East)','Maghrib (West)','Shumal (North)','Janoob (South)'],a:0},
+   {s:'MATH',q:'1 + 1 = ?',o:['1','2','3','4'],a:1}],
+m:[{s:'MATH',q:'4 + 5 = ?',o:['8','9','10','11'],a:1},
+   {s:'MATH',q:'10 - 2 = ?',o:['7','8','9','6'],a:1},
+   {s:'MATH',q:'Table 2: 2 × 3 = ?',o:['5','6','7','8'],a:1},
+   {s:'ENGLISH',q:'"Cat" ka plural (bahuvachana)?',o:['Cats','Cates','Caties','Cat'],a:0},
+   {s:'URDU',q:'گائے ہمیں کیا دیتی ہے؟ 🐄',o:['دودھ','انڈے','اون','شہد'],a:0},
+   {s:'SCIENCE',q:'Machli 🐟 kahan rehti hai?',o:['Paani me','Sukhi zameen par','Hawa me','Ped par'],a:0}],
+h:[{s:'MATH',q:'12 + 7 = ?',o:['18','19','20','21'],a:1},
+   {s:'MATH',q:'15 - 6 = ?',o:['7','8','9','10'],a:1},
+   {s:'MATH',q:'2 × 5 = ?',o:['8','10','12','9'],a:1},
+   {s:'ENGLISH',q:'1 + 1 words me kya hoga?',o:['Two','Three','One','Ten'],a:0},
+   {s:'URDU',q:'کتاب میں کتنے حروف ہیں؟',o:['3','4','5','6'],a:1},
+   {s:'SCIENCE',q:'Parinday 🐦 kis cheez se urte hain?',o:['Pankhon (wings) se','Pairon se','Sir se','Poonch se'],a:0}]};
+QB[2] = {
+e:[{s:'MATH',q:'20 + 30 = ?',o:['40','50','60','70'],a:1},
+   {s:'MATH',q:'Table 5: 5 × 2 = ?',o:['8','10','12','15'],a:1},
+   {s:'ENGLISH',q:'"Book" ka plural?',o:['Books','Bookes','Bookies','Book'],a:0},
+   {s:'URDU',q:'پاکستان کا دارالحکومت کیا ہے؟',o:['لاہور','اسلام آباد','کراچی','کوئٹہ'],a:1},
+   {s:'SCIENCE',q:'Saaf paani ka rang hota hai?',o:['Bina rang (colourless)','Laal','Nela','Kala'],a:0},
+   {s:'MATH',q:'25 - 10 = ?',o:['13','14','15','16'],a:2}],
+m:[{s:'MATH',q:'3 × 4 = ?',o:['10','11','12','13'],a:2},
+   {s:'MATH',q:'50 - 25 = ?',o:['20','25','30','35'],a:1},
+   {s:'MATH',q:'100 + 100 = ?',o:['100','200','300','1000'],a:1},
+   {s:'ENGLISH',q:'I ___ a student.',o:['am','is','are','be'],a:0},
+   {s:'URDU',q:'درخت ہمیں کیا دیتے ہیں؟ 🌳',o:['پھل اور سایہ','پتھر','لوہا','کاغذ'],a:0},
+   {s:'SCIENCE',q:'Insaan saans kis se leta hai?',o:['Naak (nose) se','Kaan se','Aankh se','Hath se'],a:0}],
+h:[{s:'MATH',q:'6 × 3 = ?',o:['16','17','18','19'],a:2},
+   {s:'MATH',q:'2 ka table: 2 × 10 = ?',o:['10','20','22','12'],a:1},
+   {s:'MATH',q:'45 + 25 = ?',o:['60','70','75','80'],a:1},
+   {s:'ENGLISH',q:'"Big" ka opposite (ulta)?',o:['Small','Tall','Fast','Old'],a:0},
+   {s:'URDU',q:'سال میں کتنے مہینے ہوتے ہیں؟',o:['10','11','12','13'],a:2},
+   {s:'SCIENCE',q:'Suraj ☀️ ek kya hai?',o:['Tara (star)','Sayyara (planet)','Chand 🌙','Badal'],a:0}]};
+QB[3] = {
+e:[{s:'MATH',q:'100 - 45 = ?',o:['45','55','65','75'],a:1},
+   {s:'MATH',q:'4 × 6 = ?',o:['18','20','22','24'],a:3},
+   {s:'ENGLISH',q:'"Day" ka opposite?',o:['Night','Morning','Evening','Noon'],a:0},
+   {s:'URDU',q:'قائد اعظم محمد علی جناح کون تھے؟',o:['قائد اعظم','عالم','ڈاکٹر','انجینئر'],a:0},
+   {s:'SCIENCE',q:'Hamare jism me sab se zyada kya hota hai?',o:['Paani (water)','Loa (iron)','Tel (oil)','Cheeni (sugar)'],a:0},
+   {s:'MATH',q:'Table 3: 3 × 7 = ?',o:['18','20','21','24'],a:2}],
+m:[{s:'MATH',q:'8 × 8 = ?',o:['56','60','64','72'],a:2},
+   {s:'MATH',q:'120 + 80 = ?',o:['180','200','220','250'],a:1},
+   {s:'MATH',q:'9 × 4 = ?',o:['32','34','36','38'],a:2},
+   {s:'ENGLISH',q:'She ___ to school. (roz jati hai)',o:['go','goes','going','gone'],a:1},
+   {s:'URDU',q:'پاکستان کا قومی پرندہ کون سا ہے؟',o:['چکور','باز','مور 🦚','کبوتر'],a:2},
+   {s:'SCIENCE',q:'Chand 🌙 kiski roshni se chamakta hai?',o:['Suraj ☀️ ki roshni se','Apni roshni se','Bijli se','Aag se'],a:0}],
+h:[{s:'MATH',q:'144 ÷ 12 = ?',o:['10','11','12','13'],a:2},
+   {s:'MATH',q:'500 - 250 = ?',o:['200','250','300','350'],a:1},
+   {s:'MATH',q:'7 × 8 = ?',o:['48','54','56','64'],a:2},
+   {s:'ENGLISH',q:'"Go" ka past tense?',o:['Goed','Went','Gone','Going'],a:1},
+   {s:'URDU',q:'وطن سے کیا مراد ہے؟',o:['اپنا ملک','اسکول','بازار','گھر'],a:0},
+   {s:'SCIENCE',q:'What are the three states of water?',o:['Only ice','Ice, water and steam - all three','Only water','Only steam'],a:1}]};
+QB[4] = {
+e:[{s:'MATH',q:'1000 - 1 = ?',o:['99','998','999','1001'],a:2},
+   {s:'MATH',q:'12 × 5 = ?',o:['50','55','60','65'],a:2},
+   {s:'ENGLISH',q:'"Child" ka plural?',o:['Childs','Childes','Children','Childrens'],a:2},
+   {s:'URDU',q:'سال کا پہلا مہینہ کون سا ہے؟',o:['فروری','جنوری','مارچ','اپریل'],a:1},
+   {s:'SCIENCE',q:'Ghari ⏰ humein kya batati hai?',o:['Waqat (time)','Rang','Sarkon','Mousam'],a:0},
+   {s:'MATH',q:'25 × 4 = ?',o:['75','90','100','125'],a:2}],
+m:[{s:'MATH',q:'15 × 15 = ?',o:['200','215','225','250'],a:2},
+   {s:'MATH',q:'81 ÷ 9 = ?',o:['8','9','10','11'],a:1},
+   {s:'MATH',q:'3/4 + 1/4 = ?',o:['4/8','1','3/8','2/4'],a:1},
+   {s:'ENGLISH',q:'They ___ playing.',o:['is','am','are','be'],a:2},
+   {s:'URDU',q:'اردو حروفِ تہجی کی تعداد کتنی ہے؟',o:['24','26','38','52'],a:2},
+   {s:'SCIENCE',q:'Suraj ☀️ se sab se qareeb sayyara (planet)?',o:['Zuhra (Venus)','Atarad (Mercury)','Marteek (Mars)','Mushtari (Jupiter)'],a:1}],
+h:[{s:'MATH',q:'200 ka 25% = ?',o:['25','50','75','100'],a:1},
+   {s:'MATH',q:'1 km = ___ metre?',o:['10','100','1000','10000'],a:2},
+   {s:'MATH',q:'6 × 12 = ?',o:['62','66','72','76'],a:2},
+   {s:'ENGLISH',q:'"Book" ka Urdu matlab?',o:['کتاب','قلم','کرسی','دروازہ'],a:0},
+   {s:'URDU',q:'"علم" کے معنی بتائیں؟',o:['Knowledge (جان)','Paisa','Khana','Neend'],a:0},
+   {s:'SCIENCE',q:'Aankh 👁️ ka kaam kya hai?',o:['Dekhna','Sun-na','Khushbu mehsoos karna','Chakhna'],a:0}]};
+QB[5] = {
+e:[{s:'MATH',q:'1250 + 2500 = ?',o:['3500','3750','4000','4250'],a:1},
+   {s:'MATH',q:'144 ÷ 12 = ?',o:['11','12','13','14'],a:1},
+   {s:'ENGLISH',q:'"Eat" ka past tense?',o:['Eated','Ate','Eaten','Eating'],a:1},
+   {s:'URDU',q:'علامہ اقبال کو کیا خطاب دیا گیا؟',o:['شاعرِ مشرق','ڈاکٹر','خطیب','مفکر'],a:0},
+   {s:'SCIENCE',q:'Which organ creates the pulse?',o:['Heart ❤️','Kidney','Liver','Brain 🧠'],a:0},
+   {s:'MATH',q:'9 × 9 = ?',o:['72','81','91','99'],a:1}],
+m:[{s:'MATH',q:'2/5 + 3/5 = ?',o:['1/5','5/10','1','6/5'],a:2},
+   {s:'MATH',q:'50 ka 40% = ?',o:['15','20','25','30'],a:1},
+   {s:'MATH',q:'1.5 + 2.5 = ?',o:['3','3.5','4','4.5'],a:2},
+   {s:'ENGLISH',q:'I have ___ apple.',o:['a','an','the','some'],a:1},
+   {s:'URDU',q:'قومی ترانہ کس نے لکھا؟',o:['حفیظ جالندھری','علامہ اقبال','فیض احمد فیض','میر انیس'],a:0},
+   {s:'SCIENCE',q:'Pouday (plants) 🌱 apna khana kaise banate hain?',o:['Dhoop se (photosynthesis)','Mitti se','Bijli se','Sirf paani se'],a:0}],
+h:[{s:'MATH',q:'400 ka 15% = ?',o:['50','60','70','80'],a:1},
+   {s:'MATH',q:'0.5 × 0.5 = ?',o:['0.05','0.25','2.5','0.2'],a:1},
+   {s:'MATH',q:'Triangle ke teeno angles ka majmooa (sum)?',o:['90°','120°','180°','360°'],a:2},
+   {s:'ENGLISH',q:'"He wrote a letter" ka passive?',o:['A letter write by him','A letter wrote by him','A letter is written by him','A letter was written by him'],a:3},
+   {s:'URDU',q:'"پتا" کا جمع کیا ہے؟',o:['پتے','پتوں','پتاگان','پتےگان'],a:0},
+   {s:'SCIENCE',q:'Which doctor treats bones?',o:['Orthopaedic','Cardiologist','Dentist','Neurologist'],a:0}]};
+
+// ============ MATH GENERATOR (classes 1-10, endless naye sawal) ============
+function shuffle(arr){ var a=arr.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function makeQ(q, correct, wrongs, subj){
+  var opts=[String(correct)];
+  wrongs.forEach(function(w){ if(String(w)!==String(correct) && opts.indexOf(String(w))===-1) opts.push(String(w)); });
+  var extra=1;
+  while(opts.length<4){ var base=Number(correct); var w2=(isNaN(base))?(correct+'_'+extra):String(base+extra); if(opts.indexOf(w2)===-1) opts.push(w2); extra++; }
+  opts=opts.slice(0,4); opts=shuffle(opts);
+  return {s:subj||'MATH', q:q, o:opts, a:opts.indexOf(String(correct))};
+}
+function rint(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+function genMath(cls, tier){
+  var c=Number(cls);
+  if(c<=2){ // class 1-2
+    if(tier===0){ var a=rint(2,9),b=rint(2,9); return makeQ(a+' + '+b+' = ?', a+b, [a+b+1,a+b-1,a+b+2]); }
+    if(tier===1){ var a=rint(10,30),b=rint(5,a-1); return makeQ(a+' - '+b+' = ?', a-b, [a-b+1,a-b-1,a-b+2]); }
+    var t=rint(2,5),m=rint(2,10); return makeQ('Table '+t+': '+t+' × '+m+' = ?', t*m, [t*m+t, t*m-t, t*m+1]);
+  }
+  if(c<=4){ // class 3-4
+    if(tier===0){ var t=rint(3,9),m=rint(3,12); return makeQ(t+' × '+m+' = ?', t*m, [t*m+t, t*m-t, t*m+10]); }
+    if(tier===1){ var a=rint(100,500),b=rint(50,a-10); return makeQ(a+' - '+b+' = ?', a-b, [a-b+10, a-b-10, a-b+1]); }
+    var p=[10,20,25,50][rint(0,3)], n=p===10?rint(2,9)*10:(p===50?rint(2,4)*10:rint(2,5)*40); return makeQ(n+' ka '+p+'% = ?', n*p/100, [n*p/100+10, n*p/100-10, n*p/20]);
+  }
+  if(c<=6){ // class 5-6
+    if(tier===0){ var a=rint(11,99),b=rint(11,99); return makeQ(a+' × '+b+' = ?', a*b, [a*b+a, a*b-b, a*b+100]); }
+    if(tier===1){ var d=rint(2,9),n1=rint(1,d-1),n2=rint(1,Math.max(1,d-n1)); var s=n1+n2;
+      if(s===d){ return makeQ(n1+'/'+d+' + '+n2+'/'+d+' = ?', '1', ['2','1/'+d,s+'/'+(d+1)]); }
+      return makeQ(n1+'/'+d+' + '+n2+'/'+d+' = ?', s+'/'+d, [s+'/'+(d+1),(s+1)+'/'+d,(s+2)+'/'+d]); }
+    var h=rint(2,12),hh=h*h; return makeQ(hh+' ka square root = ?', h, [h+1,h-1,h+2]);
+  }
+  if(c<=8){ // class 7-8
+    if(tier===0){ var a=rint(2,9),b=rint(2,9),x=rint(2,9); return makeQ('Agar '+a+'x + '+b+' = '+(a*x+b)+' ho to x = ?', x, [x+1,x-1,x+2]); }
+    if(tier===1){ var base=rint(2,5),e=rint(2,3); return makeQ(base+'^'+e+' = ?', Math.pow(base,e), [Math.pow(base,e)+base, base*e, Math.pow(base,e)*2]); }
+    var sp=rint(2,12),sq=sp*sp; return makeQ('√'+sq+' = ?', sp, [sp+1,sp-1,sp+2]);
+  }
+  // class 9-10 (Lahore Board style)
+  if(tier===0){ var a=rint(2,9),b=rint(2,9),x=rint(2,9); return makeQ('Solve: '+a+'x + '+b+' = '+(a*x+b)+' → x = ?', x, [x+1,x-1,(x+b)]); }
+  if(tier===1){ var a=rint(2,6),b=rint(2,6); return makeQ('(x + '+a+')(x + '+b+') ko expand karein — x² ka coefficient?', 1, [a,b,a*b]); }
+  var a=rint(1,6),b=rint(1,8); return makeQ('Quadratic x² - '+(a+b)+'x + '+(a*b)+' = 0 ke roots ka majmooa (sum)?', a+b, [a*b, a+b+1, a+b-1]);
+}
+// ============ QUESTION BANK: CLASS 6-10 (Lahore Board style for 9-10) ============
+QB[6] = {
+e:[{s:'MATH',q:'LCM of 4 and 6?',o:['10','12','14','24'],a:1},
+   {s:'SCIENCE',q:'Element ki sab se choti ion (particle) jo uski properties rakhti hai?',o:['Atom','Cell','Organ','Tissue'],a:0},
+   {s:'ENGLISH',q:'"Wise" ka opposite?',o:['Foolish','Smart','Clever','Brave'],a:0},
+   {s:'URDU',q:'پاکستان کی قومی زبان کون سی ہے؟',o:['اردو','پنجابی','انگریزی','سندھی'],a:0},
+   {s:'MATH',q:'15 × 40 = ?',o:['500','600','610','615'],a:1},
+   {s:'SCIENCE',q:'Green plants 🌿 (khana banane wale) ko kya kehte hain?',o:['Producers','Consumers','Decomposers','Hunters'],a:0}],
+m:[{s:'MATH',q:'HCF of 12 and 18?',o:['3','6','9','12'],a:1},
+   {s:'MATH',q:'3/4 ko decimal me likhein?',o:['0.34','0.75','0.43','0.57'],a:1},
+   {s:'ENGLISH',q:'He has ___ his homework.',o:['do','did','done','doing'],a:2},
+   {s:'URDU',q:'مضمون کے آغاز کو کیا کہتے ہیں؟',o:['سطر','تمہید','اختتام','عنوان'],a:1},
+   {s:'SCIENCE',q:'Paani ka chemical formula?',o:['H2O','CO2','O2','NaCl'],a:0},
+   {s:'MATH',q:'7² = ?',o:['45','47','49','52'],a:2}],
+h:[{s:'MATH',q:'0.25 ko fraction me likhein?',o:['1/2','1/3','1/4','1/5'],a:2},
+   {s:'SCIENCE',q:'Insaan ke jism ka sab se bada organ?',o:['Skin (جلد)','Heart','Liver','Brain'],a:0},
+   {s:'ENGLISH',q:'"Happy" ka synonym (mutaradif)?',o:['Glad','Sad','Angry','Tired'],a:0},
+   {s:'URDU',q:'"جانب" کا مترادف کیا ہے؟',o:['طرف','پانی','دشمن','روشنی'],a:0},
+   {s:'MATH',q:'Wo angle jo 90° se kam ho?',o:['Acute','Obtuse','Right','Straight'],a:0},
+   {s:'SCIENCE',q:'Sab se hard (sakht) natural cheez?',o:['Heera (diamond)','Sona (gold)','Loha','Steel'],a:0}]};
+QB[7] = {
+e:[{s:'MATH',q:'-5 + 8 = ?',o:['3','-3','13','-13'],a:0},
+   {s:'SCIENCE',q:'Photosynthesis me plants kya banate hain?',o:['Glucose + Oxygen','Sirf CO2','Nitrogen','Hydrogen'],a:0},
+   {s:'ENGLISH',q:'If I ___ rich, I would help the poor.',o:['was','were','am','be'],a:1},
+   {s:'URDU',q:'"دماغ" کے معنی بتائیں؟',o:['Mind (دماغ)','دل','پاؤں','آنکھ'],a:0},
+   {s:'MATH',q:'2³ = ?',o:['6','8','9','12'],a:1},
+   {s:'SCIENCE',q:'Sab se halka (lightest) element?',o:['Hydrogen','Oxygen','Helium','Carbon'],a:0}],
+m:[{s:'MATH',q:'2x + 5 = 15 → x = ?',o:['4','5','6','7'],a:1},
+   {s:'MATH',q:'25 ko 2:3 ke ratio me baanta jaye to bada hissa?',o:['10','15','20','12'],a:1},
+   {s:'ENGLISH',q:'"She sings a song" ka passive?',o:['A song is sung by her','A song sang by her','A song sung she','A song sing by her'],a:0},
+   {s:'URDU',q:'"ایمان" کا مترادف؟',o:['یقین','خوف','غصہ','پیاس'],a:0},
+   {s:'SCIENCE',q:'Insaan ke khoon me oxygen kis cell le jata hai?',o:['RBC (Red Blood Cell)','WBC','Platelet','Plasma'],a:0},
+   {s:'MATH',q:'60 ka 45% = ?',o:['24','27','30','32'],a:1}],
+h:[{s:'MATH',q:'(a + b)² = ?',o:['a² + b²','a² + 2ab + b²','a² - b²','2ab'],a:1},
+   {s:'SCIENCE',q:'Insaan ki sab se lambi haddi?',o:['Femur (raan ki haddi)','Spine','Skull','Ribs'],a:0},
+   {s:'ENGLISH',q:'"Hardly" ka matlab?',o:['Barely (mushkil se)','Hard work','Fast','Strong'],a:0},
+   {s:'URDU',q:'"آب" کے معنی؟',o:['Paani','Aag','Hawa','Mitti'],a:0},
+   {s:'MATH',q:'Square ka perimeter jiski side 7 cm hai?',o:['14 cm','21 cm','28 cm','49 cm'],a:2},
+   {s:'SCIENCE',q:'Nobel (precious) metals me kaun hai?',o:['Gold','Iron','Zinc','Tin'],a:0}]};
+QB[8] = {
+e:[{s:'MATH',q:'5³ = ?',o:['25','75','125','225'],a:2},
+   {s:'SCIENCE',q:'Bijli ka rasta khatam karne wala (insulator)?',o:['Rubber','Copper','Iron','Aluminium'],a:0},
+   {s:'ENGLISH',q:'Neither Ali ___ Asad came.',o:['nor','or','and','but'],a:0},
+   {s:'URDU',q:'پاکستان کے قومی شاعر کون ہیں؟',o:['علامہ اقبال','حفیظ جالندھری','میر تقی میر','غالب'],a:0},
+   {s:'MATH',q:'√81 = ?',o:['7','8','9','11'],a:2},
+   {s:'SCIENCE',q:'Hawa (air) me sound ki speed taqreeban?',o:['330 m/s','3000 m/s','30 m/s','3 m/s'],a:0}],
+m:[{s:'MATH',q:'(2x)² = ?',o:['2x²','4x²','2x','4x'],a:1},
+   {s:'MATH',q:'800 ka 15% = ?',o:['100','110','120','130'],a:2},
+   {s:'ENGLISH',q:'I would have come if you ___ me.',o:['called','call','calling','calls'],a:0},
+   {s:'URDU',q:'"مرغوب" کے معنی؟',o:['پسندیدہ','ناپسندیدہ','مہنگا','سستا'],a:0},
+   {s:'SCIENCE',q:'Zyada CO2 kis masle ka zimmedar hai?',o:['Global warming 🌡️','Barish','Hawa','Bijli chamak'],a:0},
+   {s:'MATH',q:'x² - 9 ke factors?',o:['(x-3)(x+3)','(x-9)(x+1)','(x-3)²','(x+3)²'],a:0}],
+h:[{s:'MATH',q:'√144 + √25 = ?',o:['15','16','17','19'],a:2},
+   {s:'SCIENCE',q:'Where is the image formed in the human eye?',o:['On the retina','On the cornea','On the lens','On the iris'],a:0},
+   {s:'ENGLISH',q:'"Scarcity" ka matlab?',o:['Shortage (kami)','Plenty','Wealth','Speed'],a:0},
+   {s:'URDU',q:'"قدیم" کا متضاد (opposite)?',o:['جدید','پرانا','قدیم تر','نایاب'],a:0},
+   {s:'MATH',q:'0.2² = ?',o:['0.4','0.04','4','0.02'],a:1},
+   {s:'SCIENCE',q:'Electric fuse ka kaam kya hai?',o:['Circuit ko bachana (safety)','Bijli banana','Current barhana','Voltage barhana'],a:0}]};
+QB[9] = {
+e:[{s:'SCIENCE',q:'Force ka SI unit?',o:['Newton (N)','Joule','Watt','Pascal'],a:0},
+   {s:'MATH',q:'x² - 16 ke factors?',o:['(x-4)(x+4)','(x-8)(x+2)','(x-4)²','(x+4)²'],a:0},
+   {s:'ENGLISH',q:'The boy ___ broke the window ran away.',o:['who','which','whom','whose'],a:0},
+   {s:'URDU',q:'مضمون نگاری میں "عنوان" کیا ہوتا ہے؟',o:['موضوع کا نام','آخری جملہ','مثال','خط'],a:0},
+   {s:'SCIENCE',q:'Speed ka SI unit?',o:['m/s','km/h','m/s²','Newton'],a:0},
+   {s:'MATH',q:'log₁₀ 100 = ?',o:['1','2','10','100'],a:1}],
+m:[{s:'SCIENCE',q:'Newton ka doosra (2nd) law?',o:['F = ma','E = mc²','V = IR','P = mv'],a:0},
+   {s:'MATH',q:'(x + 3)² = ?',o:['x² + 9','x² + 6x + 9','x² + 3x + 9','x² + 6x + 6'],a:1},
+   {s:'SCIENCE',q:'Paani ki specific heat (J/kg°C)?',o:['4200','1000','800','500'],a:0},
+   {s:'ENGLISH',q:'Idiom "Once in a blue moon" ka matlab?',o:['Very rarely','Very often','Quickly','Always'],a:0},
+   {s:'URDU',q:'مشہور افسانہ نگار "منٹو" کا اصل نام؟',o:['Saadat Hasan Minto','Mumin Khan','Mir Anis','Ghalib'],a:0},
+   {s:'MATH',q:'sin 30° = ?',o:['1','1/2','√3/2','2'],a:1}],
+h:[{s:'SCIENCE',q:'Earth par gravity ki value (m/s²)?',o:['9.8','98','0.98','8.9'],a:0},
+   {s:'MATH',q:'ax² + bx + c ka discriminant?',o:['b² - 4ac','b² + 4ac','2a','-b/2a'],a:0},
+   {s:'SCIENCE',q:"Ohm's law?",o:['V = IR','I = VR','V = I/R','R = VI'],a:0},
+   {s:'ENGLISH',q:'"Despite" ke baad kya aata hai?',o:['Noun / gerund','Clause with but','Should','Do'],a:0},
+   {s:'URDU',q:'"افسانہ" کے معنی؟',o:['کہانی','مذاق','سچ','جھوٹ'],a:0},
+   {s:'MATH',q:'x² - 7x + 12 = 0 ke roots ka sum?',o:['5','7','12','-7'],a:1}]};
+QB[10] = {
+e:[{s:'SCIENCE',q:'Power ka SI unit?',o:['Watt','Newton','Joule','Volt'],a:0},
+   {s:'MATH',q:'AP: 2, 5, 8, ... ka 10th term?',o:['26','29','32','35'],a:1},
+   {s:'ENGLISH',q:'Neither of the boys ___ present.',o:['was','were','are','be'],a:0},
+   {s:'URDU',q:'"قرابت" کے معنی؟',o:['رشتہ','دشمنی','فاصلہ','روشنی'],a:0},
+   {s:'SCIENCE',q:'Chemical symbol of sodium?',o:['Na','So','Sd','N'],a:0},
+   {s:'MATH',q:'tan 45° = ?',o:['0','1','√3','1/2'],a:1}],
+m:[{s:'SCIENCE',q:'Refraction of light ka matlab?',o:['Medium change par direction ka mudna','Reflection','Absorption','Dispersion'],a:0},
+   {s:'MATH',q:'GP: 2, 4, 8, 16, ... ka 6th term?',o:['32','64','128','256'],a:1},
+   {s:'SCIENCE',q:'Insaan ki sab se choti haddi kaunsi hai?',o:['Stapes (kaan me)','Femur','Radius','Tibia'],a:0},
+   {s:'ENGLISH',q:'He said, "I am ill." → Indirect: He said that he ___ ill.',o:['was','is','be','were'],a:0},
+   {s:'URDU',q:'"تنقید" کے معنی؟',o:['نظر ثانی','تعریف','نفرت','خوشی'],a:0},
+   {s:'MATH',q:'x² - 5x + 6 = 0 ke roots?',o:['2 aur 3','-2 aur -3','1 aur 6','5 aur 6'],a:0}],
+h:[{s:'SCIENCE',q:"Faraday's law kis cheez se related hai?",o:['Electromagnetic induction','Gravity','Light speed','Sound'],a:0},
+   {s:'MATH',q:'Circle ka area (r = 7, π = 22/7)?',o:['144','154','164','49'],a:1},
+   {s:'SCIENCE',q:'Acid + Base → ?',o:['Salt + Water','Sirf water','Sirf salt','Sirf gas'],a:0},
+   {s:'ENGLISH',q:'"Benevolent" ka antonym (mutazad)?',o:['Cruel','Kind','Generous','Soft'],a:0},
+   {s:'URDU',q:'"الفت" کا متضاد؟',o:['دشمنی','محبت','دوستی','ملاپ'],a:0},
+   {s:'MATH',q:'A = {1,2,3} ke subsets ki tadaad?',o:['3','6','8','9'],a:2}]};
+
+// ============ GRAND TEST BANK (50 Q - HARD) ============
+var GRAND = [
+{s:'MATH',q:'17 × 23 = ?',o:['381','391','401','411'],a:1},
+{s:'SCIENCE',q:'Roshni ki speed taqreeban?',o:['3×10⁸ m/s','3×10⁶ m/s','3×10⁴ m/s','3×10² m/s'],a:0},
+{s:'ENGLISH',q:'"Let sleeping dogs ___"',o:['lie','lay','laid','lain'],a:0},
+{s:'URDU',q:'"دل ہی دل میں" محاورہ کا مطلب؟',o:['چھپا لیا','کھل گیا','دل ٹوٹ گیا','خوش ہوا'],a:0},
+{s:'MATH',q:'Agar x³ = 27 ho to x = ?',o:['3','9','27','6'],a:0},
+{s:'SCIENCE',q:'Universal donor blood group?',o:['O-','AB+','A+','B+'],a:0},
+{s:'MATH',q:'45² = ?',o:['2015','2025','2035','2125'],a:1},
+{s:'ENGLISH',q:'"Someone has stolen my pen" ka passive?',o:['My pen has been stolen','My pen is being stolen','My pen was stolen','My pen had stolen'],a:0},
+{s:'SCIENCE',q:'Vitamin D ka asal source?',o:['Suraj ki roshni','Paani','Hawa','Mitti'],a:0},
+{s:'URDU',q:'"خیال" کے معنی؟',o:['Thought (خیال)','Paisa','Neend','Khauf'],a:0},
+{s:'MATH',q:'90 ka 2/3 = ?',o:['30','45','60','80'],a:2},
+{s:'SCIENCE',q:'Earth ka natural satellite?',o:['Moon 🌙','Sun ☀️','Mars','Venus'],a:0},
+{s:'MATH',q:'111 × 111 = ?',o:['12221','12321','13221','12121'],a:1},
+{s:'ENGLISH',q:'Neither he nor his friends ___ coming.',o:['are','is','was','be'],a:0},
+{s:'SCIENCE',q:'Insulin kis organ banata hai?',o:['Pancreas','Liver','Kidney','Heart'],a:0},
+{s:'URDU',q:'علامہ اقبال کی مشہور اردو کتاب؟',o:['بانگ درا','شاہنامہ','دیوانِ غالب','دیوانِ حافظ'],a:0},
+{s:'MATH',q:'Simple Interest: Rs. 5000, rate 5%, 2 saal?',o:['Rs. 250','Rs. 400','Rs. 500','Rs. 600'],a:2},
+{s:'SCIENCE',q:'Blood plasma kya hai?',o:['Khoon ka liquid hissa','Solid metal','Gas','Cell wall'],a:0},
+{s:'MATH',q:'999 + 999 = ?',o:['1998','1989','1899','2000'],a:0},
+{s:'ENGLISH',q:'"Courage" ka synonym?',o:['Bravery','Fear','Weakness','Anger'],a:0},
+{s:'SCIENCE',q:'Paani kitne °C par freeze hota hai (Celsius)?',o:['0°C','100°C','50°C','32°C'],a:0},
+{s:'URDU',q:'"غار" کے معنی؟',o:['گفا (cave)','دریا','پہاڑ','میدان'],a:0},
+{s:'MATH',q:'1/2 + 1/3 = ?',o:['2/5','5/6','1/6','2/3'],a:1},
+{s:'SCIENCE',q:'"Red Planet" kaunsa hai?',o:['Mars','Venus','Jupiter','Mercury'],a:0}];
+
+// ============ QUESTION PICKER (adaptive + repeat-avoid) ============
+var lastQTxt='';
+function pickQ(cls, tier){
+  var bank=QB[cls]||QB[9];
+  var tierKey=['e','m','h'][tier];
+  var list=bank[tierKey];
+  var q;
+  if(Math.random()<0.5){ q=genMath(cls,tier); } // 50% generated math - endless naye sawal
+  else { q=list[Math.floor(Math.random()*list.length)]; }
+  var guard=0;
+  while(q.q===lastQTxt && guard<10){ q=(Math.random()<0.5)?genMath(cls,tier):list[Math.floor(Math.random()*list.length)]; guard++; }
+  lastQTxt=q.q;
+  return q;
+}
+function grandPick(n){
+  var list=GRAND.slice(); list=shuffle(list);
+  var out=list.slice(0,Math.min(n,list.length));
+  while(out.length<n){ out.push(genMath([9,10][Math.floor(Math.random()*2)], Math.random()<0.5?1:2)); }
+  return shuffle(out);
+}
+// ============ DAILY GAME ENGINE (30 min, adaptive, anti-cheat) ============
+var G=null;
+function startGame(){
+  var m=me(); if(!m) return;
+  var effRec=gl('th_game_eff_'+m.id); var eff=effRec?effRec.cls:m.cls;
+  G={id:m.id,name:m.name,cls:m.cls,effCls:String(eff),score:0,correct:0,wrong:0,level:0,bonus:0,
+     streak:0,wrongStreak:0,fastStreak:0,times:[],suspect:false,t0:Date.now(),qStart:Date.now(),
+     left:GAME_MIN*60,done:false,lock:false,cur:null,curTier:0};
+  show('gameBox');
+  document.getElementById('clsVal').textContent='Class '+G.effCls;
+  document.getElementById('timerVal').textContent=mmss(G.left); document.getElementById('timerVal').className='safe';
+  document.getElementById('timeBar').style.width='100%';
+  document.getElementById('scoreVal').textContent='0';
+  G.tick=setInterval(tickGame,1000);
+  nextQ();
+}
+function setLevel(t){
+  if(!G) return; G.level=t;
+  var el=document.getElementById('lvlVal');
+  el.textContent=['Easy','Medium','Hard'][t];
+  el.className='lvlChip '+(t===0?'lvl-easy':t===1?'lvl-med':'lvl-hard');
+}
+function calcTier(){ var el=GAME_MIN*60-G.left; var base=el<600?0:(el<1200?1:2); var b=G.bonus||0; return Math.max(0,Math.min(2,base+b)); }
+function tickGame(){
+  if(!G||G.done) return;
+  G.left--;
+  var tv=document.getElementById('timerVal');
+  tv.textContent=mmss(Math.max(G.left,0));
+  tv.className=G.left<=300?'warn':(G.left>900?'safe':'');
+  document.getElementById('timeBar').style.width=(Math.max(G.left,0)/(GAME_MIN*60)*100)+'%';
+  if(G.left<=0){ endGame(true); }
+}
+function nextQ(){
+  if(!G||G.done) return;
+  G.curTier=calcTier(); setLevel(G.curTier);
+  G.qStart=Date.now(); G.lock=false;
+  G.cur=pickQ(G.effCls,G.curTier);
+  document.getElementById('subjTag').textContent=G.cur.s;
+  document.getElementById('qText').textContent=G.cur.q;
+  var ob=document.getElementById('optBox'); ob.innerHTML='';
+  var L=['A','B','C','D'];
+  G.cur.o.forEach(function(op,i){
+    var b=document.createElement('button'); b.className='opt';
+    b.innerHTML='<span class="ol">'+L[i]+'</span><span>'+esc(op)+'</span>';
+    b.onclick=function(){ answerQ(i,b); };
+    ob.appendChild(b);
+  });
+  var fb=document.getElementById('fb'); fb.textContent=''; fb.className='feedback';
+  document.getElementById('nextBtn').classList.add('hide');
+  saveLiveG();
+}
+function answerQ(i,btn){
+  if(!G||G.done||G.lock) return; G.lock=true;
+  var secs=Math.round((Date.now()-G.qStart)/1000);
+  G.times.push(secs);
+  var right=(i===G.cur.a);
+  var btns=document.querySelectorAll('#optBox .opt');
+  var fb=document.getElementById('fb');
+  if(right){
+    var pts=[10,20,30][G.curTier];
+    G.score+=pts; G.correct++; G.streak++; G.wrongStreak=0;
+    btn.classList.add('correct');
+    fb.textContent='✅ Well done! +'+pts+' Points'; fb.className='feedback good';
+    ptsPop('+'+pts);
+    if(G.streak>=3){ G.streak=0; G.bonus=Math.min(2,G.bonus+1); popup('<div class="bigE">🔥</div><h2>3 Correct in a Row!</h2><p>Level up! Harder questions now - more points to win!</p><button class="bigBtn bPurple" onclick="popClose()">Go! 🚀</button>'); }
+  } else {
+    G.wrong++; G.streak=0; G.wrongStreak++;
+    btn.classList.add('wrong'); btns[G.cur.a].classList.add('correct');
+    fb.className='feedback bad';
+    fb.textContent='❌ Wrong! Check the correct answer - No Tension!'+(G.wrongStreak>=2?' (Level slightly easier now - try again!)':'');
+    if(G.wrongStreak>=2){ G.wrongStreak=0; G.bonus=Math.max(-2,G.bonus-1); }
+  }
+  document.getElementById('scoreVal').textContent=G.score;
+  if(right && secs<=4){ G.fastStreak++; } else if(secs>4){ G.fastStreak=0; }
+  if(G.fastStreak>=5 && !G.suspect){ triggerSuspect(); }
+  saveLiveG();
+  document.getElementById('nextBtn').classList.remove('hide');
+}
+function triggerSuspect(){
+  G.suspect=true; G.fastStreak=0;
+  var nc=Math.min(Number(G.effCls)+2,10);
+  G.effCls=String(nc);
+  try{ gs('th_game_eff_'+G.id,{cls:nc}); }catch(e){}
+  document.getElementById('clsVal').textContent='Class '+G.effCls;
+  popup('<div class="bigE">⚡</div><h2>Wow! You Are Super Fast!</h2><p>We are making your test a bit harder.<br><b>Questions will now come from Class '+nc+'!</b> 🚀</p><button class="bigBtn bPurple" onclick="popClose()">OK! 💪</button>');
+}
+function endGame(auto){
+  if(!G||G.done) return; G.done=true; clearInterval(G.tick);
+  var m=me();
+  var avg=G.times.length?Math.round(G.times.reduce(function(a,b){ return a+b; },0)/G.times.length):0;
+  var rec={id:G.id,name:G.name,phone:m?m.phone:'',cls:G.cls,effCls:G.effCls,addr:m?m.addr:'',date:todayStr(),week:weekKey(),
+    score:G.score,correct:G.correct,wrong:G.wrong,qn:G.times.length,gameTime:GAME_MIN*60-G.left,avgTime:avg,
+    speedFlag:G.suspect?'SUSPECT - Too Fast':'OK'};
+  var d=gl(G_DAILY)||[]; d.push(rec); gs(G_DAILY,d);
+  lbSync(rec.score);
+  show('resultBox');
+  document.getElementById('resultBox').innerHTML=
+    '<div class="card"><h3>'+(auto?'⏰ 30 Minutes Complete!':'🎮 Game Over')+'</h3>'+
+    '<div class="stat"><span>⭐ Score</span><b>'+rec.score+' Points</b></div>'+
+    '<div class="stat"><span>✅ Correct</span><b>'+rec.correct+'</b></div>'+
+    '<div class="stat"><span>❌ Wrong</span><b>'+rec.wrong+'</b></div>'+
+    '<div class="stat"><span>⚡ Average Time / Question</span><b>'+avg+' sec</b></div>'+
+    (rec.speedFlag!=='OK'?'<div class="stat"><span>🚀</span><b>Speed Challenge - Upgraded to Class '+rec.effCls+'</b></div>':'')+
+    '<div class="ribbon">No Tension, No Fear - Play Again Tomorrow! 🎉</div>'+
+    '<button class="bigBtn bPurple" onclick="startGame()">▶ Play Again</button>'+
+    '<button class="bigBtn bYellow" onclick="openGrand()">🏆 Grand Test</button>'+
+    '<button class="bigBtn bGreen" onclick="enterHome(\'Welcome back!\')">🏠 Home</button></div>';
+  clearLiveG();
+  G=null;
+}
+function quitGame(){ if(G&&!G.done&&confirm('Quit the game? Your earned points will be saved!')) endGame(false); }
+// ===== REFRESH-SAFE: live state save/restore =====
+var LIVE_G='th_game_live', LIVE_T='th_game_live_grand';
+function saveLiveG(){ if(!G||G.done) return; try{ gs(LIVE_G,{id:G.id,at:Date.now(),G:{id:G.id,name:G.name,cls:G.cls,effCls:G.effCls,score:G.score,correct:G.correct,wrong:G.wrong,level:G.level,bonus:G.bonus,streak:G.streak,wrongStreak:G.wrongStreak,fastStreak:G.fastStreak,times:G.times,suspect:G.suspect,t0:G.t0,left:G.left,done:false,lock:false,curTier:G.curTier}}); }catch(e){} }
+function clearLiveG(){ try{ localStorage.removeItem(LIVE_G); }catch(e){} }
+function saveLiveT(){ if(!GT||GT.done) return; try{ gs(LIVE_T,{id:GT.id,at:Date.now(),GT:{qs:GT.qs,i:GT.i,score:GT.score,correct:GT.correct,left:GT.left,id:GT.id,name:GT.name,cls:GT.cls,done:false,lock:false}}); }catch(e){} }
+function clearLiveT(){ try{ localStorage.removeItem(LIVE_T); }catch(e){} }
+function grandTick(){ if(!GT||GT.done) return; GT.left--; var tv=document.getElementById('timerVal'); tv.textContent=mmss(Math.max(GT.left,0)); tv.className=GT.left<=300?'warn':'safe'; document.getElementById('timeBar').style.width=(Math.max(GT.left,0)/(GRAND_MIN*60)*100)+'%'; if(GT.left<=0) endGrand(true); }
+function resumeLive(m0){
+  var lv=gl(LIVE_T);
+  if(lv&&lv.GT&&lv.GT.id===m0.id){
+    GT=lv.GT;
+    var gone=Math.round((Date.now()-(lv.at||Date.now()))/1000);
+    GT.left=Math.max(0,(GT.left||0)-gone); GT.lock=false; GT.done=false;
+    show('gameBox');
+    document.getElementById('clsVal').textContent='Grand';
+    document.getElementById('lvlVal').textContent='HARD';
+    document.getElementById('lvlVal').className='lvlChip lvl-hard';
+    document.getElementById('timerVal').textContent=mmss(GT.left); document.getElementById('timerVal').className=GT.left<=300?'warn':'safe';
+    document.getElementById('timeBar').style.width=(Math.max(GT.left,0)/(GRAND_MIN*60)*100)+'%';
+    document.getElementById('scoreVal').textContent=String(GT.score);
+    GT.tick=setInterval(grandTick,1000);
+    if(GT.left<=0){ endGrand(true); } else { grandQ(); }
+    return true;
+  }
+  lv=gl(LIVE_G);
+  if(lv&&lv.G&&lv.G.id===m0.id){
+    G=lv.G;
+    var gone2=Math.round((Date.now()-(lv.at||Date.now()))/1000);
+    G.left=Math.max(0,(G.left||0)-gone2); G.lock=false; G.done=false;
+    show('gameBox');
+    document.getElementById('clsVal').textContent='Class '+G.effCls;
+    document.getElementById('timerVal').textContent=mmss(G.left); document.getElementById('timerVal').className=G.left<=300?'warn':(G.left>900?'safe':'');
+    document.getElementById('timeBar').style.width=(Math.max(G.left,0)/(GAME_MIN*60)*100)+'%';
+    document.getElementById('scoreVal').textContent=String(G.score);
+    G.tick=setInterval(tickGame,1000);
+    if(G.left<=0){ endGame(true); } else { nextQ(); }
+    return true;
+  }
+  return false;
+}
+function lbSync(score){
+  try{
+    var db=gl(G_LB); if(!db||!db.currentId) return;
+    var t=todayStr();
+    for(var i=0;i<db.students.length;i++){
+      var st=db.students[i];
+      if(st.id!==db.currentId) continue;
+      st.pts=(st.pts||0)+score;
+      if(!st.today||st.today.date!==t){ st.today={date:t,pts:0}; }
+      st.today.pts+=score;
+      break;
+    }
+    localStorage.setItem(G_LB,JSON.stringify(db));
+  }catch(e){}
+}
+
+// ============ GRAND TEST (PART 4: fee → screenshot → approve → 60min/50Q) ============
+var GT=null;
+function openGrand(){
+  var m=me(); if(!m){ show('regBox'); return; }
+  show('grandBox');
+  var box=document.getElementById('grandBox');
+  var pay=(gl(G_PAY)||[]).filter(function(p){ return p.id===m.id; });
+  var latest=pay.length?pay[pay.length-1]:null;
+  var approved=pay.some(function(p){ return p.status==='Approved'; });
+  var winners=top3Week();
+  var wHtml='<div class="card"><h3>🏆 Weekly Grand Test Winners</h3>'+
+    (winners.length? winners.map(function(w,i){ return '<div class="stat"><span>'+['🥇 1st - Rs. 1000','🥈 2nd - Rs. 700','🥉 3rd - Rs. 500'][i]+'</span><b>'+esc(w.name)+' - '+w.score+'</b></div>'; }).join('')
+      : '<p style="font-weight:700;color:#8a6d00">No winners yet - be the first one!</p>')+'</div>';
+  if(approved){
+    box.innerHTML='<div class="banner">✅ <b>Payment Approved!</b> Your Grand Test is open now.</div>'+
+      '<button class="bigBtn bPurple" onclick="startGrand()">▶ Start Grand Test<small>60 minutes - '+GRAND_QS+' questions - Hard level</small></button>'+wHtml;
+  } else if(latest&&latest.status==='Rejected'){
+    box.innerHTML='<div class="banner">❌ <b>Payment Rejected</b> - Screenshot was not valid. Please upload again.</div>'+
+      feeHTML()+wHtml;
+  } else if(latest&&latest.status==='Pending'){
+    box.innerHTML='<div class="banner">⏳ <b>Screenshot sent to Sir.</b><br>Once Sir approves it, your Grand Test will open.</div>'+wHtml;
+  } else {
+    box.innerHTML='<div class="banner">🏆 <b>Weekly Grand Test</b><br>'+GRAND_QS+' questions | 60 minutes | Prizes: Rs. 1000 / 700 / 500</div>'+feeHTML()+wHtml;
+  }
+}
+function feeHTML(){
+  return '<div class="card"><h3>1️⃣ Pay the Fee - Rs. '+FEE_RS+'</h3>'+
+    '<div class="feeNum"><div style="font-weight:800;color:#8a6d00">JazzCash / Easypaisa</div><div class="num">'+FEE_NUM+'</div></div>'+
+    '<button class="bigBtn bYellow" onclick="copyFee()">📋 Copy Number</button>'+
+    '<h3 style="margin-top:14px">2️⃣ Upload Payment Screenshot</h3>'+
+    '<div class="fld"><label>📸 Screenshot (JazzCash/Easypaisa receipt)</label>'+
+    '<div class="photoRow"><div class="photoPrev" id="payPrev">🧾</div>'+
+    '<label class="upBtn" for="payShot">📷 Upload Screenshot</label>'+
+    '<input type="file" id="payShot" accept="image/*" style="display:none" onchange="payUpload(this)"></div></div></div>';
+}
+function copyFee(){
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(FEE_NUM).then(function(){ alert('Number copied! 📋 Now send Rs. '+FEE_RS+' to: '+FEE_NUM); }); }
+  else alert('Number: '+FEE_NUM+' - send Rs. '+FEE_RS+'.');
+}
+function payUpload(inp){
+  var f=inp.files&&inp.files[0]; if(!f) return;
+  var m=me(); if(!m) return;
+  var rd=new FileReader();
+  rd.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var cv=document.createElement('canvas'); var w=320, s=Math.min(1,w/img.width);
+      cv.width=Math.round(img.width*s); cv.height=Math.round(img.height*s);
+      cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+      var data=cv.toDataURL('image/jpeg',0.7);
+      var pays=gl(G_PAY)||[];
+      pays.push({id:m.id,name:m.name,phone:m.phone,cls:m.cls,img:data,status:'Pending',date:todayStr(),week:weekKey()});
+      gs(G_PAY,pays);
+      syncNote({action:'payment', id:m.id, name:m.name, cls:m.cls});
+      popup('<div class="bigE">📨</div><h2>Screenshot Sent!</h2><p>Your screenshot has been sent to Sir. Once approved, your Grand Test will open.</p><button class="bigBtn bPurple" onclick="popClose();openGrand();">OK ✅</button>');
+    };
+    img.src=rd.result;
+  };
+  rd.readAsDataURL(f);
+}
+function startGrand(){
+  var m=me(); if(!m) return;
+  GT={qs:grandPick(GRAND_QS),i:0,score:0,correct:0,left:GRAND_MIN*60,id:m.id,name:m.name,cls:m.cls,done:false,lock:false};
+  show('gameBox');
+  document.getElementById('clsVal').textContent='Grand';
+  document.getElementById('lvlVal').textContent='HARD';
+  document.getElementById('lvlVal').className='lvlChip lvl-hard';
+  document.getElementById('timerVal').textContent=mmss(GT.left); document.getElementById('timerVal').className='safe';
+  document.getElementById('timeBar').style.width='100%';
+  document.getElementById('scoreVal').textContent='0';
+  GT.tick=setInterval(grandTick,1000);
+  grandQ();
+}
+function grandQ(){
+  if(!GT||GT.done) return;
+  if(GT.i>=GT.qs.length){ endGrand(true); return; }
+  var q=GT.qs[GT.i];
+  GT.lock=false; GT.qStart=Date.now();
+  document.getElementById('subjTag').textContent='GRAND Q '+(GT.i+1)+'/'+GT.qs.length+' - '+q.s;
+  document.getElementById('qText').textContent=q.q;
+  var ob=document.getElementById('optBox'); ob.innerHTML='';
+  var L=['A','B','C','D'];
+  q.o.forEach(function(op,i){
+    var b=document.createElement('button'); b.className='opt';
+    b.innerHTML='<span class="ol">'+L[i]+'</span><span>'+esc(op)+'</span>';
+    b.onclick=function(){ grandAns(i,b); };
+    ob.appendChild(b);
+  });
+  var fb=document.getElementById('fb'); fb.textContent=''; fb.className='feedback';
+  document.getElementById('nextBtn').classList.add('hide');
+  saveLiveT();
+}
+function nextStep(){ if(GT){ endStep(); } else { nextQ(); } }
+function grandAns(i,btn){
+  if(!GT||GT.done||GT.lock) return; GT.lock=true;
+  var q=GT.qs[GT.i];
+  var right=(i===q.a);
+  var btns=document.querySelectorAll('#optBox .opt');
+  if(right){ GT.score++; GT.correct++; btn.classList.add('correct'); ptsPop('+1'); }
+  else { btn.classList.add('wrong'); btns[q.a].classList.add('correct'); }
+  document.getElementById('scoreVal').textContent=GT.score;
+  var fb=document.getElementById('fb');
+  fb.className='feedback '+(right?'good':'bad');
+  fb.textContent=right?'✅ Correct!':'❌ Wrong!';
+  saveLiveT();
+  document.getElementById('nextBtn').classList.remove('hide');
+}
+function endStep(){
+  if(!GT||GT.done) return;
+  GT.i++;
+  if(GT.i>=GT.qs.length){ endGrand(true); } else grandQ();
+}
+function endGrand(auto){
+  if(!GT||GT.done) return; GT.done=true; clearInterval(GT.tick);
+  var rec={id:GT.id,name:GT.name,cls:GT.cls,score:GT.score,correct:GT.correct,total:GT.qs.length,
+    time:GRAND_MIN*60-GT.left,date:todayStr(),week:weekKey()};
+  var d=gl(G_GRAND)||[]; d.push(rec); gs(G_GRAND,d);
+  var pct=Math.round(rec.correct/rec.total*100);
+  var winners=top3Week();
+  show('grandBox');
+  document.getElementById('grandBox').innerHTML=
+    '<div class="card"><h3>🎉 Grand Test Result</h3>'+
+    '<div class="stat"><span>⭐ Score</span><b>'+rec.correct+' / '+rec.total+' ('+pct+'%)</b></div>'+
+    '<div class="stat"><span>⏰ Time Laga</span><b>'+mmss(rec.time)+'</b></div>'+
+    '<div class="stat"><span>📅 Date</span><b>'+rec.date+'</b></div>'+
+    '<div class="ribbon">'+(pct>=80?'Wow! You Are a Champion! 🏆':pct>=50?'Well Done! Great Work! ⭐':'Keep Practising - You Will Do Better Next Time! 💪')+'</div>'+
+    '<h3 style="margin-top:14px">🏆 Weekly Top 3 Winners</h3>'+
+    (winners.length? winners.map(function(w,i){ return '<div class="stat"><span>'+['🥇 Rs. 1000','🥈 Rs. 700','🥉 Rs. 500'][i]+'</span><b>'+esc(w.name)+' - '+w.score+'/'+w.total+'</b></div>'; }).join('')
+      : '<p style="font-weight:700;color:#8a6d00">Report anay hi winners ka elan hoga!</p>')+
+    '<button class="bigBtn bGreen" onclick="enterHome(\'Welcome back!\')">🏠 Home</button>'+
+    '<button class="bigBtn bPurple" onclick="openGrand()">🏆 Grand Test Wapas</button></div>';
+  clearLiveT();
+  GT=null;
+}
+function top3Week(){
+  var wk=weekKey();
+  var g=(gl(G_GRAND)||[]).filter(function(x){ return x.week===wk; });
+  var best={};
+  g.forEach(function(x){ if(!best[x.id]||best[x.id].score<x.score) best[x.id]=x; });
+  return Object.keys(best).map(function(k){ return best[k]; }).filter(function(w){ return w.score>0; }).sort(function(a,b){ return b.score-a.score||(a.time-b.time); }).slice(0,3);
+}
+
+// ============ WEEKLY TOPPER (PART 3 - Rs. 500) ============
+function weekTopper(){
+  var wk=weekKey();
+  var d=gl(G_DAILY)||[];
+  var sum={};
+  d.forEach(function(r){ if(r.week===wk&&r.score>0){ sum[r.id]=sum[r.id]||{name:r.name,cls:r.cls,pts:0}; sum[r.id].pts+=r.score; } });
+  var list=Object.keys(sum).map(function(k){ return sum[k]; }).sort(function(a,b){ return b.pts-a.pts; });
+  var dstr=new Date(); var day=(dstr.getDay()+6)%7;
+  var mon=new Date(dstr.getTime()-day*86400000);
+  var sun=new Date(mon.getTime()+6*86400000);
+  var label=mon.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][mon.getMonth()]+' - '+sun.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][sun.getMonth()];
+  return {name:list.length?list[0].name:'',cls:list.length?list[0].cls:'',pts:list.length?list[0].pts:0,label:label};
+}
+
+// ============ ADMIN PANEL (PART 5) ============
+function adminGate(){
+  var c=prompt('Admin Code likhein:');
+  if(c===null) return;
+  if(c.trim()!==ADMIN_CODE){ alert('Wrong code!'); return; }
+  var p=prompt('Password:');
+  if(p===null) return;
+  if(p!==ADMIN_PASS){ alert('Wrong password!'); return; }
+  renderAdmin(); show('adminBox');
+}
+function repRow(r, grand){
+  return [r.date,r.name,r.phone,r.cls,r.addr, weekPts(r.id), r.score, Math.round(r.gameTime/60)+' min', grand?grand.score:'-', (hasPay(r.id)?'Yes':'No'), payStatus(r.id), r.avgTime+' sec', r.speedFlag];
+}
+function weekPts(id){ var wk=weekKey(); return (gl(G_DAILY)||[]).filter(function(r){ return r.id===id&&r.week===wk; }).reduce(function(a,r){ return a+r.score; },0); }
+function hasPay(id){ return (gl(G_PAY)||[]).some(function(p){ return p.id===id&&p.status==='Approved'; }); }
+function payStatus(id){
+  var p=(gl(G_PAY)||[]).filter(function(x){ return x.id===id; });
+  return p.length?p[p.length-1].status:'No Screenshot';
+}
+function grandBest(id){
+  var g=(gl(G_GRAND)||[]).filter(function(x){ return x.id===id; });
+  if(!g.length) return null;
+  return g.sort(function(a,b){ return b.score-a.score; })[0];
+}
+function topBacha(list){
+  var sum={};
+  list.forEach(function(r){ if(r.score<=0) return; sum[r.id]=sum[r.id]||{name:r.name,cls:r.cls,pts:0}; sum[r.id].pts+=r.score; });
+  var list2=Object.keys(sum).map(function(k){ return sum[k]; }).sort(function(a,b){ return b.pts-a.pts; });
+  return list2.length?list2[0]:null;
+}
+function renderAdmin(){
+  var today=(gl(G_DAILY)||[]).filter(function(r){ return r.date===todayStr(); });
+  var wk=weekKey();
+  var weekly=(gl(G_DAILY)||[]).filter(function(r){ return r.week===wk; });
+  var pays=gl(G_PAY)||[];
+  var t1=topBacha(today), t2=topBacha(weekly), wt=weekTopper();
+  var cols=['Date','Name','Phone','Class','Address','Daily Points','Weekly Points','Game Time','Grand Score','Fee Paid','Screenshot','Avg Time','Speed Flag'];
+  var rowHtml=function(list){
+    return '<div class="scrollX"><table class="rep"><tr>'+cols.map(function(c){ return '<th>'+c+'</th>'; }).join('')+'</tr>'+
+      list.map(function(r){ var g=grandBest(r.id); var rr=repRow(r,g); return '<tr>'+rr.map(function(c){ return '<td>'+esc(c)+'</td>'; }).join('')+'</tr>'; }).join('')+'</table></div>';
+  };
+  var payHtml=pays.length? pays.map(function(p,i){
+    return '<div class="payCard"><b>'+esc(p.name)+'</b> <span style="color:#8b74c4">| Class '+esc(String(p.cls))+' | '+esc(p.phone)+'</span> <span class="'+(p.status==='Approved'?'stApp':p.status==='Rejected'?'stRej':'stPend')+'">'+p.status+'</span> <small style="color:#888">'+p.date+'</small>'+
+      '<img alt="payment screenshot" src="'+p.img+'">'+
+      '<div class="apRow"><button class="okBtn" onclick="setPay('+i+',\'Approved\')">✅ Approve</button><button class="noBtn" onclick="setPay('+i+',\'Rejected\')">❌ Reject</button></div></div>';
+  }).join('') : '<p style="font-weight:700;color:#8a6d00">No screenshots yet.</p>';
+  document.getElementById('adminBox').innerHTML=
+    '<div class="banner">🛡️ <b>ADMIN PANEL</b> - Three H AI Academy</div>'+
+    '<div class="banner">🌟 TODAY\'S TOP STUDENT: <b>'+(t1?esc(t1.name)+' - '+t1.pts+' Points - Class '+esc(String(t1.cls)):'None yet')+'</b></div>'+
+    '<div class="banner">👑 WEEKLY TOPPER: <b>'+(wt.name?esc(wt.name)+' - '+wt.pts+' Points':'None yet')+'</b> (Prize Rs. 500)</div>'+
+    '<h3 style="color:#7c3aed;font-weight:900;margin:6px 0 4px">📅 Today\'s Report ('+todayStr()+') - '+today.length+' games</h3>'+
+    rowHtml(today)+
+    '<button class="bigBtn bGreen" onclick="dlExcel(\'Today-Report\')">📥 Download Today\'s Report (Excel)</button>'+
+    '<h3 style="color:#7c3aed;font-weight:900;margin:10px 0 4px">🗓️ Weekly Report ('+esc(wt.label)+') - '+weekly.length+' games</h3>'+
+    rowHtml(weekly)+
+    '<button class="bigBtn bGreen" onclick="dlExcel(\'Weekly-Report\')">📥 Download Weekly Report (Excel)</button>'+
+    '<h3 style="color:#7c3aed;font-weight:900;margin:10px 0 4px">📸 Payment Screenshots ('+pays.length+')</h3>'+payHtml+
+    '<button class="bigBtn bYellow" onclick="enterHome(\'Welcome back!\')">🏠 Home</button>';
+}
+function setPay(i,status){
+  var pays=gl(G_PAY)||[];
+  if(!pays[i]) return;
+  pays[i].status=status;
+  gs(G_PAY,pays);
+  renderAdmin();
+}
+function dlExcel(kind){
+  var wk=weekKey();
+  var list=kind==='Today-Report'? (gl(G_DAILY)||[]).filter(function(r){ return r.date===todayStr(); })
+    : (gl(G_DAILY)||[]).filter(function(r){ return r.week===wk; });
+  var cols=['Date','Student Name','Phone Number','Class','Address','Daily Points','Total Weekly Points','Game Time','Grand Test Score','Entry Fee Paid (Yes/No)','Payment Screenshot Status','Average Time Per Question','Speed Flag'];
+  var rows=list.map(function(r){ var g=grandBest(r.id); return repRow(r,g); });
+  var t1=topBacha(list), wt=weekTopper();
+  var html='<html><head><meta charset="UTF-8"></head><body>'+
+    '<h3>THREE H AI ACADEMY - CHAMAN PARK, NIA PUL, LAHORE - '+kind+' ('+todayStr()+')</h3>'+
+    '<p><b>TODAY\'S TOP STUDENT: '+(t1?esc(t1.name)+' - '+t1.pts+' Points - Class '+esc(String(t1.cls)):'-')+'</b> | <b>WEEKLY TOPPER: '+(wt.name?esc(wt.name):'-')+'</b></p>'+
+    '<table border="1"><tr>'+cols.map(function(c){ return '<th>'+c+'</th>'; }).join('')+'</tr>'+
+    rows.map(function(r){ return '<tr>'+r.map(function(c){ return '<td>'+esc(c)+'</td>'; }).join('')+'</tr>'; }).join('')+'</table>'+
+    '</body></html>';
+  var blob=new Blob(['\ufeff'+html],{type:'application/vnd.ms-excel'});
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=kind+'-'+todayStr()+'.xls'; a.click();
+}
+
+// ============ SUBSCRIBE + NOTIFICATIONS (PART 6) ============
+function subscribeMe(){
+  var m=me(); if(!m) return;
+  if(!('Notification' in window)){ alert('This browser does not support notifications.'); return; }
+  Notification.requestPermission().then(function(p){
+    if(p==='granted'){
+      gs(G_SUB,{on:true,name:m.name,phone:m.phone});
+      alert('🔔 Subscribed, '+m.name+'! Roz 5:00 PM par yaad dilayenge!');
+      renderHome();
+      checkNotif(true);
+    } else { alert('Notification not allowed - please allow it in browser settings.'); }
+  });
+}
+function checkNotif(force){
+  var sub=gl(G_SUB);
+  if(!sub||!sub.on||!('Notification' in window)||Notification.permission!=='granted') return;
+  var now=new Date();
+  var due=(now.getHours()>17)||(now.getHours()===17&&now.getMinutes()>=0);
+  var key='th_game_notif_'+todayStr();
+  if((due||force)&&localStorage.getItem(key)!=='sent'){
+    try{ new Notification('Three H Academy 🎮',{body:'Hello '+sub.name+'! Game time! Play 30 minutes and win prizes! - Three H Academy'}); }catch(e){}
+    localStorage.setItem(key,'sent');
+  }
+  var ekey='th_game_grandnotif_'+weekKey();
+  if(now.getDay()===5&&(due||force)&&localStorage.getItem(ekey)!=='sent'){
+    try{ new Notification('🏆 Grand Test Tomorrow!',{body:'Grand Test is tomorrow! Send Rs. 100 fee to book your seat! 1st Prize is Rs. 1000!'}); }catch(e){}
+    localStorage.setItem(ekey,'sent');
+  }
+}
+setInterval(function(){ checkNotif(false); }, 60000);
+
+// ============ OPTIONAL ONLINE SYNC (Apps Script - khali = off) ============
+var GS_ENDPOINT='';
+function syncNote(payload){
+  if(!GS_ENDPOINT) return;
+  try{ fetch(GS_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(payload)}); }catch(e){}
+}
+
+// ============ SECRET KEYBOARD TRIGGER (report @77 typing) ============
+(function(){
+  var buf='';
+  document.addEventListener('keydown',function(e){
+    if(e.key&&e.key.length===1){ buf=(buf+e.key).slice(-16); }
+    else if(e.key==='Enter'){
+      if(buf.indexOf(ADMIN_CODE)!==-1){ buf=''; adminGate(); }
+    } else { buf=''; }
+  });
+})();
+
+// ============ INIT ============
+(function(){
+  var m0=me();
+  if(!m0){ show('regBox'); }
+  else if(!resumeLive(m0)){ enterHome('Welcome back, '+m0.name+'!'); }
+  checkNotif(false);
+})();
+// ===CHUNK4===
+;(function(){
+  var embedded=false;
+  try{ embedded=(window.self!==window.top); }catch(e){ embedded=true; }
+  if(!embedded) return;
+  var host=document.querySelector('.wrap')||document.body;
+  var w=document.createElement('div');
+  w.style.cssText='background:#b91c1c;color:#fff;font-weight:700;font-size:12px;padding:7px 10px;border-radius:8px;margin:0 0 10px 0;line-height:1.4';
+  w.textContent='\u26A0\uFE0F Ye chat preview me data save NAHI hota! File download kar ke browser ke NORMAL tab me kholein (ya Vercel link use karein).';
+  host.insertBefore(w, host.firstChild);
+})();
+
+window.regPhoto = regPhoto;
+window.doRegister = doRegister;
+window.startGame = startGame;
+window.startGrand = startGrand;
+window.openGrand = openGrand;
+window.subscribeMe = subscribeMe;
+window.nextStep = nextStep;
+window.quitGame = quitGame;
+window.popClose = popClose;
+window.copyFee = copyFee;
+window.payUpload = payUpload;
+window.setPay = setPay;
+window.dlExcel = dlExcel;
+window.adminGate = adminGate;
+window.enterHome = enterHome;
+window.answerQ = answerQ;
+window.grandQ = grandQ;
+window.grandAns = grandAns;
+window.GAME_STATE = function(){ return G; };
+window.GRAND_STATE = function(){ return GT; };
+})();
+</script>
+<script>
+(function(){
+/* MERGED PAGE SCRIPT - TOPPER BOARD (Nia Pul) */
+
+// ===== THREE H AI - NIA PUL KA TOPPER BOARD =====
+var LB_KEY = 'th_lb_v1';
+var SHARE_LINK = 'https://three-h-ai-project-academy.vercel.app/?v=7';
+var LB_ENDPOINT = ''; // ← OPTIONAL: Apps Script URL paste karein (leaderboard-apps-script.gs dekhen) - sab phones par EK hi board
+
+function lbLoad(){ try{ return JSON.parse(localStorage.getItem(LB_KEY)||'null') || null; }catch(e){ return null; } }
+function lbSave(d){ try{ localStorage.setItem(LB_KEY, JSON.stringify(d)); return true; }catch(e){ alert('Data save nahi hua! Browser storage full ya block hai. File ko browser ke NORMAL tab me kholein (chat preview ya private window me save nahi hota), ya kuch purani photos/data delete karein.'); return false; } }
+
+var DEMO = [
+  {name:'Ahmed Raza', cls:'5', pts:320}, {name:'Fatima Noor', cls:'6', pts:280},
+  {name:'Ali Hassan', cls:'4', pts:240}, {name:'Zainab Bibi', cls:'7', pts:210},
+  {name:'Hussain Ahmad', cls:'5', pts:180}, {name:'Ayesha Khan', cls:'3', pts:150},
+  {name:'Bilal Tariq', cls:'8', pts:120}, {name:'Maryam Safdar', cls:'6', pts:90}
+];
+var AVCOLORS = ['#8b3dff','#ff7b54','#22c55e','#0ea5e9','#ec4899','#f59e0b','#14b8a6','#a855f7'];
+
+function seedDemo(){
+  var t = todayStr();
+  var st = DEMO.map(function(d,i){
+    return {id:'demo'+i, name:d.name, cls:d.cls, photo:'', pts:d.pts, today:{date:t, pts:0}, lastLogin:t, demo:true};
+  });
+  return {students:st, currentId:''};
+}
+function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function getDB(){
+  var d = lbLoad();
+  if(!d || !d.students){ d = seedDemo(); lbSave(d); }
+  return d;
+}
+function sorted(db){ return db.students.slice().sort(function(a,b){ return b.pts-a.pts; }); }
+function myRank(db){
+  if(!db.currentId) return 0;
+  var s = sorted(db);
+  for(var i=0;i<s.length;i++){ if(s[i].id===db.currentId) return i+1; }
+  return 0;
+}
+function avatarColor(name){
+  var n=0; for(var i=0;i<name.length;i++) n+=name.charCodeAt(i);
+  return AVCOLORS[n % AVCOLORS.length];
+}
+function photoHTML(st, sizeCls){
+  if(st.photo) return '<img class="photo '+sizeCls+'" alt="" src="'+st.photo+'">';
+  return '<div class="photo '+sizeCls+'" style="background:'+avatarColor(st.name)+'">'+st.name.charAt(0).toUpperCase()+'</div>';
+}
+
+// ===== POINTS ENGINE (index.html bhi yehi key use karta hai) =====
+function addPoints(id, n, type){
+  var db = getDB();
+  for(var i=0;i<db.students.length;i++){
+    var st = db.students[i];
+    if(st.id !== id) continue;
+    st.pts += n;
+    var t = todayStr();
+    if(!st.today || st.today.date !== t){ st.today = {date:t, pts:0}; }
+    st.today.pts += n;
+    if(type==='login'){ st.lastLogin = t; }
+    break;
+  }
+  lbSave(db);
+  syncPost({action:'points', id:id, n:n, type:type||''});
+  renderBoard();
+}
+function myDailyLogin(){
+  var db = getDB();
+  if(!db.currentId) return;
+  var t = todayStr();
+  for(var i=0;i<db.students.length;i++){
+    var st = db.students[i];
+    if(st.id === db.currentId && st.lastLogin !== t){ addPoints(db.currentId, 20, 'login'); break; }
+  }
+}
+
+// ===== RENDER =====
+function renderBoard(){
+  var db = getDB();
+  var s = sorted(db);
+  var champBox = document.getElementById('champBox');
+  var listBox = document.getElementById('listBox');
+
+  if(!s.length){
+    champBox.innerHTML = '<div class="empty"><div class="e1">👑</div>No champion yet!<br>Be the first champion 🎉</div>';
+    listBox.innerHTML = '';
+    return;
+  }
+  var c = s[0];
+  var tdy = (c.today && c.today.date===todayStr()) ? c.today.pts : 0;
+  champBox.innerHTML =
+    '<div class="champ"><div class="champTag">👑 TODAY\'S CHAMPION 👑</div>'+
+    '<div class="crown">👑</div>'+ photoHTML(c,'') +
+    '<div class="cname">'+esc(c.name)+'</div>'+
+    '<div class="ccls">🏫 Class '+esc(String(c.cls))+'</div>'+
+    '<div class="cpts">⭐ '+c.pts+' <small>Total Points</small></div>'+
+    '<div class="ctoday">Aaj ke points: +'+tdy+'</div>'+
+    '<div class="champFoot">Aaj Ka Champion - Chaman Park 🎉</div></div>';
+
+  var h = '<div class="listTitle">🌟 Top 10 Students 🌟</div>';
+  for(var i=1;i<Math.min(s.length,10);i++){
+    var st = s[i], r = i+1;
+    var rc = (r===2)?'r2':(r===3)?'r3':'';
+    var medal = (r===2)?'🥈':(r===3)?'🥉':'';
+    var meChip = (db.currentId && st.id===db.currentId) ? '<span class="meChip">TUM ✨</span>' : '';
+    h += '<div class="row '+rc+(db.currentId && st.id===db.currentId?' me':'')+'">'+
+      '<div class="rankN">'+r+'</div>'+(medal?'<div class="medal">'+medal+'</div>':'')+
+      photoHTML(st,'')+
+      '<div class="info"><div class="name">'+esc(st.name)+meChip+'</div><div class="cls">🏫 Class '+esc(String(st.cls))+'</div></div>'+
+      '<div class="pts">⭐ '+st.pts+'</div></div>';
+  }
+  listBox.innerHTML = h;
+}
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ===== JOIN FLOW =====
+var pendingPhoto = '';
+function openJoin(){
+  var db = getDB();
+  if(db.currentId){
+    var me = null;
+    for(var i=0;i<db.students.length;i++){ if(db.students[i].id===db.currentId) me=db.students[i]; }
+    if(me){
+      var ok = confirm('Tum pehle se join ho chuke ho, '+me.name+'!\n\n"OK" dabao to naam/class/photo update hogi.');
+      if(!ok) return;
+      document.getElementById('jName').value = me.name;
+      document.getElementById('jPhone').value = me.phone||'';
+      document.getElementById('jCls').value = String(me.cls);
+      if(me.photo){ document.getElementById('photoPrev').innerHTML = '<img alt="" src="'+me.photo+'">'; pendingPhoto = me.photo; }
+    }
+  }
+  document.getElementById('joinBg').classList.add('show');
+}
+function closeJoin(){ document.getElementById('joinBg').classList.remove('show'); }
+function photoPicked(inp){
+  var f = inp.files && inp.files[0];
+  if(!f) return;
+  var rd = new FileReader();
+  rd.onload = function(){
+    var img = new Image();
+    img.onload = function(){
+      var cv = document.createElement('canvas');
+      cv.width = 128; cv.height = 128;
+      var cx = cv.getContext('2d');
+      var side = Math.min(img.width, img.height);
+      cx.drawImage(img, (img.width-side)/2, (img.height-side)/2, side, side, 0, 0, 128, 128);
+      pendingPhoto = cv.toDataURL('image/jpeg', 0.72);
+      document.getElementById('photoPrev').innerHTML = '<img alt="" src="'+pendingPhoto+'">';
+    };
+    img.src = rd.result;
+  };
+  rd.readAsDataURL(f);
+}
+function saveStudent(){
+  var name = document.getElementById('jName').value.trim();
+  var phone = document.getElementById('jPhone').value.trim();
+  var cls = document.getElementById('jCls').value;
+  if(!name){ alert('Please enter your name! 😊'); return; }
+  if(!/^[0-9+\-\s]{10,15}$/.test(phone)){ alert('Please enter a valid phone number (03xx-xxxxxxx)! 📱'); return; }
+  if(!cls){ alert('Please choose your class (1 to 10)! 😊'); return; }
+  var db = getDB();
+  var t = todayStr();
+  if(db.currentId){
+    for(var i=0;i<db.students.length;i++){
+      if(db.students[i].id===db.currentId){
+        db.students[i].name = name; db.students[i].phone = phone; db.students[i].cls = cls;
+        if(pendingPhoto) db.students[i].photo = pendingPhoto;
+      }
+    }
+    lbSave(db);
+    alert('Well done, '+name+'! Your details are updated! 🎉');
+  } else {
+    var id = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+    db.students.push({id:id, name:name, phone:phone, cls:cls, photo:pendingPhoto, pts:20, today:{date:t, pts:20}, lastLogin:t});
+    db.currentId = id;
+    lbSave(db);
+    alert('Well done, '+name+'! 🎉 You joined the Leaderboard!\nDaily login bonus +20 Points added! ⭐');
+  }
+  var savedPhoto = pendingPhoto;
+  pendingPhoto = '';
+  closeJoin();
+  renderBoard();
+  syncPost({action:'join', id:getDB().currentId, name:name, phone:phone, cls:cls, photo:savedPhoto||''});
+}
+function clearAll(){
+  if(!confirm('Remove demo students? (Your own details stay safe)')) return;
+  var db = getDB();
+  db.students = db.students.filter(function(s){ return !s.demo; });
+  lbSave(db);
+  renderBoard();
+}
+
+// ===== SHARE =====
+var lastShareMsg = '';
+function shareRank(){
+  var db = getDB();
+  var r = myRank(db);
+  var msg = (r>0)
+    ? 'Maine Three H AI me Rank ' + r + ' hasil kiya! Tum bhi khelo: ' + SHARE_LINK
+    : 'Main Three H AI se parh raha hun - Topper Board dekho! ' + SHARE_LINK;
+  lastShareMsg = msg;
+  document.getElementById('shareMsg').textContent = msg;
+  document.getElementById('shareCard').classList.add('show');
+}
+function shareWA(){ window.open('https://wa.me/?text=' + encodeURIComponent(lastShareMsg), '_blank'); }
+function copyShare(){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(lastShareMsg).then(function(){ alert('Copy ho gaya! 📋 Ab doston ko bhejo!'); }, function(){ fallbackCopy(); });
+  } else { fallbackCopy(); }
+}
+function fallbackCopy(){
+  var ta = document.createElement('textarea');
+  ta.value = lastShareMsg; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); alert('Copy ho gaya! 📋'); }catch(e){}
+  document.body.removeChild(ta);
+}
+
+// ===== ONLINE SYNC (optional - LB_ENDPOINT khali ho to chal nahi raha) =====
+function syncPost(payload){
+  if(!LB_ENDPOINT) return;
+  try{ fetch(LB_ENDPOINT, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(payload)}); }catch(e){}
+}
+function pullServer(){
+  if(!LB_ENDPOINT) return;
+  try{
+    fetch(LB_ENDPOINT + '?action=fetch').then(function(r){ return r.json(); }).then(function(j){
+      if(!j || !j.ok || !j.students || !j.students.length) return;
+      var db = getDB();
+      var me = null;
+      for(var i=0;i<db.students.length;i++){ if(db.students[i].id===db.currentId) me=db.students[i]; }
+      db.students = j.students.map(function(s){
+        return {id:s.id, name:String(s.name), cls:String(s.cls), photo:s.photo||'', pts:Number(s.pts)||0, today:{date:todayStr(), pts:0}, lastLogin:s.lastLogin||'', demo:false};
+      });
+      db.currentId = me ? me.id : db.currentId;
+      lbSave(db);
+      renderBoard();
+    }).catch(function(e){});
+  }catch(e){}
+}
+
+// ===== INIT =====
+renderBoard();
+myDailyLogin();
+pullServer();
+;(function(){
+  var embedded=false;
+  try{ embedded=(window.self!==window.top); }catch(e){ embedded=true; }
+  if(!embedded) return;
+  var host=document.querySelector('.wrap')||document.body;
+  var w=document.createElement('div');
+  w.style.cssText='background:#b91c1c;color:#fff;font-weight:700;font-size:12px;padding:7px 10px;border-radius:8px;margin:0 0 10px 0;line-height:1.4';
+  w.textContent='\u26A0\uFE0F Ye chat preview me data save NAHI hota! File download kar ke browser ke NORMAL tab me kholein (ya Vercel link use karein).';
+  host.insertBefore(w, host.firstChild);
+})();
+
+window.openJoin = openJoin;
+window.shareRank = shareRank;
+window.closeJoin = closeJoin;
+window.photoPicked = photoPicked;
+window.saveStudent = saveStudent;
+window.clearAll = clearAll;
+window.shareWA = shareWA;
+window.copyShare = copyShare;
+})();
 </script>
 </body>
 </html>
