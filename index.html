@@ -192,7 +192,7 @@
   <div class="side-item" id="mode-kids" onclick="setMode('kids')">🧒 Three H Kids - Prep se 3rd (Games + Tips)</div>
   <div class="side-item" style="background:#7c3aed;color:#fff;font-weight:bold" onclick="openLbPage()">🏆 Nia Pul Ka Topper Board</div>
   <div class="side-item pro-item">⭐ Upgrade to Pro - Rs. 500/mo</div>
-  <div class="side-item" style="margin-top:auto">👨‍🏫 Sir Hussain Butt<br><span style="font-size:12px;color:#888">Three H Science Academy</span></div>
+  <div class="side-item" id="sirCard" style="margin-top:auto">👨‍🏫 Sir Hussain Butt<br><span style="font-size:12px;color:#888">Three H Science Academy</span></div>
 </div>
 <div class="main">
   <div class="top"><button class="icon-btn menu-btn" onclick="toggleSidebar()">☰</button><b id="topTitle">Three H AI - Chat</b><span id="streakChip" class="streakChip" title="Roz aao - streak barhega!">🔥 0</span><button class="icon-btn newchat-btn" onclick="location.reload()">✏️</button><button class="key-btn" onclick="showDailyWords()" title="Aaj ke 5 English Words">📅</button><button class="key-btn" onclick="openKeyModal()" title="Gemini API Key">🔑</button><button class="upgrade">⭐ Upgrade to Pro - Rs. 500/mo</button></div>
@@ -233,7 +233,7 @@
     <input type="file" id="camFile" accept="image/*" capture="environment" style="display:none" onchange="onFilePicked(this)">
     <input type="file" id="attFile" accept="image/*" style="display:none" onchange="onFilePicked(this)">
     <input type="file" id="pdfFile" accept="application/pdf,.pdf" style="display:none" onchange="onFilePicked(this)">
-    <div class="small">Three H Science Academy - Fateh Garh, Lahore | Free Demo - Roz 5 Sawal FREE | <b id="verBadge">v11</b></div>
+    <div class="small"><a href="https://www.google.com/search?q=Three+H+Science+Academy+Chaman+Park+Nia+Pul+Lahore" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;font-weight:800">Three H Science Academy</a> - Fateh Garh, Lahore | Free Demo - Roz 5 Sawal FREE | <b id="verBadge">v12</b></div>
   </div>
 </div>
 <div id="socialDock">
@@ -320,9 +320,10 @@
   <div id="regBox" class="card hide">
     <h3>📝 Registration - Fill Once (all fields required)</h3>
     <div class="fld"><label>👦👧 Student Name</label><input type="text" id="rName" maxlength="26" placeholder="e.g. Ahmed Raza"></div>
+    <div class="fld"><label>📧 Gmail ID (required - ek Gmail = ek student)</label><input type="email" id="rGmail" placeholder="e.g. ahmedraza@gmail.com"></div>
     <div class="fld"><label>📱 Phone Number (parent’s number is OK)</label><input type="tel" id="rPhone" maxlength="15" placeholder="03xx-xxxxxxx"></div>
     <div class="fld"><label>🏫 Class (1 to 10)</label>
-      <select id="rCls"><option value="">-- Choose class --</option>
+      <select id="rCls" onchange="classWarn(this.value)"><option value="">-- Choose class --</option>
         <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
         <option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
       </select>
@@ -357,6 +358,7 @@
       <div class="hudChip"><small>🎯 LEVEL</small><span id="lvlWrap"><span class="lvlChip lvl-easy" id="lvlVal">Easy</span></span></div>
     </div>
     <div class="progress"><div id="timeBar" style="width:100%"></div></div>
+    <div style="text-align:center;font-size:11.5px;font-weight:700;color:#8b74c4;margin:-5px 0 10px">⭐ Level: Pehle <b style="color:#16a34a">Easy</b> (10 pts) → phir <b style="color:#ea8a00">Medium</b> (20 pts) → phir <b style="color:#7c3aed">Champion</b> 👑 (30 pts) - jitne sahi jawab, utne barhte points!</div>
     <div class="card">
       <div class="subjTag" id="subjTag">MATH</div>
       <div class="qText" id="qText">...</div>
@@ -406,7 +408,7 @@
   <div class="rules">
     <h3>🎯 Points kaise milte hain?</h3>
     <div class="rule"><span class="ic">✅</span> Game ka sahi jawab <span class="pts-badge">+10 Points</span></div>
-    <div class="rule"><span class="ic">🔵</span> Roz app kholo (Daily Login) <span class="pts-badge">+20 Points</span></div>
+    <div class="rule"><span class="ic">🔵</span> Roz app kholo (Daily Login) <span class="pts-badge">+5 Points</span></div>
     <div class="rule"><span class="ic">❓</span> Homework ka sawal poocho <span class="pts-badge">+5 Points</span></div>
     <div class="rule noNeg"><span class="ic">😄</span> Ghalat jawab par koi nuqsaan nahi - No Tension, No Fear!</div>
   </div>
@@ -467,6 +469,14 @@
 function openGamePage(){ var p=document.getElementById('gamePage'); p.style.display='block'; document.body.style.overflow='hidden'; try{window.scrollTo(0,0);}catch(e){} }
 function openLbPage(){ var p=document.getElementById('lbPage'); p.style.display='block'; document.body.style.overflow='hidden'; try{window.scrollTo(0,0);}catch(e){} }
 function openAppPage(){ document.getElementById('gamePage').style.display='none'; document.getElementById('lbPage').style.display='none'; document.body.style.overflow=''; }
+(function(){
+  var el=document.getElementById('sirCard'); if(!el) return;
+  var n=0, tm=null;
+  el.addEventListener('click',function(){
+    n++; clearTimeout(tm); tm=setTimeout(function(){ n=0; },1200);
+    if(n>=3){ n=0; if(window.adminGate) adminGate(); }
+  });
+})();
 </script>
 <script>
 let currentMode = 'chat';
@@ -1587,7 +1597,7 @@ async function sendMsg(){
   .bigBtn{display:block;width:100%;border:none;border-radius:18px;padding:17px 14px;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.13);transition:transform .12s;color:#fff;text-align:center;margin-bottom:12px}#gamePage .bigBtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.13)}#gamePage .bPurple{background:linear-gradient(135deg,#8b3dff,#7c3aed)}#gamePage .bYellow{background:linear-gradient(135deg,#ffc107,#ffb300);color:#4a3200}#gamePage .bGreen{background:linear-gradient(135deg,#22c55e,#16a34a)}#gamePage .bRed{background:linear-gradient(135deg,#ef4444,#dc2626)}#gamePage .bigBtn small{display:block;font-size:12px;font-weight:700;opacity:.92;margin-top:3px}#gamePage /* CARDS */
   .card{background:#fff;border:2px solid #e3d6ff;border-radius:20px;padding:18px 16px;margin-bottom:14px;box-shadow:0 4px 14px rgba(124,58,237,.09)}#gamePage .card h3{color:#7c3aed;font-size:17px;font-weight:900;margin-bottom:10px}#gamePage .stat{display:flex;justify-content:space-between;padding:8px 2px;border-top:1px dashed #e3d6ff;font-weight:800;font-size:14.5px;color:#3d2a66}#gamePage .stat:first-of-type{border-top:none}#gamePage .stat b{color:#7c3aed}#gamePage .topper{background:linear-gradient(160deg,#fff8e1,#ffe082);border:2px solid #f6be37}#gamePage .topper h3{color:#b8860b}#gamePage .topper .name{font-size:20px;font-weight:900;color:#7c3aed;margin:4px 0}#gamePage .ribbon{background:#7c3aed;color:#ffd54f;font-weight:900;font-size:14px;padding:9px;border-radius:12px;margin-top:10px;text-align:center;letter-spacing:.4px}#gamePage /* FORMS */
   .fld{margin-bottom:12px}#gamePage .fld label{display:block;font-weight:800;font-size:13.5px;color:#3d2a66;margin-bottom:5px}#gamePage .fld input, #gamePage .fld select, #gamePage .fld textarea{width:100%;padding:13px 14px;border:2.5px solid #e3d6ff;border-radius:14px;font-size:16px;font-weight:700;color:#2a1b4d;outline:none;background:#faf8ff}#gamePage .fld input:focus, #gamePage .fld select:focus{border-color:#8b3dff}#gamePage .photoRow{display:flex;align-items:center;gap:13px}#gamePage .photoPrev{width:72px;height:72px;border-radius:50%;border:3px dashed #b366ff;background:#faf8ff;flex:none;display:flex;align-items:center;justify-content:center;font-size:29px;overflow:hidden}#gamePage .photoPrev img{width:100%;height:100%;object-fit:cover}#gamePage .upBtn{flex:1;background:#ede4ff;color:#7c3aed;border:2.5px dashed #b366ff;border-radius:14px;padding:13px 8px;font-size:14px;font-weight:800;cursor:pointer;text-align:center}#gamePage /* GAME HUD */
-  .hud{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:10px}#gamePage .hudChip{background:#fff;border:2px solid #e3d6ff;border-radius:14px;padding:8px 13px;font-weight:900;font-size:14px;color:#3d2a66;box-shadow:0 2px 8px rgba(124,58,237,.08);display:flex;flex-direction:column;align-items:center;gap:2px}#gamePage .hudChip small{display:block;font-size:10px;color:#8b74c4;font-weight:800}#gamePage #timerChip{min-width:104px;text-align:center}#gamePage #timerVal{font-size:21px;font-weight:900;color:#dc2626;letter-spacing:1px}#gamePage #timerVal.warn{color:#ea8a00}#gamePage #timerVal.safe{color:#16a34a}#gamePage .lvlChip{border-radius:14px;padding:8px 14px;font-weight:900;font-size:14px;color:#fff}#gamePage .lvl-easy{background:#22c55e}#gamePage .lvl-med{background:#f59e0b}#gamePage .lvl-hard{background:#dc2626}#gamePage .progress{height:9px;background:#ede4ff;border-radius:99px;overflow:hidden;margin-bottom:12px}#gamePage .progress div{height:100%;background:linear-gradient(90deg,#8b3dff,#f6be37);border-radius:99px;transition:width .3s}#gamePage /* QUESTION */
+  .hud{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:10px}#gamePage .hudChip{background:#fff;border:2px solid #e3d6ff;border-radius:14px;padding:8px 13px;font-weight:900;font-size:14px;color:#3d2a66;box-shadow:0 2px 8px rgba(124,58,237,.08);display:flex;flex-direction:column;align-items:center;gap:2px}#gamePage .hudChip small{display:block;font-size:10px;color:#8b74c4;font-weight:800}#gamePage #timerChip{min-width:104px;text-align:center}#gamePage #timerVal{font-size:21px;font-weight:900;color:#dc2626;letter-spacing:1px}#gamePage #timerVal.warn{color:#ea8a00}#gamePage #timerVal.safe{color:#16a34a}#gamePage .lvlChip{border-radius:14px;padding:8px 14px;font-weight:900;font-size:14px;color:#fff}#gamePage .lvl-easy{background:#22c55e}#gamePage .lvl-med{background:#f59e0b}#gamePage .lvl-hard{background:#dc2626}#gamePage .lvl-champ{background:linear-gradient(135deg,#8b3dff,#f6be37);color:#fff}#gamePage .progress{height:9px;background:#ede4ff;border-radius:99px;overflow:hidden;margin-bottom:12px}#gamePage .progress div{height:100%;background:linear-gradient(90deg,#8b3dff,#f6be37);border-radius:99px;transition:width .3s}#gamePage /* QUESTION */
   .subjTag{display:inline-block;background:#ede4ff;color:#7c3aed;font-size:12px;font-weight:900;padding:3px 12px;border-radius:999px;margin-bottom:9px}#gamePage .qText{font-size:clamp(19px,5.4vw,24px);font-weight:900;color:#2a1b4d;line-height:1.45;margin-bottom:16px}#gamePage .opt{display:flex;align-items:center;gap:12px;width:100%;background:#faf8ff;border:2.5px solid #e3d6ff;border-radius:16px;padding:15px 14px;font-size:17px;font-weight:800;color:#2a1b4d;cursor:pointer;margin-bottom:10px;text-align:left;transition:transform .1s}#gamePage .opt:active{transform:scale(.98)}#gamePage .opt .ol{flex:none;width:32px;height:32px;border-radius:50%;background:#ede4ff;color:#7c3aed;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px}#gamePage .opt.correct{background:#e7f9ee;border-color:#22c55e}#gamePage .opt.correct .ol{background:#22c55e;color:#fff}#gamePage .opt.wrong{background:#feecec;border-color:#ef4444}#gamePage .opt.wrong .ol{background:#ef4444;color:#fff}#gamePage .feedback{min-height:30px;font-weight:900;font-size:16px;margin:6px 0 2px}#gamePage .feedback.good{color:#16a34a}#gamePage .feedback.bad{color:#dc2626}#gamePage .ptsPop{position:fixed;top:18%;left:50%;transform:translateX(-50%);background:#7c3aed;color:#ffd54f;font-size:24px;font-weight:900;padding:12px 26px;border-radius:999px;z-index:80;box-shadow:0 8px 24px rgba(124,58,237,.45);animation:ptsUp .9s ease forwards}@keyframes ptsUp{0%{opacity:0;transform:translate(-50%,20px) scale(.7)}25%{opacity:1;transform:translate(-50%,0) scale(1.05)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-30px)}}#gamePage .popup{display:none;position:fixed;inset:0;background:rgba(42,27,77,.6);z-index:70;align-items:center;justify-content:center;padding:16px}#gamePage .popup.show{display:flex}#gamePage .popup .inner{background:#fff;border-radius:22px;padding:24px 20px;max-width:420px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.4)}#gamePage .popup .inner h2{color:#7c3aed;font-size:20px;font-weight:900;margin:8px 0}#gamePage .popup .inner p{color:#3d2a66;font-weight:700;font-size:15px;line-height:1.55}#gamePage .popup .inner .bigE{font-size:44px}#gamePage /* PAYMENTS / ADMIN */
   .payCard{background:#fff;border:2px solid #e3d6ff;border-radius:16px;padding:13px;margin-bottom:11px}#gamePage .payCard img{width:100%;max-width:260px;border-radius:10px;border:2px solid #e3d6ff;margin:8px 0;display:block}#gamePage .stPend{background:#fff7dd;color:#b8860b;font-weight:900;font-size:12px;padding:3px 11px;border-radius:999px}#gamePage .stApp{background:#e7f9ee;color:#16a34a;font-weight:900;font-size:12px;padding:3px 11px;border-radius:999px}#gamePage .stRej{background:#feecec;color:#dc2626;font-weight:900;font-size:12px;padding:3px 11px;border-radius:999px}#gamePage .apRow{display:flex;gap:9px;margin-top:9px}#gamePage .apRow button{flex:1;border:none;border-radius:12px;padding:11px;font-weight:900;font-size:14px;cursor:pointer;color:#fff}#gamePage .okBtn{background:#22c55e}#gamePage .noBtn{background:#ef4444}#gamePage table.rep{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px;background:#fff;border-radius:12px;overflow:hidden}#gamePage table.rep th{background:#7c3aed;color:#fff;padding:7px 6px;text-align:left;font-size:11px}#gamePage table.rep td{padding:6px;border-bottom:1px solid #eee;color:#3d2a66;font-weight:600}#gamePage .scrollX{overflow-x:auto;border-radius:12px;border:1px solid #e3d6ff}#gamePage .banner{background:linear-gradient(135deg,#7c3aed,#b366ff);color:#fff;border-radius:16px;padding:13px 15px;font-weight:900;font-size:14.5px;margin-bottom:11px;line-height:1.5}#gamePage .banner b{color:#ffd54f}#gamePage .subOk{background:#e7f9ee;color:#16a34a;border:2.5px solid #22c55e}#gamePage .foot{text-align:center;margin-top:22px;color:#6b5a95;font-size:12px;font-weight:700}#gamePage .foot .back{display:inline-block;background:#7c3aed;color:#fff;text-decoration:none;border-radius:999px;padding:9px 20px;font-weight:900;font-size:14px;margin-bottom:9px}#gamePage .foot .adm{background:none;border:none;color:#b366ff;font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline;display:block;margin:8px auto 0}#gamePage .feeNum{background:#fff8e1;border:2.5px solid #f6be37;border-radius:16px;padding:16px;text-align:center;margin:10px 0}#gamePage .feeNum .num{font-size:clamp(22px,6vw,28px);font-weight:900;color:#7c3aed;letter-spacing:1px}
 </style>
@@ -1673,7 +1683,7 @@ async function sendMsg(){
 
 // ============ THREE H AI - KIDS GAME + PRIZE SYSTEM ============
 // Storage keys
-var G_STUD='th_game_students', G_DAILY='th_game_daily', G_GRAND='th_game_grand', G_PAY='th_game_pay', G_CUR='th_game_current', G_SUB='th_game_sub', G_LB='th_lb_v1';
+var G_STUD='th_game_students', G_DAILY='th_game_daily', G_GRAND='th_game_grand', G_PAY='th_game_pay', G_CUR='th_game_current', G_SUB='th_game_sub', G_LB='th_lb_v1', G_LOCKS='th_game_locks', G_DEV='th_game_device', G_WIN='th_winner_daily';
 var FEE_NUM='0324-4073704', FEE_RS=100;
 var GAME_MIN=30, GRAND_MIN=60, GRAND_QS=50;
 var ADMIN_CODE='report @77', ADMIN_PASS='Ilove??ou@365@';
@@ -1691,6 +1701,10 @@ function popup(html){ document.getElementById('popupInner').innerHTML=html; docu
 function popClose(){ document.getElementById('popup').classList.remove('show'); }
 function ptsPop(txt){ var d=document.createElement('div'); d.className='ptsPop'; d.textContent=txt; document.body.appendChild(d); setTimeout(function(){ d.remove(); }, 950); }
 function mmss(sec){ var m=Math.floor(sec/60), s=sec%60; return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'); }
+function devId(){ var d=localStorage.getItem(G_DEV); if(!d){ d='dev'+Date.now().toString(36)+Math.random().toString(36).slice(2,8); try{ localStorage.setItem(G_DEV,d); }catch(e){} } return d; }
+function getLocks(){ var l=gl(G_LOCKS); if(!l||!l.phones||!l.gmails||!l.devices){ l={phones:{},gmails:{},devices:{}}; } return l; }
+function saveLocks(l){ gs(G_LOCKS,l); }
+function normGmail(g){ return String(g||'').trim().toLowerCase(); }
 
 // ============ REGISTRATION (PART 1) ============
 var regPhotoData='';
@@ -1708,25 +1722,55 @@ function regPhoto(inp){
 function me(){ var c=localStorage.getItem(G_CUR)||''; var st=gl(G_STUD)||[]; for(var i=0;i<st.length;i++){ if(st[i].id===c) return st[i]; } return null; }
 function doRegister(){
   var name=document.getElementById('rName').value.trim();
+  var gmail=normGmail(document.getElementById('rGmail').value);
   var phone=document.getElementById('rPhone').value.trim();
   var cls=document.getElementById('rCls').value;
   var addr=document.getElementById('rAddr').value.trim();
   if(!name){ alert('Please enter your name! 😊'); return; }
+  if(!/^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/.test(gmail)){ alert('Please enter a valid Gmail ID (e.g. name@gmail.com)! 📧'); return; }
   if(!/^[0-9+\-\s]{10,15}$/.test(phone)){ alert('Please enter a valid phone number (03xx-xxxxxxx)! 📱'); return; }
   if(!cls){ alert('Please choose your class (1 to 10)! 😊'); return; }
   if(!addr){ alert('Please enter your home address! 🏠'); return; }
   if(!regPhotoData){ alert('Please add your photo! 📸 (photo is required)'); return; }
+  // ===== FRAUD LOCK: ek Gmail / ek number / ek device = ek hi student =====
+  var lk=getLocks(); var dev=devId();
+  var gRec=lk.gmails[gmail];
+  if(gRec){
+    var sameName=gRec.name.toLowerCase()===name.toLowerCase();
+    if(sameName && gRec.phone===phone && lk.devices[dev] && lk.devices[dev].id===gRec.id){
+      localStorage.setItem(G_CUR,gRec.id);
+      enterHome('Welcome back, '+gRec.name+'!');
+      return;
+    }
+    alert('Ye Gmail Pehle Se '+gRec.name+' Ke Naam Pe Registered Hai. Name Change Nahi Ho Sakta. Apne Sir Se Rabta Karo.');
+    return;
+  }
+  var pRec=lk.phones[phone];
+  if(pRec && (pRec.name.toLowerCase()!==name.toLowerCase() || pRec.gmail!==gmail)){ alert('Ye Mobile Pehle Se Kisi Aur Ke Naam Pe Hai. Apne Sir Se Rabta Karo.'); return; }
+  var dRec=lk.devices[dev];
+  if(dRec && dRec.name.toLowerCase()!==name.toLowerCase()){ alert('Ye Mobile Pehle Se Kisi Aur Ke Naam Pe Hai. Apne Sir Se Rabta Karo.'); return; }
   var st=gl(G_STUD)||[];
-  var id='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  st.push({id:id,name:name,phone:phone,cls:cls,addr:addr,photo:regPhotoData,joined:todayStr()});
+  var id=(pRec&&pRec.id)||(dRec&&dRec.id);
+  if(!id){ id='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+  if(!st.some(function(s){ return s.id===id; })){
+    st.push({id:id,name:name,gmail:gmail,phone:phone,cls:cls,addr:addr,photo:regPhotoData,joined:todayStr()});
+  }
   gs(G_STUD,st); localStorage.setItem(G_CUR,id);
-  syncNote({action:'join', id:id, name:name, phone:phone, cls:cls, addr:addr});
+  lk.gmails[gmail]={id:id,name:name,phone:phone};
+  lk.phones[phone]={id:id,name:name,gmail:gmail};
+  lk.devices[dev]={id:id,name:name,gmail:gmail,phone:phone};
+  saveLocks(lk);
+  syncNote({action:'join', id:id, name:name, gmail:gmail, phone:phone, cls:cls, addr:addr});
   enterHome('Welcome '+name+'! Start Playing! 🎉');
+}
+function classWarn(v){
+  if(!v) return;
+  popup('<div class="bigE">⚠️</div><h2>Dhyan Se!</h2><p>Tumne <b>Class '+esc(v)+'</b> Select Ki Hai. Ab Tum Isko Change Nahi Kar Sakte.<br><br>Agar Tumne Ghalat Class Li To Tum Pakre Jaoge! 🚨</p><button class="bigBtn bPurple" onclick="popClose()">Samajh Gaya! 👍</button>');
 }
 function enterHome(msg){
   var m=me(); if(!m){ show('regBox'); return; }
   var eff=gl('th_game_eff_'+m.id); eff=eff?eff.cls:m.cls;
-  document.getElementById('welcomeMsg').innerHTML='<div class="banner">🎉 <b>'+esc(msg)+'</b><br>Name: '+esc(m.name)+' | Class '+esc(String(m.cls))+' | Points: <b>'+myPts()+'</b></div>';
+  document.getElementById('welcomeMsg').innerHTML='<div class="banner">🎉 <b>'+esc(msg)+'</b><br>Name: '+esc(m.name)+(m.gmail?' | Gmail: '+esc(m.gmail):'')+' | Class '+esc(String(m.cls))+' | Points: <b>'+myPts()+'</b><br><small>🔒 Name, Gmail, Number, Class LOCKED - Koi tabdeeli sirf Sir ke Admin Panel se hogi.</small></div>';
   renderHome();
   show('homeBox');
 }
@@ -2042,9 +2086,19 @@ function grandPick(n){
 var G=null;
 function startGame(){
   var m=me(); if(!m) return;
+  var played=(gl(G_DAILY)||[]).some(function(r){ return r.id===m.id&&r.date===todayStr(); });
+  if(played){ popup('<div class="bigE">🎯</div><h2>Aaj Ka Game Ho Gaya!</h2><p>Shabash! Tumne aaj apna game already khel liya hai.<br><br><b>Kal Phir Aana! 🌙</b><br>Roz naye sawal, naya mauqa!</p><button class="bigBtn bPurple" onclick="popClose()">Theek Hai 👍</button>'); return; }
+  var drecs=gl(G_DAILY)||[];
+  var nm=String(m.name||'').trim().toLowerCase().replace(/\s+/g,' ');
+  var gm=String(m.gmail||'').trim().toLowerCase();
+  var dup=drecs.some(function(r){ if(r.date!==todayStr()) return false;
+    var rn=String(r.name||'').trim().toLowerCase().replace(/\s+/g,' ');
+    var rg=String(r.gmail||'').trim().toLowerCase();
+    return (gm&&rg&&gm===rg)||(nm&&rn&&nm===rn); });
+  if(dup){ popup('<div class="bigE">🚫</div><h2>Test Cancel Ho Gaya!</h2><p>Is naam / Gmail se <b>aaj already test ho chuki hai!</b><br><br>Har bacha <b>sirf 1 baar</b> test de sakta hai - doosri koshish <b>automatic cancel</b> ho jati hai aur uske points <b>zero</b> rehte hain.<br><br><b>Kal Phir Aana! 🌙</b></p><button class="bigBtn bPurple" onclick="popClose()">Theek Hai 👍</button>'); return; }
   var effRec=gl('th_game_eff_'+m.id); var eff=effRec?effRec.cls:m.cls;
   G={id:m.id,name:m.name,cls:m.cls,effCls:String(eff),score:0,correct:0,wrong:0,level:0,bonus:0,
-     streak:0,wrongStreak:0,fastStreak:0,times:[],suspect:false,t0:Date.now(),qStart:Date.now(),
+     streak:0,wrongStreak:0,fastStreak:0,shiftDone:false,postShiftFast:0,times:[],suspect:false,t0:Date.now(),qStart:Date.now(),
      left:GAME_MIN*60,done:false,lock:false,cur:null,curTier:0};
   show('gameBox');
   document.getElementById('clsVal').textContent='Class '+G.effCls;
@@ -2057,8 +2111,8 @@ function startGame(){
 function setLevel(t){
   if(!G) return; G.level=t;
   var el=document.getElementById('lvlVal');
-  el.textContent=['Easy','Medium','Hard'][t];
-  el.className='lvlChip '+(t===0?'lvl-easy':t===1?'lvl-med':'lvl-hard');
+  el.textContent=['Easy','Medium','Champion'][t];
+  el.className='lvlChip '+(t===0?'lvl-easy':t===1?'lvl-med':'lvl-champ');
 }
 function calcTier(){ var el=GAME_MIN*60-G.left; var base=el<600?0:(el<1200?1:2); var b=G.bonus||0; return Math.max(0,Math.min(2,base+b)); }
 function tickGame(){
@@ -2104,45 +2158,68 @@ function answerQ(i,btn){
     ptsPop('+'+pts);
     if(G.streak>=3){ G.streak=0; G.bonus=Math.min(2,G.bonus+1); popup('<div class="bigE">🔥</div><h2>3 Correct in a Row!</h2><p>Level up! Harder questions now - more points to win!</p><button class="bigBtn bPurple" onclick="popClose()">Go! 🚀</button>'); }
   } else {
+    var cut=[5,10,15][G.curTier];
+    G.score=Math.max(0,G.score-cut);
     G.wrong++; G.streak=0; G.wrongStreak++;
     btn.classList.add('wrong'); btns[G.cur.a].classList.add('correct');
     fb.className='feedback bad';
-    fb.textContent='❌ Wrong! Check the correct answer - No Tension!'+(G.wrongStreak>=2?' (Level slightly easier now - try again!)':'');
+    fb.textContent='❌ Wrong! -'+cut+' Points. Sahi jawab dhyan se dekho - No Tension!'+(G.wrongStreak>=2?' (Level slightly easier now - try again!)':'');
+    ptsPop('-'+cut);
     if(G.wrongStreak>=2){ G.wrongStreak=0; G.bonus=Math.max(-2,G.bonus-1); }
   }
   document.getElementById('scoreVal').textContent=G.score;
-  if(right && secs<=4){ G.fastStreak++; } else if(secs>4){ G.fastStreak=0; }
+  if(right && secs<5){ G.fastStreak++; if(G.shiftDone){ G.postShiftFast++; } } else if(secs>=5){ G.fastStreak=0; G.postShiftFast=0; }
+  if(G.postShiftFast>=3){ cheatBlock(); return; }
   if(G.fastStreak>=5 && !G.suspect){ triggerSuspect(); }
   saveLiveG();
   document.getElementById('nextBtn').classList.remove('hide');
 }
 function triggerSuspect(){
-  G.suspect=true; G.fastStreak=0;
+  G.suspect=true; G.fastStreak=0; G.shiftDone=true; G.postShiftFast=0;
   var nc=Math.min(Number(G.effCls)+2,10);
   G.effCls=String(nc);
   try{ gs('th_game_eff_'+G.id,{cls:nc}); }catch(e){}
   document.getElementById('clsVal').textContent='Class '+G.effCls;
-  popup('<div class="bigE">⚡</div><h2>Wow! You Are Super Fast!</h2><p>We are making your test a bit harder.<br><b>Questions will now come from Class '+nc+'!</b> 🚀</p><button class="bigBtn bPurple" onclick="popClose()">OK! 💪</button>');
+  saveLiveG();
+  popup('<div class="bigE">⚡</div><h2>Tum Bohat Tez Ho!</h2><p>Lagta Hai Tum Bari Class Ke Ho! 🚨<br><br><b>Ab Tumhara Test Class '+esc(String(G.cls))+' Se Class '+nc+' Pe Shift Ho Raha Hai!</b><br><br>Agar Tum phir bhi itni tezi se jawab doge to game BLOCK ho jayegi!</p><button class="bigBtn bPurple" onclick="popClose()">OK! 💪</button>');
+}
+function cheatBlock(){
+  if(!G||G.done) return;
+  G.done=true; clearInterval(G.tick);
+  var m=me();
+  var avg=G.times.length?Math.round(G.times.reduce(function(a,b){ return a+b; },0)/G.times.length):0;
+  var rec={id:G.id,name:G.name,gmail:m?m.gmail:'',phone:m?m.phone:'',cls:G.cls,effCls:G.effCls,addr:m?m.addr:'',date:todayStr(),week:weekKey(),
+    score:0,correct:G.correct,wrong:G.wrong,qn:G.times.length,gameTime:GAME_MIN*60-G.left,avgTime:avg,
+    speedFlag:'CHEATER - BLOCKED - Wrong Class'};
+  var d=gl(G_DAILY)||[]; d.push(rec); gs(G_DAILY,d);
+  clearLiveG();
+  show('resultBox');
+  document.getElementById('resultBox').innerHTML=
+    '<div class="card"><h3>🚨 Game Rok Di Gayi Hai</h3>'+
+    '<p style="font-weight:900;color:#dc2626;font-size:16px;line-height:1.6">Game Rok Di Gayi Hai - Tumne Ghalat Class Select Ki Hai.<br>Tumhare points zero kar diye gaye hain.<br><br><b>Sir Hussain Se Rabta Karo!</b></p>'+
+    '<div class="ribbon">Sir Hussain Butt - 0324-4073704</div>'+
+    '<button class="bigBtn bGreen" onclick="enterHome(\'Welcome back!\')">🏠 Home</button></div>';
+  G=null;
 }
 function endGame(auto){
   if(!G||G.done) return; G.done=true; clearInterval(G.tick);
   var m=me();
   var avg=G.times.length?Math.round(G.times.reduce(function(a,b){ return a+b; },0)/G.times.length):0;
-  var rec={id:G.id,name:G.name,phone:m?m.phone:'',cls:G.cls,effCls:G.effCls,addr:m?m.addr:'',date:todayStr(),week:weekKey(),
+  var rec={id:G.id,name:G.name,gmail:m?m.gmail:'',phone:m?m.phone:'',cls:G.cls,effCls:G.effCls,addr:m?m.addr:'',date:todayStr(),week:weekKey(),
     score:G.score,correct:G.correct,wrong:G.wrong,qn:G.times.length,gameTime:GAME_MIN*60-G.left,avgTime:avg,
-    speedFlag:G.suspect?'SUSPECT - Too Fast':'OK'};
+    speedFlag:G.suspect?('SHIFTED - Too Fast (Class '+G.effCls+')'):'OK'};
   var d=gl(G_DAILY)||[]; d.push(rec); gs(G_DAILY,d);
   lbSync(rec.score);
   show('resultBox');
   document.getElementById('resultBox').innerHTML=
     '<div class="card"><h3>'+(auto?'⏰ 30 Minutes Complete!':'🎮 Game Over')+'</h3>'+
+    '<p style="font-weight:900;color:#7c3aed;font-size:17px">Shabash '+esc(rec.name)+'! Tumne Aaj <b>'+rec.score+' Points</b> Liye! 🎉</p>'+
     '<div class="stat"><span>⭐ Score</span><b>'+rec.score+' Points</b></div>'+
     '<div class="stat"><span>✅ Correct</span><b>'+rec.correct+'</b></div>'+
     '<div class="stat"><span>❌ Wrong</span><b>'+rec.wrong+'</b></div>'+
     '<div class="stat"><span>⚡ Average Time / Question</span><b>'+avg+' sec</b></div>'+
     (rec.speedFlag!=='OK'?'<div class="stat"><span>🚀</span><b>Speed Challenge - Upgraded to Class '+rec.effCls+'</b></div>':'')+
-    '<div class="ribbon">No Tension, No Fear - Play Again Tomorrow! 🎉</div>'+
-    '<button class="bigBtn bPurple" onclick="startGame()">▶ Play Again</button>'+
+    '<div class="ribbon">Kal Phir Aana! Roz Naye Sawal, Naya Mauqa! 🌙</div>'+
     '<button class="bigBtn bYellow" onclick="openGrand()">🏆 Grand Test</button>'+
     '<button class="bigBtn bGreen" onclick="enterHome(\'Welcome back!\')">🏠 Home</button></div>';
   clearLiveG();
@@ -2151,7 +2228,7 @@ function endGame(auto){
 function quitGame(){ if(G&&!G.done&&confirm('Quit the game? Your earned points will be saved!')) endGame(false); }
 // ===== REFRESH-SAFE: live state save/restore =====
 var LIVE_G='th_game_live', LIVE_T='th_game_live_grand';
-function saveLiveG(){ if(!G||G.done) return; try{ gs(LIVE_G,{id:G.id,at:Date.now(),G:{id:G.id,name:G.name,cls:G.cls,effCls:G.effCls,score:G.score,correct:G.correct,wrong:G.wrong,level:G.level,bonus:G.bonus,streak:G.streak,wrongStreak:G.wrongStreak,fastStreak:G.fastStreak,times:G.times,suspect:G.suspect,t0:G.t0,left:G.left,done:false,lock:false,curTier:G.curTier}}); }catch(e){} }
+function saveLiveG(){ if(!G||G.done) return; try{ gs(LIVE_G,{id:G.id,at:Date.now(),G:{id:G.id,name:G.name,cls:G.cls,effCls:G.effCls,score:G.score,correct:G.correct,wrong:G.wrong,level:G.level,bonus:G.bonus,streak:G.streak,wrongStreak:G.wrongStreak,fastStreak:G.fastStreak,shiftDone:G.shiftDone,postShiftFast:G.postShiftFast,times:G.times,suspect:G.suspect,t0:G.t0,left:G.left,done:false,lock:false,curTier:G.curTier,qStart:G.qStart,day:todayStr(),cur:(G.lock||!G.cur)?null:{s:G.cur.s,q:G.cur.q,o:G.cur.o,a:G.cur.a}}}); }catch(e){} }
 function clearLiveG(){ try{ localStorage.removeItem(LIVE_G); }catch(e){} }
 function saveLiveT(){ if(!GT||GT.done) return; try{ gs(LIVE_T,{id:GT.id,at:Date.now(),GT:{qs:GT.qs,i:GT.i,score:GT.score,correct:GT.correct,left:GT.left,id:GT.id,name:GT.name,cls:GT.cls,done:false,lock:false}}); }catch(e){} }
 function clearLiveT(){ try{ localStorage.removeItem(LIVE_T); }catch(e){} }
@@ -2160,34 +2237,60 @@ function resumeLive(m0){
   var lv=gl(LIVE_T);
   if(lv&&lv.GT&&lv.GT.id===m0.id){
     GT=lv.GT;
-    var gone=Math.round((Date.now()-(lv.at||Date.now()))/1000);
-    GT.left=Math.max(0,(GT.left||0)-gone); GT.lock=false; GT.done=false;
+    GT.left=Math.max(0,(GT.left||0)); GT.lock=false; GT.done=false; // timer wahi jaisa refresh ke waqt tha
     show('gameBox');
     document.getElementById('clsVal').textContent='Grand';
-    document.getElementById('lvlVal').textContent='HARD';
-    document.getElementById('lvlVal').className='lvlChip lvl-hard';
+    document.getElementById('lvlVal').textContent='Champion';
+    document.getElementById('lvlVal').className='lvlChip lvl-champ';
     document.getElementById('timerVal').textContent=mmss(GT.left); document.getElementById('timerVal').className=GT.left<=300?'warn':'safe';
     document.getElementById('timeBar').style.width=(Math.max(GT.left,0)/(GRAND_MIN*60)*100)+'%';
     document.getElementById('scoreVal').textContent=String(GT.score);
     GT.tick=setInterval(grandTick,1000);
-    if(GT.left<=0){ endGrand(true); } else { grandQ(); }
+    if(GT.left<=0){ endGrand(true); }
+    else {
+      grandQ();
+      if(window.openGamePage){ try{ window.openGamePage(); }catch(e){} }
+      popup('<div class="bigE">🎉</div><h2>Grand Test Resume Ho Gaya!</h2><p>Tumhara <b>Score: '+GT.score+'</b> aur <b>Time: '+mmss(GT.left)+'</b> safe hai! 💪</p><button class="bigBtn bPurple" onclick="popClose()">Chalo! 🎮</button>');
+    }
     return true;
   }
   lv=gl(LIVE_G);
+  if(lv&&lv.G&&lv.day&&lv.day!==todayStr()){ try{ localStorage.removeItem(LIVE_G); }catch(e){} lv=null; }
   if(lv&&lv.G&&lv.G.id===m0.id){
     G=lv.G;
-    var gone2=Math.round((Date.now()-(lv.at||Date.now()))/1000);
-    G.left=Math.max(0,(G.left||0)-gone2); G.lock=false; G.done=false;
+    G.left=Math.max(0,(G.left||0)); G.lock=false; G.done=false; // timer wahi jaisa refresh ke waqt tha
     show('gameBox');
     document.getElementById('clsVal').textContent='Class '+G.effCls;
     document.getElementById('timerVal').textContent=mmss(G.left); document.getElementById('timerVal').className=G.left<=300?'warn':(G.left>900?'safe':'');
     document.getElementById('timeBar').style.width=(Math.max(G.left,0)/(GAME_MIN*60)*100)+'%';
     document.getElementById('scoreVal').textContent=String(G.score);
     G.tick=setInterval(tickGame,1000);
-    if(G.left<=0){ endGame(true); } else { nextQ(); }
+    if(G.left<=0){ endGame(true); }
+    else {
+      if(G.cur&&G.cur.q){ resumeCurQ(); } else { nextQ(); }
+      if(window.openGamePage){ try{ window.openGamePage(); }catch(e){} }
+      popup('<div class="bigE">🎉</div><h2>Game Resume Ho Gaya!</h2><p>Tension nahi lene ka! Tumhara <b>Score: '+G.score+'</b> aur <b>Time: '+mmss(G.left)+'</b> safe hai.<br>Wahi se chalu hua jahan tum ne chhora tha! 💪</p><button class="bigBtn bPurple" onclick="popClose()">Chalo Khelte Hain! 🎮</button>');
+    }
     return true;
   }
   return false;
+}
+function resumeCurQ(){
+  G.curTier=G.curTier||0; setLevel(G.curTier);
+  G.qStart=Date.now(); G.lock=false;
+  document.getElementById('subjTag').textContent=G.cur.s;
+  document.getElementById('qText').textContent=G.cur.q;
+  var ob=document.getElementById('optBox'); ob.innerHTML='';
+  var L=['A','B','C','D'];
+  G.cur.o.forEach(function(op,i){
+    var b=document.createElement('button'); b.className='opt';
+    b.innerHTML='<span class="ol">'+L[i]+'</span><span>'+esc(op)+'</span>';
+    b.onclick=function(){ answerQ(i,b); };
+    ob.appendChild(b);
+  });
+  var fb=document.getElementById('fb'); fb.textContent='Game resume ho gaya - yehi sawal chal raha tha! 😊'; fb.className='feedback';
+  document.getElementById('nextBtn').classList.add('hide');
+  saveLiveG();
 }
 function lbSync(score){
   try{
@@ -2270,8 +2373,8 @@ function startGrand(){
   GT={qs:grandPick(GRAND_QS),i:0,score:0,correct:0,left:GRAND_MIN*60,id:m.id,name:m.name,cls:m.cls,done:false,lock:false};
   show('gameBox');
   document.getElementById('clsVal').textContent='Grand';
-  document.getElementById('lvlVal').textContent='HARD';
-  document.getElementById('lvlVal').className='lvlChip lvl-hard';
+  document.getElementById('lvlVal').textContent='Champion';
+  document.getElementById('lvlVal').className='lvlChip lvl-champ';
   document.getElementById('timerVal').textContent=mmss(GT.left); document.getElementById('timerVal').className='safe';
   document.getElementById('timeBar').style.width='100%';
   document.getElementById('scoreVal').textContent='0';
@@ -2363,6 +2466,7 @@ function weekTopper(){
 
 // ============ ADMIN PANEL (PART 5) ============
 function adminGate(){
+  if(window.openGamePage){ try{ window.openGamePage(); }catch(e){} }
   var c=prompt('Admin Code likhein:');
   if(c===null) return;
   if(c.trim()!==ADMIN_CODE){ alert('Wrong code!'); return; }
@@ -2372,7 +2476,7 @@ function adminGate(){
   renderAdmin(); show('adminBox');
 }
 function repRow(r, grand){
-  return [r.date,r.name,r.phone,r.cls,r.addr, weekPts(r.id), r.score, Math.round(r.gameTime/60)+' min', grand?grand.score:'-', (hasPay(r.id)?'Yes':'No'), payStatus(r.id), r.avgTime+' sec', r.speedFlag];
+  return [r.date,r.name,r.gmail||'',r.phone,r.cls,r.addr, weekPts(r.id), r.score, Math.round(r.gameTime/60)+' min', grand?grand.score:'-', (hasPay(r.id)?'Yes':'No'), payStatus(r.id), r.avgTime+' sec', r.speedFlag];
 }
 function weekPts(id){ var wk=weekKey(); return (gl(G_DAILY)||[]).filter(function(r){ return r.id===id&&r.week===wk; }).reduce(function(a,r){ return a+r.score; },0); }
 function hasPay(id){ return (gl(G_PAY)||[]).some(function(p){ return p.id===id&&p.status==='Approved'; }); }
@@ -2397,7 +2501,7 @@ function renderAdmin(){
   var weekly=(gl(G_DAILY)||[]).filter(function(r){ return r.week===wk; });
   var pays=gl(G_PAY)||[];
   var t1=topBacha(today), t2=topBacha(weekly), wt=weekTopper();
-  var cols=['Date','Name','Phone','Class','Address','Daily Points','Weekly Points','Game Time','Grand Score','Fee Paid','Screenshot','Avg Time','Speed Flag'];
+  var cols=['Date','Name','Gmail','Phone','Class','Address','Daily Points','Weekly Points','Game Time','Grand Score','Fee Paid','Screenshot','Avg Time','Speed Flag'];
   var rowHtml=function(list){
     return '<div class="scrollX"><table class="rep"><tr>'+cols.map(function(c){ return '<th>'+c+'</th>'; }).join('')+'</tr>'+
       list.map(function(r){ var g=grandBest(r.id); var rr=repRow(r,g); return '<tr>'+rr.map(function(c){ return '<td>'+esc(c)+'</td>'; }).join('')+'</tr>'; }).join('')+'</table></div>';
@@ -2418,7 +2522,37 @@ function renderAdmin(){
     rowHtml(weekly)+
     '<button class="bigBtn bGreen" onclick="dlExcel(\'Weekly-Report\')">📥 Download Weekly Report (Excel)</button>'+
     '<h3 style="color:#7c3aed;font-weight:900;margin:10px 0 4px">📸 Payment Screenshots ('+pays.length+')</h3>'+payHtml+
+    '<h3 style="color:#7c3aed;font-weight:900;margin:10px 0 4px">🔓 Student Change / Unlock (Sir only)</h3>'+
+    '<div class="card"><p style="font-weight:700;color:#3d2a66;font-size:13px">Student ke Phone Number se dhoondein, phir naya naam/class likhein aur Approve dabayein. Jo field khali chhodo wo nahi badlegi.</p>'+
+    '<div class="fld"><label>📱 Student Phone (identity)</label><input type="tel" id="uPhone" placeholder="03xx-xxxxxxx"></div>'+
+    '<div class="fld"><label>👦👧 Naya Naam (optional)</label><input type="text" id="uName" maxlength="26" placeholder="khali chhoro"></div>'+
+    '<div class="fld"><label>🏫 Naya Class (optional, 1-10)</label><input type="number" id="uCls" min="1" max="10" placeholder="khali chhoro"></div>'+
+    '<button class="bigBtn bGreen" onclick="applyAdminEdit()">✅ Approve & Save Changes</button></div>'+
     '<button class="bigBtn bYellow" onclick="enterHome(\'Welcome back!\')">🏠 Home</button>';
+}
+function applyAdminEdit(){
+  var ph=document.getElementById('uPhone').value.trim();
+  var nn=document.getElementById('uName').value.trim();
+  var nc=document.getElementById('uCls').value;
+  if(!ph){ alert('Student ka phone number likhein!'); return; }
+  var st=gl(G_STUD)||[];
+  var s=null;
+  for(var i=0;i<st.length;i++){ if(st[i].phone===ph){ s=st[i]; break; } }
+  if(!s){ alert('Is phone number ka koi student nahi mila!'); return; }
+  var lk=getLocks();
+  if(nn){
+    if(lk.gmails[s.gmail]&&lk.gmails[s.gmail].id===s.id){ lk.gmails[s.gmail].name=nn; }
+    if(lk.phones[ph]&&lk.phones[ph].id===s.id){ lk.phones[ph].name=nn; }
+    Object.keys(lk.devices).forEach(function(d){ if(lk.devices[d].id===s.id){ lk.devices[d].name=nn; } });
+    s.name=nn;
+  }
+  if(nc&&Number(nc)>=1&&Number(nc)<=10){
+    s.cls=nc;
+    try{ gs('th_game_eff_'+s.id,{cls:Number(nc)}); }catch(e){}
+  }
+  gs(G_STUD,st); saveLocks(lk);
+  alert('Ho gaya, Sir! '+s.name+' ki details update ho gayi hain.');
+  renderAdmin();
 }
 function setPay(i,status){
   var pays=gl(G_PAY)||[];
@@ -2431,7 +2565,7 @@ function dlExcel(kind){
   var wk=weekKey();
   var list=kind==='Today-Report'? (gl(G_DAILY)||[]).filter(function(r){ return r.date===todayStr(); })
     : (gl(G_DAILY)||[]).filter(function(r){ return r.week===wk; });
-  var cols=['Date','Student Name','Phone Number','Class','Address','Daily Points','Total Weekly Points','Game Time','Grand Test Score','Entry Fee Paid (Yes/No)','Payment Screenshot Status','Average Time Per Question','Speed Flag'];
+  var cols=['Date','Student Name','Gmail ID','Phone Number','Class','Address','Daily Points','Total Weekly Points','Game Time','Grand Test Score','Entry Fee Paid (Yes/No)','Payment Screenshot Status','Average Time Per Question','Speed Flag'];
   var rows=list.map(function(r){ var g=grandBest(r.id); return repRow(r,g); });
   var t1=topBacha(list), wt=weekTopper();
   var html='<html><head><meta charset="UTF-8"></head><body>'+
@@ -2474,6 +2608,33 @@ function checkNotif(force){
   }
 }
 setInterval(function(){ checkNotif(false); }, 60000);
+// ===== M4: AUTO-SAVE har 5 second + refresh warning =====
+setInterval(function(){ if(G&&!G.done) saveLiveG(); if(GT&&!GT.done) saveLiveT(); },5000);
+window.addEventListener('beforeunload',function(e){
+  if((G&&!G.done)||(GT&&!GT.done)){
+    e.preventDefault(); e.returnValue='RUK JAO! Refresh karne se tumhara Score, Timer aur Game khatam ho jayega!'; return e.returnValue;
+  }
+});
+// ===== M5: DAILY 10 PM WINNER UPDATE =====
+function updateDailyWinner(){
+  var now=new Date();
+  if(now.getHours()<22) return;
+  var t=todayStr();
+  var w=gl(G_WIN);
+  if(w&&w.date===t) return;
+  var today=(gl(G_DAILY)||[]).filter(function(r){ return r.date===t&&r.score>0; });
+  var sum={};
+  today.forEach(function(r){ sum[r.id]=sum[r.id]||{name:r.name,cls:r.cls,pts:0}; sum[r.id].pts+=r.score; });
+  var list=Object.keys(sum).map(function(k){ return sum[k]; }).sort(function(a,b){ return b.pts-a.pts; });
+  var rec={date:t,time:'10 PM Update',name:'',cls:'',pts:0};
+  if(list.length){ rec.name=list[0].name; rec.cls=String(list[0].cls); rec.pts=list[0].pts; }
+  gs(G_WIN,rec);
+  var sub=gl(G_SUB);
+  if(sub&&sub.on&&('Notification' in window)&&Notification.permission==='granted'){
+    try{ new Notification('🏆 Aaj Ka Winner!',{body: rec.name?('Aaj Ka Winner '+rec.name+' Hai! Kal Tum Jeet Sakte Ho! 🎉'):'Aaj Koi Winner Nahi, Kal Khelo Aur Jeeto! 💪'}); }catch(e){}
+  }
+}
+setInterval(updateDailyWinner,60000);
 
 // ============ OPTIONAL ONLINE SYNC (Apps Script - khali = off) ============
 var GS_ENDPOINT='';
@@ -2485,11 +2646,12 @@ function syncNote(payload){
 // ============ SECRET KEYBOARD TRIGGER (report @77 typing) ============
 (function(){
   var buf='';
+  var MODS=['Shift','Control','Alt','Meta','CapsLock'];
   document.addEventListener('keydown',function(e){
     if(e.key&&e.key.length===1){ buf=(buf+e.key).slice(-16); }
     else if(e.key==='Enter'){
       if(buf.indexOf(ADMIN_CODE)!==-1){ buf=''; adminGate(); }
-    } else { buf=''; }
+    } else if(MODS.indexOf(e.key)===-1){ buf=''; }
   });
 })();
 
@@ -2499,6 +2661,7 @@ function syncNote(payload){
   if(!m0){ show('regBox'); }
   else if(!resumeLive(m0)){ enterHome('Welcome back, '+m0.name+'!'); }
   checkNotif(false);
+  updateDailyWinner();
 })();
 // ===CHUNK4===
 ;(function(){
@@ -2530,6 +2693,9 @@ window.enterHome = enterHome;
 window.answerQ = answerQ;
 window.grandQ = grandQ;
 window.grandAns = grandAns;
+window.classWarn = classWarn;
+window.applyAdminEdit = applyAdminEdit;
+window.updateDailyWinner = updateDailyWinner;
 window.GAME_STATE = function(){ return G; };
 window.GRAND_STATE = function(){ return GT; };
 })();
@@ -2544,6 +2710,7 @@ var SHARE_LINK = 'https://three-h-ai-project-academy.vercel.app/?v=7';
 var LB_ENDPOINT = ''; // ← OPTIONAL: Apps Script URL paste karein (leaderboard-apps-script.gs dekhen) - sab phones par EK hi board
 
 function lbLoad(){ try{ return JSON.parse(localStorage.getItem(LB_KEY)||'null') || null; }catch(e){ return null; } }
+function wLoad(){ try{ return JSON.parse(localStorage.getItem('th_winner_daily')||'null'); }catch(e){ return null; } }
 function lbSave(d){ try{ localStorage.setItem(LB_KEY, JSON.stringify(d)); return true; }catch(e){ alert('Data save nahi hua! Browser storage full ya block hai. File ko browser ke NORMAL tab me kholein (chat preview ya private window me save nahi hota), ya kuch purani photos/data delete karein.'); return false; } }
 
 var DEMO = [
@@ -2606,7 +2773,7 @@ function myDailyLogin(){
   var t = todayStr();
   for(var i=0;i<db.students.length;i++){
     var st = db.students[i];
-    if(st.id === db.currentId && st.lastLogin !== t){ addPoints(db.currentId, 20, 'login'); break; }
+    if(st.id === db.currentId && st.lastLogin !== t){ addPoints(db.currentId, 5, 'login'); break; }
   }
 }
 
@@ -2624,7 +2791,15 @@ function renderBoard(){
   }
   var c = s[0];
   var tdy = (c.today && c.today.date===todayStr()) ? c.today.pts : 0;
-  champBox.innerHTML =
+  var winHtml = '';
+  var w = wLoad();
+  if(w && w.name){
+    var tag = (w.date===todayStr()) ? "AAJ KA WINNER" : "WINNER ("+w.date+")";
+    winHtml = '<div style="background:linear-gradient(135deg,#b8860b,#f6be37);color:#4a3200;border-radius:16px;padding:12px 14px;font-weight:900;font-size:14px;margin-bottom:12px;text-align:center;line-height:1.5">🏆 <b>'+esc(tag)+'</b><br>'+esc(w.name)+' - Class '+esc(String(w.cls))+' - '+w.pts+' Points<br><small>Time: 10 PM Update</small></div>';
+  } else if(w && !w.name && w.date===todayStr()){
+    winHtml = '<div style="background:#ede4ff;color:#5b3a99;border-radius:16px;padding:12px 14px;font-weight:800;font-size:14px;margin-bottom:12px;text-align:center">😕 Aaj Koi Winner Nahi, Kal Khelo Aur Jeeto!</div>';
+  }
+  champBox.innerHTML = winHtml +
     '<div class="champ"><div class="champTag">👑 TODAY\'S CHAMPION 👑</div>'+
     '<div class="crown">👑</div>'+ photoHTML(c,'') +
     '<div class="cname">'+esc(c.name)+'</div>'+
@@ -2707,10 +2882,10 @@ function saveStudent(){
     alert('Well done, '+name+'! Your details are updated! 🎉');
   } else {
     var id = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
-    db.students.push({id:id, name:name, phone:phone, cls:cls, photo:pendingPhoto, pts:20, today:{date:t, pts:20}, lastLogin:t});
+    db.students.push({id:id, name:name, phone:phone, cls:cls, photo:pendingPhoto, pts:5, today:{date:t, pts:5}, lastLogin:t});
     db.currentId = id;
     lbSave(db);
-    alert('Well done, '+name+'! 🎉 You joined the Leaderboard!\nDaily login bonus +20 Points added! ⭐');
+    alert('Well done, '+name+'! 🎉 You joined the Leaderboard!\nWelcome bonus +5 Points added! ⭐');
   }
   var savedPhoto = pendingPhoto;
   pendingPhoto = '';
@@ -2778,6 +2953,7 @@ function pullServer(){
 renderBoard();
 myDailyLogin();
 pullServer();
+setInterval(renderBoard,60000);
 ;(function(){
   var embedded=false;
   try{ embedded=(window.self!==window.top); }catch(e){ embedded=true; }
@@ -2797,6 +2973,7 @@ window.saveStudent = saveStudent;
 window.clearAll = clearAll;
 window.shareWA = shareWA;
 window.copyShare = copyShare;
+window.renderBoard = renderBoard;
 })();
 </script>
 </body>
