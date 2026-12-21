@@ -37,6 +37,15 @@
   .contBtn{margin-top:10px;padding:8px 16px;border-radius:10px;background:#2a3040;color:#f6be37;border:1px solid #f6be37;cursor:pointer;font-size:14px;font-weight:700}
   .attachBtn{background:#2a3348;color:#f6be37;font-size:15px;border:1px solid #3a4254;margin-right:6px;flex:none}
   .attachBtn:active{background:#3a4254}
+  .micBtn{background:#2a3348;color:#f6be37;font-size:15px;border:1px solid #3a4254;margin-right:6px;flex:none;padding:8px 10px;border-radius:12px;cursor:pointer}
+  .micBtn:active{background:#3a4254}
+  .micBtn.rec{background:#dc2626;color:#fff;border-color:#dc2626;animation:micPulse 1.1s infinite}
+  @keyframes micPulse{0%{box-shadow:0 0 0 0 rgba(220,38,38,.55)}70%{box-shadow:0 0 0 12px rgba(220,38,38,0)}100%{box-shadow:0 0 0 0 rgba(220,38,38,0)}}
+  .voiceBar{display:flex;align-items:center;gap:8px;margin:0 4px 8px;flex-wrap:wrap}
+  .voiceBar .vLbl{font-size:13px;color:#ccc;font-weight:700;flex:1;min-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vBtn{background:#2a3348;color:#f6be37;border:1px solid #3a4254;padding:8px 14px;border-radius:999px;font-weight:800;font-size:14px;cursor:pointer;flex:none}
+  .vBtn:active{background:#3a4254}
+  .vX{background:none;border:none;color:#888;font-size:16px;cursor:pointer;flex:none;padding:4px}
   #attachBar{padding:2px 12px}
   .attachChip{display:inline-flex;align-items:center;gap:8px;background:#1e1e1e;border:1px solid #333;color:#e8ecf4;padding:6px 10px;border-radius:12px;font-size:13px}
   .attachChip img.attachThumb{width:36px;height:36px;object-fit:cover;border-radius:8px}
@@ -242,9 +251,16 @@ var TH_BGP=['data:image/jpeg;base64,/9j//gAQTGF2YzYxLjE5LjEwMQD/2wBDAAgMDA4MDhAQ
       <div onclick="pickKind('pdf')">📄 PDF file upload</div>
     </div>
     <div id="attachBar"></div>
+    <div id="voiceBar" class="voiceBar" style="display:none">
+      <span class="vLbl" id="vLbl">🎤 Kis zuban me bologi?</span>
+      <button class="vBtn" onclick="startRec('ur-PK')">🇵🇰 Urdu</button>
+      <button class="vBtn" onclick="startRec('en-US')">🇬🇧 English</button>
+      <button class="vX" onclick="hideVoiceBar()">✕</button>
+    </div>
     <div class="input-box">
       <button class="attachBtn cam" onclick="openCamera()" title="Camera se kitab ki photo - AI parh ke jawab dega">📷</button>
       <button class="attachBtn" onclick="toggleAttachMenu()" title="Photo ya PDF upload">📎</button>
+      <button class="micBtn" id="micBtn" onclick="toggleMic()" title="Bolkar poocho - Urdu ya English">🎤</button>
       <input id="inp" placeholder="Type a message... Apna sawal likho..." onkeydown="if(event.key==='Enter') sendMsg()">
       <button onclick="sendMsg()">↑</button>
     </div>
@@ -1281,7 +1297,7 @@ function cleanMathLaTeX(s){
   return s;
 }
 function paintAI(el, html){
-  el.innerHTML = cleanMathLaTeX(html) + '<div class="msgActions"><span onclick="copyMsg(this)">📋 Copy</span><span onclick="shareMsg(this)">📤 WhatsApp</span></div>';
+  el.innerHTML = cleanMathLaTeX(html) + '<div class="msgActions"><span onclick="speakMsg(this)">🔊 Suno</span><span onclick="copyMsg(this)">📋 Copy</span><span onclick="shareMsg(this)">📤 WhatsApp</span></div>';
 }
 function getMsgText(el){
   const clone = el.closest('.msg').cloneNode(true);
@@ -1510,6 +1526,83 @@ function manualContinue(){
   }).catch(function(e){
     aiEl.innerHTML = "⚠️ Error aa gaya: " + e.message + " - dobara try karein.";
   });
+}
+// ============ VOICE INPUT (Mic - Urdu + English) ============
+var TH_SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+var TH_rec = null, TH_recActive = false, TH_final = '';
+var TH_oldPH = document.getElementById('inp').placeholder;
+function toggleMic(){
+  var bar = document.getElementById('voiceBar');
+  if(TH_recActive){ try{ TH_rec.stop(); }catch(e){} return; }
+  var lbl = document.getElementById('vLbl');
+  if(!TH_SR){ lbl.textContent = '🎤 Ye feature Chrome browser me chalti hai - Chrome kholein (Android)'; bar.style.display='flex'; return; }
+  lbl.textContent = '🎤 Kis zuban me bologi?';
+  bar.style.display='flex';
+}
+function hideVoiceBar(){ document.getElementById('voiceBar').style.display='none'; }
+function micUI(on){
+  var b = document.getElementById('micBtn');
+  var inp = document.getElementById('inp');
+  if(on){ b.classList.add('rec'); b.textContent='\u{1F399}'; inp.placeholder='🎤 Sun raha hun... boliye, ruk jayen to khud bhej dunga!'; }
+  else{ b.classList.remove('rec'); b.textContent='🎤'; inp.placeholder=TH_oldPH; }
+}
+function startRec(lang){
+  hideVoiceBar();
+  if(!TH_SR){ alert('Mic Chrome browser me chalta hai - Chrome kholein.'); return; }
+  if(TH_recActive){ try{ TH_rec.stop(); }catch(e){} return; }
+  TH_final = '';
+  try{
+    TH_rec = new TH_SR();
+    TH_rec.lang = lang;
+    TH_rec.interimResults = true;
+    TH_rec.maxAlternatives = 1;
+    TH_rec.continuous = false;
+    TH_rec.onstart = function(){ TH_recActive = true; micUI(true); };
+    TH_rec.onresult = function(e){
+      var interim = '', fin = '';
+      for(var i = e.resultIndex; i < e.results.length; i++){
+        if(e.results[i].isFinal){ fin += e.results[i][0].transcript; }
+        else { interim += e.results[i][0].transcript; }
+      }
+      TH_final += fin;
+      document.getElementById('inp').value = (TH_final + interim).trim();
+    };
+    TH_rec.onerror = function(e){
+      TH_recActive = false; micUI(false);
+      if(e.error === 'not-allowed'){ alert('Mic ki permission nahi mili! Address bar ke side wale icon (🔒 ya 🎤) par dabakar Microphone Allow karein, phir dobara 🎤 dabayen.'); }
+      else if(e.error === 'language-not-supported'){ alert('Ye zuban is device ke mic me support nahi - English wala button try karein.'); }
+      else if(e.error === 'network'){ alert('Mic ke liye internet zaroori hai - WiFi/data on karein.'); }
+    };
+    TH_rec.onend = function(){
+      TH_recActive = false; micUI(false);
+      var t = (TH_final || document.getElementById('inp').value || '').trim();
+      if(t){ sendMsg(); }
+    };
+    TH_rec.start();
+  }catch(e){ TH_recActive = false; micUI(false); alert('Mic shuru nahi ho saka - dobara try karein.'); }
+}
+// ============ AI JAWAB SUNNA (Speaker 🔊) ============
+function speakMsg(sp){
+  var msgEl = sp.closest ? (sp.closest('.msg') || sp.parentElement) : sp.parentElement;
+  if(!msgEl) return;
+  var clone = msgEl.cloneNode(true);
+  var acts = clone.querySelectorAll('.msgActions');
+  for(var i=0;i<acts.length;i++){ acts[i].remove(); }
+  var txt = (clone.textContent || '').replace(/\s+/g, ' ').trim();
+  txt = txt.replace(/Three H AI soch raha hai.*/g, '').trim().slice(0, 1400);
+  if(!txt || !window.speechSynthesis) return;
+  var wasSpeaking = speechSynthesis.speaking || speechSynthesis.pending;
+  speechSynthesis.cancel();
+  var spans = document.querySelectorAll('.msgActions span');
+  for(var j=0;j<spans.length;j++){ if(/Roko/.test(spans[j].textContent)){ spans[j].textContent = '🔊 Suno'; } }
+  if(wasSpeaking) return;
+  var u = new SpeechSynthesisUtterance(txt);
+  u.lang = /[\u0600-\u06FF]/.test(txt) ? 'ur-PK' : 'en-US';
+  u.rate = 0.95;
+  u.onend = function(){ sp.textContent = '🔊 Suno'; };
+  u.onerror = function(){ sp.textContent = '🔊 Suno'; };
+  sp.textContent = '⏹ Roko';
+  speechSynthesis.speak(u);
 }
 async function sendMsg(){
   const inp = document.getElementById('inp');
@@ -1769,12 +1862,13 @@ function doRegister(){
   lk.phones[phone]={id:id,name:name,gmail:gmail};
   lk.devices[dev]={id:id,name:name,gmail:gmail,phone:phone};
   saveLocks(lk);
-  syncNote({action:'join', id:id, name:name, gmail:gmail, phone:phone, cls:cls, addr:addr});
+  syncNote({action:'join', id:id, name:name, gmail:gmail, phone:phone, cls:cls, addr:addr, photo:(regPhotoData||'')});
   enterHome('Welcome '+name+'! Start Playing! 🎉');
 }
 function classWarn(v){ }
 function enterHome(msg){
   var m=me(); if(!m){ show('regBox'); return; }
+  try{ var js=gl('th_join_sync'); if(js!==todayStr()){ syncNote({action:'join', id:m.id, name:m.name, phone:m.phone, cls:m.cls, addr:m.addr, photo:(m.photo||'')}); gs('th_join_sync',todayStr()); } }catch(e){}
   var eff=m.cls;
   document.getElementById('welcomeMsg').innerHTML='<div class="banner">🎉 <b>'+esc(msg)+'</b><br>Name: '+esc(m.name)+(m.gmail?' | Gmail: '+esc(m.gmail):'')+' | Class '+esc(String(m.cls))+' | Points: <b>'+myPts()+'</b><br><small>🔒 Name, Gmail, Number, Class LOCKED - Koi tabdeeli sirf Sir ke Admin Panel se hogi.</small></div>';
   renderHome();
@@ -2189,6 +2283,7 @@ function endGame(auto){
     speedFlag:G.suspect?('SHIFTED - Too Fast (Class '+G.effCls+')'):'OK'};
   var d=gl(G_DAILY)||[]; d.push(rec); gs(G_DAILY,d);
   lbSync(rec.score);
+  try{ syncNote({action:'points', id:rec.id, n:rec.score, type:'game'}); }catch(e){}
   show('resultBox');
   document.getElementById('resultBox').innerHTML=
     '<div class="card"><h3>'+(auto?'⏰ 30 Minutes Complete!':'🎮 Game Over')+'</h3>'+
@@ -2619,10 +2714,38 @@ function updateDailyWinner(){
 setInterval(updateDailyWinner,60000);
 
 // ============ OPTIONAL ONLINE SYNC (Apps Script - khali = off) ============
-var GS_ENDPOINT='';
+var GS_ENDPOINT=''; // <-- YAHAN PASTE KARO: Apps Script Web App URL (leaderboard-apps-script.gs setup se milta hai, jaise https://script.google.com/macros/s/XXXX/exec). Ye khaali ho to LB_API (textdb.dev) chalega - jo pehle se set hai.
+var LB_API='https://textdb.dev/api/data/threeh-lb-3bbfb7494074'; // ONLINE LEADERBOARD (zero-setup): sab phones ka score yahan jama hota hai
 function syncNote(payload){
-  if(!GS_ENDPOINT) return;
-  try{ fetch(GS_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(payload)}); }catch(e){}
+  try{
+    if(GS_ENDPOINT){ fetch(GS_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(payload)}); return; }
+    if(!LB_API) return;
+    fetch(LB_API,{cache:'no-store'}).then(function(r){ return r.ok ? r.text() : '{"students":{}}'; }).then(function(txt){
+      var b; try{ b=JSON.parse(txt); }catch(e){ b=null; }
+      if(!b || typeof b!=='object' || !b.students || typeof b.students!=='object') b={students:{}};
+      b.updated=Date.now();
+      var tdy=todayStr();
+      if(payload.action==='join'){
+        var id=String(payload.id||''); if(!id) return;
+        var s=b.students[id]||{pts:0,todayPts:0,todayDate:''};
+        s.id=id;
+        if(payload.name) s.name=String(payload.name);
+        if(payload.cls!=null) s.cls=String(payload.cls);
+        if(payload.photo) s.photo=String(payload.photo);
+        b.students[id]=s;
+      } else if(payload.action==='points'){
+        var id2=String(payload.id||''); if(!id2) return;
+        var s2=b.students[id2]||{id:id2,name:'Student',cls:'',photo:'',pts:0,todayPts:0,todayDate:''};
+        var n=Number(payload.n)||0;
+        if(payload.type==='login' && s2.todayDate===tdy) return;
+        if(s2.todayDate!==tdy){ s2.todayPts=0; s2.todayDate=tdy; }
+        s2.pts=(Number(s2.pts)||0)+n;
+        s2.todayPts=(Number(s2.todayPts)||0)+n;
+        b.students[id2]=s2;
+      }
+      fetch(LB_API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(b)}).catch(function(e){});
+    }).catch(function(e){});
+  }catch(e){}
 }
 
 // ============ SECRET KEYBOARD TRIGGER (report @77 typing) ============
@@ -2689,7 +2812,8 @@ window.GRAND_STATE = function(){ return GT; };
 // ===== THREE H AI - NIA PUL KA TOPPER BOARD =====
 var LB_KEY = 'th_lb_v1';
 var SHARE_LINK = 'https://three-h-ai-project-academy.vercel.app/?v=7';
-var LB_ENDPOINT = ''; // ← OPTIONAL: Apps Script URL paste karein (leaderboard-apps-script.gs dekhen) - sab phones par EK hi board
+var LB_ENDPOINT = ''; // ← OPTIONAL: Apps Script URL paste karein (leaderboard-apps-script.gs dekhen) - ye LB_API se zyada priority rakhta hai
+var LB_API = 'https://textdb.dev/api/data/threeh-lb-3bbfb7494074'; // ONLINE LEADERBOARD (zero-setup) - sab phones ka score yahan se aata hai
 
 function lbLoad(){ try{ return JSON.parse(localStorage.getItem(LB_KEY)||'null') || null; }catch(e){ return null; } }
 function wLoad(){ try{ return JSON.parse(localStorage.getItem('th_winner_daily')||'null'); }catch(e){ return null; } }
@@ -2759,6 +2883,13 @@ function myDailyLogin(){
   }
 }
 
+// ===== 10 PM CHAMPION RULE =====
+function champTime(){
+  try{ var f = localStorage.getItem('th_force_champ'); if(f!==null && f!==''){ return f==='1'; } }catch(e){}
+  var n = new Date();
+  return n.getHours() >= 22;
+}
+
 // ===== RENDER =====
 function renderBoard(){
   var db = getDB();
@@ -2772,26 +2903,30 @@ function renderBoard(){
     return;
   }
   var c = s[0];
-  var tdy = (c.today && c.today.date===todayStr()) ? c.today.pts : 0;
-  var winHtml = '';
-  var w = wLoad();
-  if(w && w.name){
-    var tag = (w.date===todayStr()) ? "AAJ KA WINNER" : "WINNER ("+w.date+")";
-    winHtml = '<div style="background:linear-gradient(135deg,#b8860b,#f6be37);color:#4a3200;border-radius:16px;padding:12px 14px;font-weight:900;font-size:14px;margin-bottom:12px;text-align:center;line-height:1.5">🏆 <b>'+esc(tag)+'</b><br>'+esc(w.name)+' - Class '+esc(String(w.cls))+' - '+w.pts+' Points<br><small>Time: 10 PM Update</small></div>';
-  } else if(w && !w.name && w.date===todayStr()){
-    winHtml = '<div style="background:#ede4ff;color:#5b3a99;border-radius:16px;padding:12px 14px;font-weight:800;font-size:14px;margin-bottom:12px;text-align:center">😕 Aaj Koi Winner Nahi, Kal Khelo Aur Jeeto!</div>';
+  // ===== 10 PM CHAMPION: raat 10 baje aaj ke sab se zyada points wala bacha champion banta hai =====
+  var champ = null, champPts = 0;
+  if(champTime()){
+    for(var ci=0; ci<s.length; ci++){
+      var ct = (s[ci].today && s[ci].today.date===todayStr()) ? s[ci].today.pts : 0;
+      if(ct > champPts){ champPts = ct; champ = s[ci]; }
+    }
   }
-  champBox.innerHTML = winHtml +
-    '<div class="champ"><div class="champTag">👑 TODAY\'S CHAMPION 👑</div>'+
-    '<div class="crown">👑</div>'+ photoHTML(c,'') +
-    '<div class="cname">'+esc(c.name)+'</div>'+
-    '<div class="ccls">🏫 Class '+esc(String(c.cls))+'</div>'+
-    '<div class="cpts">⭐ '+c.pts+' <small>Total Points</small></div>'+
-    '<div class="ctoday">Aaj ke points: +'+tdy+'</div>'+
-    '<div class="champFoot">Aaj Ka Champion - Chaman Park 🎉</div></div>';
+  var winHtml = '';
+  if(champ){
+    winHtml += '<div class="champ"><div class="champTag">👑 TODAY\'S CHAMPION 👑</div>'+
+      '<div class="crown">👑</div>'+ photoHTML(champ,'') +
+      '<div class="cname">'+esc(champ.name)+'</div>'+
+      '<div class="ccls">🏫 Class '+esc(String(champ.cls))+'</div>'+
+      '<div class="cpts">⭐ '+champPts+' <small>Aaj Ke Points</small></div>'+
+      '<div class="ctoday">Total: '+champ.pts+' Points</div>'+
+      '<div class="champFoot">Raat 10 Baje Ka Elaan - Chaman Park 🎉 Kal Phir Se! 🌙</div></div>';
+  } else {
+    winHtml += '<div style="background:#ede4ff;color:#5b3a99;border-radius:16px;padding:12px 14px;font-weight:800;font-size:14px;margin-bottom:12px;text-align:center;line-height:1.5">😕 <b>Aaj Koi Winner Nahi, Kal Khelo Aur Jeeto!</b><br><small>🌙 Raat 10 baje aaj ke sab se zyada points wala bacha CHAMPION banega - game khelo aur top par aao!</small></div>';
+  }
+  champBox.innerHTML = winHtml;
 
   var h = '<div class="listTitle">🌟 Top 10 Students 🌟</div>';
-  for(var i=1;i<Math.min(s.length,10);i++){
+  for(var i=0;i<Math.min(s.length,10);i++){
     var st = s[i], r = i+1;
     var rc = (r===2)?'r2':(r===3)?'r3':'';
     var medal = (r===2)?'🥈':(r===3)?'🥉':'';
@@ -2910,25 +3045,63 @@ function fallbackCopy(){
 
 // ===== ONLINE SYNC (optional - LB_ENDPOINT khali ho to chal nahi raha) =====
 function syncPost(payload){
-  if(!LB_ENDPOINT) return;
-  try{ fetch(LB_ENDPOINT, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(payload)}); }catch(e){}
+  try{
+    if(LB_ENDPOINT){ fetch(LB_ENDPOINT, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(payload)}); return; }
+    if(!LB_API) return;
+    fetch(LB_API,{cache:'no-store'}).then(function(r){ return r.ok ? r.text() : '{"students":{}}'; }).then(function(txt){
+      var b; try{ b=JSON.parse(txt); }catch(e){ b=null; }
+      if(!b || typeof b!=='object' || !b.students || typeof b.students!=='object') b={students:{}};
+      b.updated=Date.now();
+      var tdy=todayStr();
+      if(payload.action==='join'){
+        var id=String(payload.id||''); if(!id) return;
+        var s=b.students[id]||{pts:0,todayPts:0,todayDate:''};
+        s.id=id;
+        if(payload.name) s.name=String(payload.name);
+        if(payload.cls!=null) s.cls=String(payload.cls);
+        if(payload.photo) s.photo=String(payload.photo);
+        b.students[id]=s;
+      } else if(payload.action==='points'){
+        var id2=String(payload.id||''); if(!id2) return;
+        var s2=b.students[id2]||{id:id2,name:'Student',cls:'',photo:'',pts:0,todayPts:0,todayDate:''};
+        var n=Number(payload.n)||0;
+        if(payload.type==='login' && s2.todayDate===tdy) return;
+        if(s2.todayDate!==tdy){ s2.todayPts=0; s2.todayDate=tdy; }
+        s2.pts=(Number(s2.pts)||0)+n;
+        s2.todayPts=(Number(s2.todayPts)||0)+n;
+        b.students[id2]=s2;
+      }
+      fetch(LB_API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(b)}).catch(function(e){});
+    }).catch(function(e){});
+  }catch(e){}
 }
 function pullServer(){
-  if(!LB_ENDPOINT) return;
+  if(!LB_ENDPOINT && !LB_API) return;
   try{
-    fetch(LB_ENDPOINT + '?action=fetch').then(function(r){ return r.json(); }).then(function(j){
-      if(!j || !j.ok || !j.students || !j.students.length) return;
+    var p = LB_ENDPOINT ? fetch(LB_ENDPOINT + '?action=fetch').then(function(r){ return r.json(); })
+                        : fetch(LB_API, {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){ try{ return JSON.parse(t); }catch(e){ return null; } });
+    p.then(function(j){
+      if(!j || !j.students || typeof j.students!=='object') return;
+      var arr = [];
+      if(Object.prototype.toString.call(j.students) === '[object Array]'){
+        for(var i=0;i<j.students.length;i++){ j.students[i]._k = j.students[i].id; }
+        arr = j.students.map(function(s){ return skey(s._k, s); });
+      } else {
+        for(var k in j.students){ arr.push(skey(k, j.students[k])); }
+      }
+      if(!arr.length) return;
       var db = getDB();
       var me = null;
-      for(var i=0;i<db.students.length;i++){ if(db.students[i].id===db.currentId) me=db.students[i]; }
-      db.students = j.students.map(function(s){
-        return {id:s.id, name:String(s.name), cls:String(s.cls), photo:s.photo||'', pts:Number(s.pts)||0, today:{date:todayStr(), pts:0}, lastLogin:s.lastLogin||'', demo:false};
-      });
+      for(var i2=0;i2<db.students.length;i2++){ if(db.students[i2].id===db.currentId) me=db.students[i2]; }
+      db.students = arr;
       db.currentId = me ? me.id : db.currentId;
       lbSave(db);
       renderBoard();
     }).catch(function(e){});
   }catch(e){}
+}
+function skey(k, s){
+  return {id:String(k), name:String(s.name||'Student'), cls:String(s.cls||''), photo:s.photo||'', pts:Number(s.pts)||0, today:{date:String(s.todayDate||todayStr()), pts:Number(s.todayPts)||0}, lastLogin:s.lastLogin||'', demo:false};
 }
 
 // ===== INIT =====
@@ -2936,6 +3109,7 @@ renderBoard();
 myDailyLogin();
 pullServer();
 setInterval(renderBoard,60000);
+setInterval(pullServer,180000);
 ;(function(){
   var embedded=false;
   try{ embedded=(window.self!==window.top); }catch(e){ embedded=true; }
