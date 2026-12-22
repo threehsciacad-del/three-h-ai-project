@@ -1868,7 +1868,7 @@ function doRegister(){
 function classWarn(v){ }
 function enterHome(msg){
   var m=me(); if(!m){ show('regBox'); return; }
-  try{ var js=gl('th_join_sync'); if(js!==todayStr()){ syncNote({action:'join', id:m.id, name:m.name, phone:m.phone, cls:m.cls, addr:m.addr, photo:(m.photo||'')}); gs('th_join_sync',todayStr()); } }catch(e){}
+  try{ var js=gl('th_join_sync'); if(js!==todayStr()){ var tdp=0; var dl=gl(G_DAILY)||[]; for(var di=0;di<dl.length;di++){ if(dl[di].id===m.id && dl[di].date===todayStr()) tdp+=(Number(dl[di].score)||0); } syncNote({action:'join', id:m.id, name:m.name, phone:m.phone, cls:m.cls, addr:m.addr, photo:(m.photo||''), pts:myPts(), todayPts:tdp}); gs('th_join_sync',todayStr()); } }catch(e){}
   var eff=m.cls;
   document.getElementById('welcomeMsg').innerHTML='<div class="banner">🎉 <b>'+esc(msg)+'</b><br>Name: '+esc(m.name)+(m.gmail?' | Gmail: '+esc(m.gmail):'')+' | Class '+esc(String(m.cls))+' | Points: <b>'+myPts()+'</b><br><small>🔒 Name, Gmail, Number, Class LOCKED - Koi tabdeeli sirf Sir ke Admin Panel se hogi.</small></div>';
   renderHome();
@@ -2732,6 +2732,13 @@ function syncNote(payload){
         if(payload.name) s.name=String(payload.name);
         if(payload.cls!=null) s.cls=String(payload.cls);
         if(payload.photo) s.photo=String(payload.photo);
+        var lp=Number(payload.pts)||0;
+        if(lp > (Number(s.pts)||0)) s.pts=lp;
+        var lt=Number(payload.todayPts)||0;
+        if(lt > 0){
+          if(s.todayDate===tdy){ if(lt > (Number(s.todayPts)||0)) s.todayPts=lt; }
+          else { s.todayPts=lt; s.todayDate=tdy; }
+        }
         b.students[id]=s;
       } else if(payload.action==='points'){
         var id2=String(payload.id||''); if(!id2) return;
@@ -2743,6 +2750,26 @@ function syncNote(payload){
         s2.todayPts=(Number(s2.todayPts)||0)+n;
         b.students[id2]=s2;
       }
+      fetch(LB_API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(b)}).catch(function(e){});
+    }).catch(function(e){});
+  }catch(e){}
+}
+function champDeclare(){
+  try{
+    if(!LB_API) return;
+    var h=new Date().getHours(); if(h<22) return;
+    fetch(LB_API,{cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
+      var b; try{ b=JSON.parse(t); }catch(e){ b=null; }
+      if(!b || typeof b!=='object' || !b.students || typeof b.students!=='object') return;
+      var tdy=todayStr(); var bk=null, bp=0;
+      for(var k in b.students){ var st=b.students[k]; var pv=(st.todayDate===tdy)?(Number(st.todayPts)||0):0; if(pv>bp){ bp=pv; bk=k; } }
+      if(!bk) return;
+      var ex=b.champ;
+      if(ex && ex.date && ex.date > tdy) return;
+      if(ex && ex.date===tdy && (Number(ex.pts)||0) >= bp) return;
+      var st2=b.students[bk];
+      b.champ={date:tdy, id:String(bk), name:String(st2.name||'Student'), cls:String(st2.cls||''), photo:st2.photo||'', pts:bp, total:Number(st2.pts)||0};
+      b.updated=Date.now();
       fetch(LB_API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(b)}).catch(function(e){});
     }).catch(function(e){});
   }catch(e){}
@@ -2767,6 +2794,7 @@ function syncNote(payload){
   else if(!resumeLive(m0)){ enterHome('Welcome back, '+m0.name+'!'); }
   checkNotif(false);
   updateDailyWinner();
+  champDeclare();
 })();
 // ===CHUNK4===
 ;(function(){
@@ -2904,14 +2932,15 @@ function renderBoard(){
   }
   var c = s[0];
   // ===== 10 PM CHAMPION: raat 10 baje aaj ke sab se zyada points wala bacha champion banta hai =====
-  var champ = null, champPts = 0;
-  if(champTime()){
-    for(var ci=0; ci<s.length; ci++){
-      var ct = (s[ci].today && s[ci].today.date===todayStr()) ? s[ci].today.pts : 0;
-      if(ct > champPts){ champPts = ct; champ = s[ci]; }
-    }
+  var champ = null, champPts = 0, lead = null, leadPts = 0;
+  for(var ci=0; ci<s.length; ci++){
+    var ct = (s[ci].today && s[ci].today.date===todayStr()) ? s[ci].today.pts : 0;
+    if(ct > leadPts){ leadPts = ct; lead = s[ci]; }
   }
+  if(champTime() && lead){ champPts = leadPts; champ = lead; }
   var winHtml = '';
+  var pc = getChamp();
+  var yd = new Date(); yd.setDate(yd.getDate()-1); var yds = yd.getFullYear()+'-'+('0'+(yd.getMonth()+1)).slice(-2)+'-'+('0'+yd.getDate()).slice(-2);
   if(champ){
     winHtml += '<div class="champ"><div class="champTag">👑 TODAY\'S CHAMPION 👑</div>'+
       '<div class="crown">👑</div>'+ photoHTML(champ,'') +
@@ -2920,6 +2949,23 @@ function renderBoard(){
       '<div class="cpts">⭐ '+champPts+' <small>Aaj Ke Points</small></div>'+
       '<div class="ctoday">Total: '+champ.pts+' Points</div>'+
       '<div class="champFoot">Raat 10 Baje Ka Elaan - Chaman Park 🎉 Kal Phir Se! 🌙</div></div>';
+    saveChampToServer({date:todayStr(), id:champ.id, name:String(champ.name||'Student'), cls:String(champ.cls||''), photo:champ.photo||'', pts:champPts, total:Number(champ.pts)||0});
+  } else if(!champTime() && lead){
+    winHtml += '<div class="champ"><div class="champTag">👑 AAJ KA LEADER 👑</div>'+
+      '<div class="crown">👑</div>'+ photoHTML(lead,'') +
+      '<div class="cname">'+esc(lead.name)+'</div>'+
+      '<div class="ccls">🏫 Class '+esc(String(lead.cls))+'</div>'+
+      '<div class="cpts">⭐ '+leadPts+' <small>Aaj Ke Points</small></div>'+
+      '<div class="ctoday">Total: '+lead.pts+' Points</div>'+
+      '<div class="champFoot">🌙 Raat 10 baje ye CHAMPION banega - game khelo aur peeche chhodo!</div></div>';
+  } else if(!champTime() && pc && pc.date===yds){
+    winHtml += '<div class="champ"><div class="champTag">👑 CHAMPION 👑</div>'+
+      '<div class="crown">👑</div>'+ photoHTML(pc,'') +
+      '<div class="cname">'+esc(pc.name)+'</div>'+
+      '<div class="ccls">🏫 Class '+esc(String(pc.cls))+'</div>'+
+      '<div class="cpts">⭐ '+pc.pts+' <small>Jeet Ke Points</small></div>'+
+      '<div class="ctoday">🏆 Raat 10 baje ka elaan - aaj isi ka naam board par!</div>'+
+      '<div class="champFoot">Raat 10 Baje Ka Elaan - Chaman Park 🎉 Aaj Raat Phir Naya Champion! 🌙</div></div>';
   } else {
     winHtml += '<div style="background:#ede4ff;color:#5b3a99;border-radius:16px;padding:12px 14px;font-weight:800;font-size:14px;margin-bottom:12px;text-align:center;line-height:1.5">😕 <b>Aaj Koi Winner Nahi, Kal Khelo Aur Jeeto!</b><br><small>🌙 Raat 10 baje aaj ke sab se zyada points wala bacha CHAMPION banega - game khelo aur top par aao!</small></div>';
   }
@@ -3008,7 +3054,9 @@ function saveStudent(){
   pendingPhoto = '';
   closeJoin();
   renderBoard();
-  syncPost({action:'join', id:getDB().currentId, name:name, phone:phone, cls:cls, photo:savedPhoto||''});
+  var cdb=getDB(), cst=null;
+  for(var cj=0;cj<cdb.students.length;cj++){ if(cdb.students[cj].id===cdb.currentId) cst=cdb.students[cj]; }
+  syncPost({action:'join', id:cdb.currentId, name:name, phone:phone, cls:cls, photo:savedPhoto||'', pts:(cst?Number(cst.pts)||0:0), todayPts:(cst && cst.today && cst.today.date===todayStr()) ? Number(cst.today.pts)||0 : 0});
 }
 function clearAll(){
   if(!confirm('Remove demo students? (Your own details stay safe)')) return;
@@ -3060,6 +3108,13 @@ function syncPost(payload){
         if(payload.name) s.name=String(payload.name);
         if(payload.cls!=null) s.cls=String(payload.cls);
         if(payload.photo) s.photo=String(payload.photo);
+        var lp=Number(payload.pts)||0;
+        if(lp > (Number(s.pts)||0)) s.pts=lp;
+        var lt=Number(payload.todayPts)||0;
+        if(lt > 0){
+          if(s.todayDate===tdy){ if(lt > (Number(s.todayPts)||0)) s.todayPts=lt; }
+          else { s.todayPts=lt; s.todayDate=tdy; }
+        }
         b.students[id]=s;
       } else if(payload.action==='points'){
         var id2=String(payload.id||''); if(!id2) return;
@@ -3081,6 +3136,7 @@ function pullServer(){
     var p = LB_ENDPOINT ? fetch(LB_ENDPOINT + '?action=fetch').then(function(r){ return r.json(); })
                         : fetch(LB_API, {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){ try{ return JSON.parse(t); }catch(e){ return null; } });
     p.then(function(j){
+      if(j && j.champ && j.champ.date && j.champ.name) setChamp(j.champ);
       if(!j || !j.students || typeof j.students!=='object') return;
       var arr = [];
       if(Object.prototype.toString.call(j.students) === '[object Array]'){
@@ -3097,6 +3153,23 @@ function pullServer(){
       db.currentId = me ? me.id : db.currentId;
       lbSave(db);
       renderBoard();
+    }).catch(function(e){});
+  }catch(e){}
+}
+var G_CHAMP='th_lb_champ';
+function getChamp(){ try{ var c=JSON.parse(localStorage.getItem(G_CHAMP)||'null'); return (c && c.date && c.name) ? c : null; }catch(e){ return null; } }
+function setChamp(c){ try{ localStorage.setItem(G_CHAMP, JSON.stringify(c)); }catch(e){} }
+function saveChampToServer(c){
+  try{
+    if(!LB_API || LB_ENDPOINT) return;
+    fetch(LB_API,{cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
+      var b; try{ b=JSON.parse(t); }catch(e){ b=null; }
+      if(!b || typeof b!=='object' || !b.students || typeof b.students!=='object') return;
+      var ex=b.champ;
+      if(ex && ex.date && ex.date > c.date) return;
+      if(ex && ex.date===c.date && (Number(ex.pts)||0) >= (Number(c.pts)||0)) return;
+      b.champ=c; b.updated=Date.now();
+      fetch(LB_API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(b)}).catch(function(e){});
     }).catch(function(e){});
   }catch(e){}
 }
