@@ -1868,7 +1868,7 @@ function doRegister(){
 function classWarn(v){ }
 function enterHome(msg){
   var m=me(); if(!m){ show('regBox'); return; }
-  try{ var js=gl('th_join_sync'); if(js!==todayStr()){ var tdp=0; var dl=gl(G_DAILY)||[]; for(var di=0;di<dl.length;di++){ if(dl[di].id===m.id && dl[di].date===todayStr()) tdp+=(Number(dl[di].score)||0); } syncNote({action:'join', id:m.id, name:m.name, phone:m.phone, cls:m.cls, addr:m.addr, photo:(m.photo||''), pts:myPts(), todayPts:tdp}); gs('th_join_sync',todayStr()); } }catch(e){}
+  try{ var js=gl('th_join_sync'); if(js!==todayStr()){ var tdp=0; var dl=gl(G_DAILY)||[]; for(var di=0;di<dl.length;di++){ if(dl[di].id===m.id && dl[di].date===todayStr()) tdp+=(Number(dl[di].score)||0); } var lbp=0, lbt=0, ldb=gl(G_LB)||{}, larr=ldb.students||[]; for(var li=0;li<larr.length;li++){ if(larr[li].id===m.id){ lbp=Number(larr[li].pts)||0; if(larr[li].today && larr[li].today.date===todayStr()) lbt=Number(larr[li].today.pts)||0; break; } } var mp=myPts(); if(mp<lbp) mp=lbp; if(tdp<lbt) tdp=lbt; syncNote({action:'join', id:m.id, name:m.name, phone:m.phone, cls:m.cls, addr:m.addr, photo:(m.photo||''), pts:mp, todayPts:tdp}); gs('th_join_sync',todayStr()); } }catch(e){}
   var eff=m.cls;
   document.getElementById('welcomeMsg').innerHTML='<div class="banner">🎉 <b>'+esc(msg)+'</b><br>Name: '+esc(m.name)+(m.gmail?' | Gmail: '+esc(m.gmail):'')+' | Class '+esc(String(m.cls))+' | Points: <b>'+myPts()+'</b><br><small>🔒 Name, Gmail, Number, Class LOCKED - Koi tabdeeli sirf Sir ke Admin Panel se hogi.</small></div>';
   renderHome();
@@ -2283,7 +2283,7 @@ function endGame(auto){
     speedFlag:G.suspect?('SHIFTED - Too Fast (Class '+G.effCls+')'):'OK'};
   var d=gl(G_DAILY)||[]; d.push(rec); gs(G_DAILY,d);
   lbSync(rec.score);
-  try{ syncNote({action:'points', id:rec.id, n:rec.score, type:'game'}); }catch(e){}
+  try{ syncNote({action:'points', id:rec.id, n:rec.score, type:'game', name:rec.name, cls:rec.cls, photo:(m?(m.photo||''):'')}); }catch(e){}
   show('resultBox');
   document.getElementById('resultBox').innerHTML=
     '<div class="card"><h3>'+(auto?'⏰ 30 Minutes Complete!':'🎮 Game Over')+'</h3>'+
@@ -2742,7 +2742,11 @@ function syncNote(payload){
         b.students[id]=s;
       } else if(payload.action==='points'){
         var id2=String(payload.id||''); if(!id2) return;
-        var s2=b.students[id2]||{id:id2,name:'Student',cls:'',photo:'',pts:0,todayPts:0,todayDate:''};
+        var s2=b.students[id2];
+        if(!s2){ s2={id:id2, name:(payload.name?String(payload.name):'Student'), cls:String(payload.cls||''), photo:payload.photo||'', pts:0, todayPts:0, todayDate:''}; }
+        if(payload.name && (!s2.name || s2.name==='Student')) s2.name=String(payload.name);
+        if(payload.cls && !s2.cls) s2.cls=String(payload.cls);
+        if(payload.photo && !s2.photo) s2.photo=String(payload.photo);
         var n=Number(payload.n)||0;
         if(payload.type==='login' && s2.todayDate===tdy) return;
         if(s2.todayDate!==tdy){ s2.todayPts=0; s2.todayDate=tdy; }
@@ -2887,9 +2891,11 @@ function photoHTML(st, sizeCls){
 // ===== POINTS ENGINE (index.html bhi yehi key use karta hai) =====
 function addPoints(id, n, type){
   var db = getDB();
+  var stx = null;
   for(var i=0;i<db.students.length;i++){
     var st = db.students[i];
     if(st.id !== id) continue;
+    stx = st;
     st.pts += n;
     var t = todayStr();
     if(!st.today || st.today.date !== t){ st.today = {date:t, pts:0}; }
@@ -2898,7 +2904,7 @@ function addPoints(id, n, type){
     break;
   }
   lbSave(db);
-  syncPost({action:'points', id:id, n:n, type:type||''});
+  syncPost({action:'points', id:id, n:n, type:type||'', name:(stx?String(stx.name||''):''), cls:(stx?String(stx.cls||''):''), photo:(stx?(stx.photo||''):'')});
   renderBoard();
 }
 function myDailyLogin(){
@@ -3118,7 +3124,11 @@ function syncPost(payload){
         b.students[id]=s;
       } else if(payload.action==='points'){
         var id2=String(payload.id||''); if(!id2) return;
-        var s2=b.students[id2]||{id:id2,name:'Student',cls:'',photo:'',pts:0,todayPts:0,todayDate:''};
+        var s2=b.students[id2];
+        if(!s2){ s2={id:id2, name:(payload.name?String(payload.name):'Student'), cls:String(payload.cls||''), photo:payload.photo||'', pts:0, todayPts:0, todayDate:''}; }
+        if(payload.name && (!s2.name || s2.name==='Student')) s2.name=String(payload.name);
+        if(payload.cls && !s2.cls) s2.cls=String(payload.cls);
+        if(payload.photo && !s2.photo) s2.photo=String(payload.photo);
         var n=Number(payload.n)||0;
         if(payload.type==='login' && s2.todayDate===tdy) return;
         if(s2.todayDate!==tdy){ s2.todayPts=0; s2.todayDate=tdy; }
