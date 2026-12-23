@@ -179,18 +179,22 @@
     .agent-bar{margin-top:14px}
     .agent-btn{padding:7px 11px;font-size:12px}
   }
-  .islRibbon{max-width:720px;margin:14px auto 0;padding:10px 16px;border-radius:14px;text-align:center;font-size:14px;font-weight:600;color:#e9d5ff;background:linear-gradient(90deg,#1e1b4b,#312e81 50%,#4c1d95);border:1px solid #b45309;box-shadow:0 3px 16px rgba(109,40,217,.4);line-height:1.55}
-  .islRibbon b{color:#fde68a}
-  .islRibbon.islSp{background:linear-gradient(90deg,#4c1d95,#7c3aed 50%,#b45309);color:#fff;box-shadow:0 3px 18px rgba(124,58,237,.5)}
-  .islEmoji{font-size:16px}
-  @media(max-width:640px){.islRibbon{margin:10px 8px 0;padding:8px 10px;font-size:12.5px;border-radius:12px}.islEmoji{font-size:14px}}
-  .islRibbon{overflow:hidden;white-space:nowrap;text-align:left}
-  .islTrack{display:inline-flex;width:max-content;animation:islScroll 26s linear infinite}
-  .islMsg{padding:0 4px}
-  .islSep{padding:0 10px;opacity:.75}
+  .islRibbon{max-width:760px;margin:16px auto 0;padding:3px;border-radius:20px;background:linear-gradient(90deg,#92400e,#f59e0b 20%,#fef3c7 50%,#f59e0b 80%,#92400e);box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 26px rgba(245,158,11,.35);white-space:nowrap}
+  .islRibbon.islSp{box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 30px rgba(168,85,247,.55)}
+  .islInner{position:relative;overflow:hidden;border-radius:17px;background:linear-gradient(180deg,#312e81 0%,#1e1b4b 50%,#0f0a2e 100%);padding:13px 18px;box-shadow:inset 0 -3px 8px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.15)}
+  .islRibbon.islSp .islInner{background:linear-gradient(180deg,#5b21b6 0%,#4c1d95 45%,#2e1065 100%)}
+  .islInner:before{content:'';position:absolute;top:0;left:0;right:0;height:46%;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0));pointer-events:none}
+  .islShine{position:absolute;top:-10px;bottom:-10px;width:70px;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.25),rgba(255,255,255,0));transform:skewX(-18deg);animation:islShine 5s ease-in-out infinite;pointer-events:none}
+  @keyframes islShine{0%{left:-90px}60%{left:calc(100% + 40px)}100%{left:calc(100% + 40px)}}
+  .islTrack{display:inline-flex;width:max-content;animation:islScroll 26s linear infinite;position:relative}
+  .islMsg{padding:0 6px;font-size:16.5px;font-weight:800;letter-spacing:.2px;color:#fde68a;text-shadow:0 2px 4px rgba(0,0,0,.5),0 0 12px rgba(245,158,11,.35)}
+  .islRibbon.islSp .islMsg{color:#fef9c3}
+  .islMsg b{color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.55),0 0 14px rgba(253,224,71,.5)}
+  .islSep{padding:0 12px;opacity:.9;color:#fbbf24;font-weight:800}
   .islRibbon:hover .islTrack{animation-play-state:paused}
   @keyframes islScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
-  @media(prefers-reduced-motion:reduce){.islTrack{animation:none}}
+  @media(max-width:640px){.islRibbon{margin:10px 8px 0;padding:2px;border-radius:16px}.islInner{padding:10px 12px;border-radius:14px}.islMsg{font-size:14px}.islShine{width:50px}}
+  @media(prefers-reduced-motion:reduce){.islTrack,.islShine{animation:none}}
   @media(max-width:768px){
     #socialDock{flex-direction:column;right:8px;bottom:calc(120px + env(safe-area-inset-bottom));gap:6px}
     .fab{width:36px;height:36px;opacity:.9}
@@ -1707,7 +1711,7 @@ var ISL_DAYS={'1-1':'Naya Islamic Saal Mubarak','10-1':'Ashura - Shahadat-e-Imam
 var ISL_EMOJI={'1-1':'\ud83c\udf19','10-1':'\ud83d\udda4','20-2':'\ud83d\udda4','28-2':'\ud83d\udda4','30-2':'\ud83d\udda4','9-3':'\ud83c\udf89','12-3':'\ud83c\udf89','17-3':'\ud83c\udf89','13-7':'\ud83d\udc9a','27-7':'\ud83c\udf19','3-8':'\ud83c\udf89','15-8':'\ud83c\udf19','1-9':'\ud83c\udf19','21-9':'\ud83d\udda4','23-9':'\ud83c\udf19','1-10':'\ud83c\udf89','10-12':'\ud83c\udf89','18-12':'\ud83c\udf89'};
 var ISL_MONTHS=['Muharram','Safar','Rabi-ul-Awwal','Rabi-us-Sani','Jamadi-ul-Awwal','Jamadi-us-Sani','Rajab','Shaban','Ramzan','Shawwal','Ziqadah','Zilhajj'];
 var ISL_ADJ=-1; /* Hijri adjustment (din): Pakistan local sighting umalqura se 1 din peeche - faraq ho to ye number badlo */
-var ISL_NEWS='\ud83d\udce2 50% OFF on Class 9th Admission till 5th Jan 2027 - Book Your Seat Now! 5 جنوری 2027 تک 9ویں کلاس پر 50% رعایت لگ گئی ہے - جلدی اپنی سیٹ بک کریں! \ud83c\udf93';
+var ISL_NEWS='\ud83c\udf93 50% Concession on 9th Class till 5th Jan 2027 - Book Your Seat Now! \ud83d\udce2';
 function hijriToday(){
   try{
     var parts=null;
@@ -1732,7 +1736,7 @@ function islamicRibbonHTML(){
     else { msg1='\ud83c\udf19 <b>'+h.d+' '+mn+(h.y?(' '+h.y):'')+'</b> Hijri'; }
   } else { msg1='\ud83c\udf19 <b>Three H AI Academy</b>'; }
   var half='<span class="islMsg">'+msg1+'</span><span class="islSep">\u2022\u2022\u2022</span><span class="islMsg">'+ISL_NEWS+'</span><span class="islSep">\u2022\u2022\u2022</span>';
-  return '<div class="islRibbon'+((h && ISL_DAYS[h.d+'-'+h.m])?' islSp':'')+'"><div class="islTrack">'+half+half+'</div></div>';
+  return '<div class="islRibbon'+((h && ISL_DAYS[h.d+'-'+h.m])?' islSp':'')+'"><div class="islInner"><div class="islShine"></div><div class="islTrack">'+half+half+'</div></div></div>';
 }
 function islamicRibbon(){
   try{
@@ -1837,7 +1841,7 @@ window.islamicRibbon=islamicRibbon;
     background:linear-gradient(135deg,#8b3dff,#7c3aed);color:#fff;box-shadow:0 5px 0 #5b21b6;margin-top:6px;
   }#lbPage .saveBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #5b21b6}#lbPage .closeX{float:right;background:#f1eaff;border:none;width:34px;height:34px;border-radius:50%;font-size:16px;font-weight:900;color:#7c3aed;cursor:pointer}#lbPage /* ===== SHARE POPUP ===== */
   .shareCard{display:none;position:fixed;left:10px;right:10px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;background:#fff;border-radius:20px;padding:18px 16px;box-shadow:0 12px 40px rgba(42,27,77,.45);max-width:560px;margin:0 auto}#lbPage .shareCard.show{display:block}#lbPage .shareMsg{background:#faf8ff;border:2px solid #e3d6ff;border-radius:12px;padding:12px;font-size:14px;font-weight:700;color:#3d2a66;margin:10px 0}#lbPage .shareRow{display:flex;gap:9px}#lbPage .waBtn{flex:2;background:#25d366;color:#fff;border:none;border-radius:12px;padding:13px;font-weight:900;font-size:14.5px;cursor:pointer}#lbPage .cpBtn{flex:1;background:#ede4ff;color:#7c3aed;border:none;border-radius:12px;padding:13px;font-weight:900;font-size:14.5px;cursor:pointer}#lbPage /* ===== FOOTER ===== */
-  .foot{text-align:center;margin-top:26px;color:#6b5a95;font-size:12.5px;font-weight:700}#lbPage .foot .back{display:inline-block;background:#7c3aed;color:#fff;text-decoration:none;border-radius:999px;padding:9px 20px;font-weight:900;font-size:14px;margin-bottom:10px}#lbPage .foot .clr{background:none;border:none;color:#b366ff;font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline;display:block;margin:8px auto 0}@media(max-width:400px){#lbPage .actions{flex-direction:column}#lbPage .row{padding:10px 10px;gap:8px}#lbPage .rankN{width:33px;height:33px;font-size:14px}#lbPage .photo{width:41px;height:41px}#lbPage .pts{font-size:14px;padding:4px 9px}}#lbPage .islRibbon{max-width:720px;margin:14px auto 0;padding:10px 16px;border-radius:14px;text-align:center;font-size:14px;font-weight:600;color:#e9d5ff;background:linear-gradient(90deg,#1e1b4b,#312e81 50%,#4c1d95);border:1px solid #b45309;box-shadow:0 3px 16px rgba(109,40,217,.4);line-height:1.55}#lbPage .islRibbon b{color:#fde68a}#lbPage .islRibbon.islSp{background:linear-gradient(90deg,#4c1d95,#7c3aed 50%,#b45309);color:#fff;box-shadow:0 3px 18px rgba(124,58,237,.5)}#lbPage .islEmoji{font-size:16px}@media(max-width:640px){#lbPage .islRibbon{margin:10px 8px 0;padding:8px 10px;font-size:12.5px;border-radius:12px}#lbPage .islEmoji{font-size:14px}}#lbPage .islRibbon{overflow:hidden;white-space:nowrap;text-align:left}#lbPage .islTrack{display:inline-flex;width:max-content;animation:islScroll 26s linear infinite}#lbPage .islMsg{padding:0 4px}#lbPage .islSep{padding:0 10px;opacity:.75}#lbPage .islRibbon:hover .islTrack{animation-play-state:paused}@keyframes islScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}@media(prefers-reduced-motion:reduce){#lbPage .islTrack{animation:none}}
+  .foot{text-align:center;margin-top:26px;color:#6b5a95;font-size:12.5px;font-weight:700}#lbPage .foot .back{display:inline-block;background:#7c3aed;color:#fff;text-decoration:none;border-radius:999px;padding:9px 20px;font-weight:900;font-size:14px;margin-bottom:10px}#lbPage .foot .clr{background:none;border:none;color:#b366ff;font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline;display:block;margin:8px auto 0}@media(max-width:400px){#lbPage .actions{flex-direction:column}#lbPage .row{padding:10px 10px;gap:8px}#lbPage .rankN{width:33px;height:33px;font-size:14px}#lbPage .photo{width:41px;height:41px}#lbPage .pts{font-size:14px;padding:4px 9px}}#lbPage .islRibbon{max-width:760px;margin:16px auto 0;padding:3px;border-radius:20px;background:linear-gradient(90deg,#92400e,#f59e0b 20%,#fef3c7 50%,#f59e0b 80%,#92400e);box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 26px rgba(245,158,11,.35);white-space:nowrap}#lbPage .islRibbon.islSp{box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 30px rgba(168,85,247,.55)}#lbPage .islInner{position:relative;overflow:hidden;border-radius:17px;background:linear-gradient(180deg,#312e81 0%,#1e1b4b 50%,#0f0a2e 100%);padding:13px 18px;box-shadow:inset 0 -3px 8px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.15)}#lbPage .islRibbon.islSp .islInner{background:linear-gradient(180deg,#5b21b6 0%,#4c1d95 45%,#2e1065 100%)}#lbPage .islInner:before{content:'';position:absolute;top:0;left:0;right:0;height:46%;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0));pointer-events:none}#lbPage .islShine{position:absolute;top:-10px;bottom:-10px;width:70px;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.25),rgba(255,255,255,0));transform:skewX(-18deg);animation:islShine 5s ease-in-out infinite;pointer-events:none}@keyframes islShine{0%{left:-90px}60%{left:calc(100% + 40px)}100%{left:calc(100% + 40px)}}#lbPage .islTrack{display:inline-flex;width:max-content;animation:islScroll 26s linear infinite;position:relative}#lbPage .islMsg{padding:0 6px;font-size:16.5px;font-weight:800;letter-spacing:.2px;color:#fde68a;text-shadow:0 2px 4px rgba(0,0,0,.5),0 0 12px rgba(245,158,11,.35)}#lbPage .islRibbon.islSp .islMsg{color:#fef9c3}#lbPage .islMsg b{color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.55),0 0 14px rgba(253,224,71,.5)}#lbPage .islSep{padding:0 12px;opacity:.9;color:#fbbf24;font-weight:800}#lbPage .islRibbon:hover .islTrack{animation-play-state:paused}@keyframes islScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}@media(max-width:640px){#lbPage .islRibbon{margin:10px 8px 0;padding:2px;border-radius:16px}#lbPage .islInner{padding:10px 12px;border-radius:14px}#lbPage .islMsg{font-size:14px}#lbPage .islShine{width:50px}}@media(prefers-reduced-motion:reduce){#lbPage .islTrack, #lbPage .islShine{animation:none}}
 </style>
 <script>
 (function(){
@@ -3301,7 +3305,7 @@ var ISL_DAYS={'1-1':'Naya Islamic Saal Mubarak','10-1':'Ashura - Shahadat-e-Imam
 var ISL_EMOJI={'1-1':'\ud83c\udf19','10-1':'\ud83d\udda4','20-2':'\ud83d\udda4','28-2':'\ud83d\udda4','30-2':'\ud83d\udda4','9-3':'\ud83c\udf89','12-3':'\ud83c\udf89','17-3':'\ud83c\udf89','13-7':'\ud83d\udc9a','27-7':'\ud83c\udf19','3-8':'\ud83c\udf89','15-8':'\ud83c\udf19','1-9':'\ud83c\udf19','21-9':'\ud83d\udda4','23-9':'\ud83c\udf19','1-10':'\ud83c\udf89','10-12':'\ud83c\udf89','18-12':'\ud83c\udf89'};
 var ISL_MONTHS=['Muharram','Safar','Rabi-ul-Awwal','Rabi-us-Sani','Jamadi-ul-Awwal','Jamadi-us-Sani','Rajab','Shaban','Ramzan','Shawwal','Ziqadah','Zilhajj'];
 var ISL_ADJ=-1; /* Hijri adjustment (din): Pakistan local sighting umalqura se 1 din peeche - faraq ho to ye number badlo */
-var ISL_NEWS='\ud83d\udce2 50% OFF on Class 9th Admission till 5th Jan 2027 - Book Your Seat Now! \ud83c\udf93';
+var ISL_NEWS='\ud83c\udf93 50% Concession on 9th Class till 5th Jan 2027 - Book Your Seat Now! \ud83d\udce2';
 function hijriToday(){
   try{
     var parts=null;
@@ -3326,7 +3330,7 @@ function islamicRibbonHTML(){
     else { msg1='\ud83c\udf19 <b>'+h.d+' '+mn+(h.y?(' '+h.y):'')+'</b> Hijri'; }
   } else { msg1='\ud83c\udf19 <b>Three H AI Academy</b>'; }
   var half='<span class="islMsg">'+msg1+'</span><span class="islSep">\u2022\u2022\u2022</span><span class="islMsg">'+ISL_NEWS+'</span><span class="islSep">\u2022\u2022\u2022</span>';
-  return '<div class="islRibbon'+((h && ISL_DAYS[h.d+'-'+h.m])?' islSp':'')+'"><div class="islTrack">'+half+half+'</div></div>';
+  return '<div class="islRibbon'+((h && ISL_DAYS[h.d+'-'+h.m])?' islSp':'')+'"><div class="islInner"><div class="islShine"></div><div class="islTrack">'+half+half+'</div></div></div>';
 }
 function islamicRibbon(){
   try{
