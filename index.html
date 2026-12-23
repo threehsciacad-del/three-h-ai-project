@@ -179,6 +179,24 @@
     .agent-bar{margin-top:14px}
     .agent-btn{padding:7px 11px;font-size:12px}
   }
+  .islRibbon{max-width:720px;margin:14px auto 0;padding:10px 16px;border-radius:14px;text-align:center;font-size:14px;font-weight:600;color:#e9d5ff;background:linear-gradient(90deg,#1e1b4b,#312e81 50%,#4c1d95);border:1px solid #b45309;box-shadow:0 3px 16px rgba(109,40,217,.4);line-height:1.55}
+  .islRibbon b{color:#fde68a}
+  .islRibbon.islSp{background:linear-gradient(90deg,#4c1d95,#7c3aed 50%,#b45309);color:#fff;box-shadow:0 3px 18px rgba(124,58,237,.5)}
+  .islEmoji{font-size:16px}
+  @media(max-width:640px){.islRibbon{margin:10px 8px 0;padding:8px 10px;font-size:12.5px;border-radius:12px}.islEmoji{font-size:14px}}
+  .islRibbon{overflow:hidden;white-space:nowrap;text-align:left}
+  .islTrack{display:inline-flex;width:max-content;animation:islScroll 26s linear infinite}
+  .islMsg{padding:0 4px}
+  .islSep{padding:0 10px;opacity:.75}
+  .islRibbon:hover .islTrack{animation-play-state:paused}
+  @keyframes islScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+  @media(prefers-reduced-motion:reduce){.islTrack{animation:none}}
+  @media(max-width:768px){
+    #socialDock{flex-direction:column;right:8px;bottom:calc(120px + env(safe-area-inset-bottom));gap:6px}
+    .fab{width:36px;height:36px;opacity:.9}
+    .fab svg{width:18px;height:18px}
+    .chat{padding-bottom:160px}
+  }
 
   /* ===== MERGED PAGE OVERLAYS ===== */
   .pageOverlay{position:fixed;top:0;left:0;right:0;bottom:0;overflow-y:auto;display:none;-webkit-overflow-scrolling:touch}
@@ -225,6 +243,7 @@ var TH_BGP=['data:image/jpeg;base64,/9j//gAQTGF2YzYxLjE5LjEwMQD/2wBDAAgMDA4MDhAQ
   <div class="top"><button class="icon-btn menu-btn" onclick="toggleSidebar()">☰</button><b id="topTitle">Three H AI - Chat</b><span id="streakChip" class="streakChip" title="Roz aao - streak barhega!">🔥 0</span><button class="icon-btn newchat-btn" onclick="location.reload()">✏️</button><button class="key-btn" onclick="showDailyWords()" title="Aaj ke 5 English Words">📅</button><button class="key-btn" onclick="openKeyModal()" title="Gemini API Key">🔑</button><button class="upgrade">⭐ Upgrade to Pro - Rs. 500/mo</button></div>
   <div class="chat" id="chat">
     <div class="welcome" id="welcome">
+      <div id="islamicRibbon"></div>
       <h1>Assalamualaikum! 👋<br>Main <span>Three H AI</span> hun</h1>
       <p id="welcomeText">No Tension, No Fear - Sir Hussain Always Here!<br>Class 8 se 12 tak - Science aur Arts - koi bhi sawal poocho.</p>
       <div class="agent-bar">
@@ -425,6 +444,7 @@ var TH_BGP=['data:image/jpeg;base64,/9j//gAQTGF2YzYxLjE5LjEwMQD/2wBDAAgMDA4MDhAQ
 <div id="lbPage" class="pageOverlay">
 <div class="wrap">
   <div class="head">
+    <div id="lbIslamicRibbon"></div>
     <h1>🏆 Nia Pul Ka Topper Board<br><span class="urdu">نیا پُل کا ٹاپر بورڈ</span></h1>
     <div class="pin">📍 Chaman Park, Nia Pul, Lahore</div>
     <p>Three H AI Academy - Parho, Khelo, Chamko! ⭐</p>
@@ -1683,6 +1703,46 @@ async function sendMsg(){
   }
   chat.scrollTop = chat.scrollHeight;
 }
+var ISL_DAYS={'1-1':'Naya Islamic Saal Mubarak','10-1':'Ashura - Shahadat-e-Imam Hussain (a.s.)','20-2':'Chehlum-e-Imam Hussain (a.s.)','28-2':'Wafat-e-Peghamber (s.a.w.w.)','30-2':'Shahadat-e-Imam Reza (a.s.)','9-3':'Eid-e-Zehra (a.s.)','12-3':'Eid Milad-un-Nabi (s.a.w.w.)','17-3':'Wiladat-e-Peghamber (s.a.w.w.) & Imam Jafar Sadiq (a.s.)','13-7':'Wiladat-e-Mola Ali (a.s.)','27-7':'Shab-e-Meraj','3-8':'Wiladat-e-Imam Hussain (a.s.)','15-8':'Shab-e-Barat & Wiladat-e-Imam Mehdi (a.s.)','1-9':'Ramzan Mubarak','21-9':'Shahadat-e-Mola Ali (a.s.)','23-9':'Shab-e-Qadr','1-10':'Eid-ul-Fitr Mubarak','10-12':'Eid-ul-Azha Mubarak','18-12':'Eid-e-Ghadeer'};
+var ISL_EMOJI={'1-1':'\ud83c\udf19','10-1':'\ud83d\udda4','20-2':'\ud83d\udda4','28-2':'\ud83d\udda4','30-2':'\ud83d\udda4','9-3':'\ud83c\udf89','12-3':'\ud83c\udf89','17-3':'\ud83c\udf89','13-7':'\ud83d\udc9a','27-7':'\ud83c\udf19','3-8':'\ud83c\udf89','15-8':'\ud83c\udf19','1-9':'\ud83c\udf19','21-9':'\ud83d\udda4','23-9':'\ud83c\udf19','1-10':'\ud83c\udf89','10-12':'\ud83c\udf89','18-12':'\ud83c\udf89'};
+var ISL_MONTHS=['Muharram','Safar','Rabi-ul-Awwal','Rabi-us-Sani','Jamadi-ul-Awwal','Jamadi-us-Sani','Rajab','Shaban','Ramzan','Shawwal','Ziqadah','Zilhajj'];
+var ISL_ADJ=-1; /* Hijri adjustment (din): Pakistan local sighting umalqura se 1 din peeche - faraq ho to ye number badlo */
+var ISL_NEWS='\ud83d\udce2 5 Jan 2027 tak 9th class par 50% lag gaya hai - Jaldi seat book karein! \ud83c\udf93';
+function hijriToday(){
+  try{
+    var parts=null;
+    try{ parts=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(new Date(Date.now()+ISL_ADJ*86400000)); }catch(e){}
+    if(!parts || !parts.length){ try{ parts=new Intl.DateTimeFormat('en-u-ca-islamic',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(new Date(Date.now()+ISL_ADJ*86400000)); }catch(e2){} }
+    if(!parts || !parts.length) return null;
+    var d=0,m=0,y=0;
+    for(var i=0;i<parts.length;i++){ if(parts[i].type==='day')d=parseInt(parts[i].value,10); else if(parts[i].type==='month')m=parseInt(parts[i].value,10); else if(parts[i].type==='year')y=parseInt(parts[i].value,10); }
+    if(!d || !m) return null;
+    return {d:d,m:m,y:y};
+  }catch(e){ return null; }
+}
+function islamicRibbonHTML(){
+  var h=hijriToday();
+  var msg1;
+  if(h){
+    var mn=ISL_MONTHS[h.m-1]||('Mahina '+h.m);
+    var k=h.d+'-'+h.m;
+    var sp=ISL_DAYS[k];
+    var em=ISL_EMOJI[k]||'\ud83c\udf19';
+    if(sp){ msg1=em+' <b>'+h.d+' '+mn+(h.y?(' '+h.y):'')+'</b> &bull; '+sp+' '+em; }
+    else { msg1='\ud83c\udf19 <b>'+h.d+' '+mn+(h.y?(' '+h.y):'')+'</b> Hijri'; }
+  } else { msg1='\ud83c\udf19 <b>Three H AI Academy</b>'; }
+  var half='<span class="islMsg">'+msg1+'</span><span class="islSep">\u2022\u2022\u2022</span><span class="islMsg">'+ISL_NEWS+'</span><span class="islSep">\u2022\u2022\u2022</span>';
+  return '<div class="islRibbon'+((h && ISL_DAYS[h.d+'-'+h.m])?' islSp':'')+'"><div class="islTrack">'+half+half+'</div></div>';
+}
+function islamicRibbon(){
+  try{
+    var html=islamicRibbonHTML(); if(!html) return;
+    var a=document.getElementById('islamicRibbon'); if(a) a.innerHTML=html;
+    var b=document.getElementById('lbIslamicRibbon'); if(b) b.innerHTML=html;
+  }catch(e){}
+}
+islamicRibbon();
+window.islamicRibbon=islamicRibbon;
 </script>
 <style>
 #gamePage *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif}#gamePage{
@@ -1777,7 +1837,7 @@ async function sendMsg(){
     background:linear-gradient(135deg,#8b3dff,#7c3aed);color:#fff;box-shadow:0 5px 0 #5b21b6;margin-top:6px;
   }#lbPage .saveBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #5b21b6}#lbPage .closeX{float:right;background:#f1eaff;border:none;width:34px;height:34px;border-radius:50%;font-size:16px;font-weight:900;color:#7c3aed;cursor:pointer}#lbPage /* ===== SHARE POPUP ===== */
   .shareCard{display:none;position:fixed;left:10px;right:10px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;background:#fff;border-radius:20px;padding:18px 16px;box-shadow:0 12px 40px rgba(42,27,77,.45);max-width:560px;margin:0 auto}#lbPage .shareCard.show{display:block}#lbPage .shareMsg{background:#faf8ff;border:2px solid #e3d6ff;border-radius:12px;padding:12px;font-size:14px;font-weight:700;color:#3d2a66;margin:10px 0}#lbPage .shareRow{display:flex;gap:9px}#lbPage .waBtn{flex:2;background:#25d366;color:#fff;border:none;border-radius:12px;padding:13px;font-weight:900;font-size:14.5px;cursor:pointer}#lbPage .cpBtn{flex:1;background:#ede4ff;color:#7c3aed;border:none;border-radius:12px;padding:13px;font-weight:900;font-size:14.5px;cursor:pointer}#lbPage /* ===== FOOTER ===== */
-  .foot{text-align:center;margin-top:26px;color:#6b5a95;font-size:12.5px;font-weight:700}#lbPage .foot .back{display:inline-block;background:#7c3aed;color:#fff;text-decoration:none;border-radius:999px;padding:9px 20px;font-weight:900;font-size:14px;margin-bottom:10px}#lbPage .foot .clr{background:none;border:none;color:#b366ff;font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline;display:block;margin:8px auto 0}@media(max-width:400px){#lbPage .actions{flex-direction:column}#lbPage .row{padding:10px 10px;gap:8px}#lbPage .rankN{width:33px;height:33px;font-size:14px}#lbPage .photo{width:41px;height:41px}#lbPage .pts{font-size:14px;padding:4px 9px}}
+  .foot{text-align:center;margin-top:26px;color:#6b5a95;font-size:12.5px;font-weight:700}#lbPage .foot .back{display:inline-block;background:#7c3aed;color:#fff;text-decoration:none;border-radius:999px;padding:9px 20px;font-weight:900;font-size:14px;margin-bottom:10px}#lbPage .foot .clr{background:none;border:none;color:#b366ff;font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline;display:block;margin:8px auto 0}@media(max-width:400px){#lbPage .actions{flex-direction:column}#lbPage .row{padding:10px 10px;gap:8px}#lbPage .rankN{width:33px;height:33px;font-size:14px}#lbPage .photo{width:41px;height:41px}#lbPage .pts{font-size:14px;padding:4px 9px}}#lbPage .islRibbon{max-width:720px;margin:14px auto 0;padding:10px 16px;border-radius:14px;text-align:center;font-size:14px;font-weight:600;color:#e9d5ff;background:linear-gradient(90deg,#1e1b4b,#312e81 50%,#4c1d95);border:1px solid #b45309;box-shadow:0 3px 16px rgba(109,40,217,.4);line-height:1.55}#lbPage .islRibbon b{color:#fde68a}#lbPage .islRibbon.islSp{background:linear-gradient(90deg,#4c1d95,#7c3aed 50%,#b45309);color:#fff;box-shadow:0 3px 18px rgba(124,58,237,.5)}#lbPage .islEmoji{font-size:16px}@media(max-width:640px){#lbPage .islRibbon{margin:10px 8px 0;padding:8px 10px;font-size:12.5px;border-radius:12px}#lbPage .islEmoji{font-size:14px}}#lbPage .islRibbon{overflow:hidden;white-space:nowrap;text-align:left}#lbPage .islTrack{display:inline-flex;width:max-content;animation:islScroll 26s linear infinite}#lbPage .islMsg{padding:0 4px}#lbPage .islSep{padding:0 10px;opacity:.75}#lbPage .islRibbon:hover .islTrack{animation-play-state:paused}@keyframes islScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}@media(prefers-reduced-motion:reduce){#lbPage .islTrack{animation:none}}
 </style>
 <script>
 (function(){
@@ -2758,22 +2818,36 @@ function syncNote(payload){
     }).catch(function(e){});
   }catch(e){}
 }
+function captureChamp(b){
+  try{
+    if(!b || typeof b!=='object' || !b.students || typeof b.students!=='object') return false;
+    var tdy = todayStr(), staleDate = null;
+    for(var k in b.students){ var st = b.students[k];
+      if(st && st.todayDate && st.todayDate < tdy && (Number(st.todayPts)||0) > 0){
+        if(!staleDate || st.todayDate > staleDate) staleDate = st.todayDate;
+      } }
+    if(!staleDate) return false;
+    var ex = b.champ;
+    if(ex && ex.date && ex.date >= staleDate) return false;
+    var bk = null, bp = 0;
+    for(var k2 in b.students){ var s2 = b.students[k2];
+      if(s2 && s2.todayDate === staleDate){ var p = Number(s2.todayPts)||0; if(p > bp){ bp = p; bk = k2; } } }
+    if(!bk) return false;
+    var s3 = b.students[bk];
+    b.champ = {date:staleDate, id:String(bk), name:String(s3.name||'Student'), cls:String(s3.cls||''), photo:s3.photo||'', pts:bp, total:Number(s3.pts)||0};
+    for(var k3 in b.students){ var s4 = b.students[k3];
+      if(s4 && s4.todayDate && s4.todayDate < tdy){ s4.todayPts = 0; s4.todayDate = tdy; } }
+    b.updated = Date.now();
+    return true;
+  }catch(e){ return false; }
+}
 function champDeclare(){
   try{
     if(!LB_API) return;
-    var h=new Date().getHours(); if(h<22) return;
     fetch(LB_API,{cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
       var b; try{ b=JSON.parse(t); }catch(e){ b=null; }
       if(!b || typeof b!=='object' || !b.students || typeof b.students!=='object') return;
-      var tdy=todayStr(); var bk=null, bp=0;
-      for(var k in b.students){ var st=b.students[k]; var pv=(st.todayDate===tdy)?(Number(st.todayPts)||0):0; if(pv>bp){ bp=pv; bk=k; } }
-      if(!bk) return;
-      var ex=b.champ;
-      if(ex && ex.date && ex.date > tdy) return;
-      if(ex && ex.date===tdy && (Number(ex.pts)||0) >= bp) return;
-      var st2=b.students[bk];
-      b.champ={date:tdy, id:String(bk), name:String(st2.name||'Student'), cls:String(st2.cls||''), photo:st2.photo||'', pts:bp, total:Number(st2.pts)||0};
-      b.updated=Date.now();
+      if(!captureChamp(b)) return;
       fetch(LB_API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(b)}).catch(function(e){});
     }).catch(function(e){});
   }catch(e){}
@@ -2872,7 +2946,16 @@ function getDB(){
   if(!d || !d.students){ d = seedDemo(); lbSave(d); }
   return d;
 }
-function sorted(db){ return db.students.slice().sort(function(a,b){ return b.pts-a.pts; }); }
+function sorted(db){
+  var t = todayStr();
+  var act = db.students.filter(function(st){ return st.today && st.today.date===t && (Number(st.today.pts)||0) > 0; });
+  act.sort(function(a,b){
+    var da = (Number(a.today.pts)||0), dbp = (Number(b.today.pts)||0);
+    if(dbp !== da) return dbp - da;
+    return (Number(b.pts)||0) - (Number(a.pts)||0);
+  });
+  return act;
+}
 function myRank(db){
   if(!db.currentId) return 0;
   var s = sorted(db);
@@ -2921,7 +3004,7 @@ function myDailyLogin(){
 function champTime(){
   try{ var f = localStorage.getItem('th_force_champ'); if(f!==null && f!==''){ return f==='1'; } }catch(e){}
   var n = new Date();
-  return n.getHours() >= 22;
+  return n.getHours() >= 10 && n.getHours() < 12;
 }
 
 // ===== RENDER =====
@@ -2932,48 +3015,37 @@ function renderBoard(){
   var listBox = document.getElementById('listBox');
 
   if(!s.length){
-    champBox.innerHTML = '<div class="empty"><div class="e1">👑</div>No champion yet!<br>Be the first champion 🎉</div>';
+    var pc0 = getChamp();
+    var yd0 = new Date(); yd0.setDate(yd0.getDate()-1); var yds0 = yd0.getFullYear()+'-'+('0'+(yd0.getMonth()+1)).slice(-2)+'-'+('0'+yd0.getDate()).slice(-2);
+    var forced0 = false; try{ forced0 = localStorage.getItem('th_force_champ')==='1'; }catch(e){}
+    if(pc0 && (pc0.date===yds0 || forced0)){ champBox.innerHTML = champCardHTML(pc0); }
+    else { champBox.innerHTML = '<div style="background:#ede4ff;color:#5b3a99;border-radius:16px;padding:12px 14px;font-weight:800;font-size:14px;text-align:center;line-height:1.5">😕 <b>Aaj Koi Winner Nahi, Kal Khelo Aur Jeeto!</b><br><small>🌟 Aaj ke points kamane wala Top par aayega - pehla game khelo! 🎉</small></div>'; }
     listBox.innerHTML = '';
     return;
   }
   var c = s[0];
-  // ===== 10 PM CHAMPION: raat 10 baje aaj ke sab se zyada points wala bacha champion banta hai =====
-  var champ = null, champPts = 0, lead = null, leadPts = 0;
+  // ===== CHAMPION: subah 10 baje kal ke champion ka elaan (poora din card par) =====
+  var lead = null, leadPts = 0;
   for(var ci=0; ci<s.length; ci++){
     var ct = (s[ci].today && s[ci].today.date===todayStr()) ? s[ci].today.pts : 0;
     if(ct > leadPts){ leadPts = ct; lead = s[ci]; }
   }
-  if(champTime() && lead){ champPts = leadPts; champ = lead; }
   var winHtml = '';
   var pc = getChamp();
   var yd = new Date(); yd.setDate(yd.getDate()-1); var yds = yd.getFullYear()+'-'+('0'+(yd.getMonth()+1)).slice(-2)+'-'+('0'+yd.getDate()).slice(-2);
-  if(champ){
-    winHtml += '<div class="champ"><div class="champTag">👑 TODAY\'S CHAMPION 👑</div>'+
-      '<div class="crown">👑</div>'+ photoHTML(champ,'') +
-      '<div class="cname">'+esc(champ.name)+'</div>'+
-      '<div class="ccls">🏫 Class '+esc(String(champ.cls))+'</div>'+
-      '<div class="cpts">⭐ '+champPts+' <small>Aaj Ke Points</small></div>'+
-      '<div class="ctoday">Total: '+champ.pts+' Points</div>'+
-      '<div class="champFoot">Raat 10 Baje Ka Elaan - Chaman Park 🎉 Kal Phir Se! 🌙</div></div>';
-    saveChampToServer({date:todayStr(), id:champ.id, name:String(champ.name||'Student'), cls:String(champ.cls||''), photo:champ.photo||'', pts:champPts, total:Number(champ.pts)||0});
-  } else if(!champTime() && lead){
+  var forced = false; try{ forced = localStorage.getItem('th_force_champ')==='1'; }catch(e){}
+  if(pc && (pc.date===yds || forced)){
+    winHtml += champCardHTML(pc);
+  } else if(lead){
     winHtml += '<div class="champ"><div class="champTag">👑 AAJ KA LEADER 👑</div>'+
       '<div class="crown">👑</div>'+ photoHTML(lead,'') +
       '<div class="cname">'+esc(lead.name)+'</div>'+
       '<div class="ccls">🏫 Class '+esc(String(lead.cls))+'</div>'+
       '<div class="cpts">⭐ '+leadPts+' <small>Aaj Ke Points</small></div>'+
       '<div class="ctoday">Total: '+lead.pts+' Points</div>'+
-      '<div class="champFoot">🌙 Raat 10 baje ye CHAMPION banega - game khelo aur peeche chhodo!</div></div>';
-  } else if(!champTime() && pc && pc.date===yds){
-    winHtml += '<div class="champ"><div class="champTag">👑 CHAMPION 👑</div>'+
-      '<div class="crown">👑</div>'+ photoHTML(pc,'') +
-      '<div class="cname">'+esc(pc.name)+'</div>'+
-      '<div class="ccls">🏫 Class '+esc(String(pc.cls))+'</div>'+
-      '<div class="cpts">⭐ '+pc.pts+' <small>Jeet Ke Points</small></div>'+
-      '<div class="ctoday">🏆 Raat 10 baje ka elaan - aaj isi ka naam board par!</div>'+
-      '<div class="champFoot">Raat 10 Baje Ka Elaan - Chaman Park 🎉 Aaj Raat Phir Naya Champion! 🌙</div></div>';
+      '<div class="champFoot">Aaj sab se aage - Kal Subah 10 Baje din ka CHAMPION elaan hoga! 🌟</div></div>';
   } else {
-    winHtml += '<div style="background:#ede4ff;color:#5b3a99;border-radius:16px;padding:12px 14px;font-weight:800;font-size:14px;margin-bottom:12px;text-align:center;line-height:1.5">😕 <b>Aaj Koi Winner Nahi, Kal Khelo Aur Jeeto!</b><br><small>🌙 Raat 10 baje aaj ke sab se zyada points wala bacha CHAMPION banega - game khelo aur top par aao!</small></div>';
+    winHtml += '<div style="background:#ede4ff;color:#5b3a99;border-radius:16px;padding:12px 14px;font-weight:800;font-size:14px;margin-bottom:12px;text-align:center;line-height:1.5">😕 <b>Aaj Koi Winner Nahi, Kal Khelo Aur Jeeto!</b><br><small>🌟 Subah 10 baje kal ke CHAMPION ka elaan hota hai - aaj ke points top par le aayenge!</small></div>';
   }
   champBox.innerHTML = winHtml;
 
@@ -2987,7 +3059,7 @@ function renderBoard(){
       '<div class="rankN">'+r+'</div>'+(medal?'<div class="medal">'+medal+'</div>':'')+
       photoHTML(st,'')+
       '<div class="info"><div class="name">'+esc(st.name)+meChip+'</div><div class="cls">🏫 Class '+esc(String(st.cls))+'</div></div>'+
-      '<div class="pts">⭐ '+st.pts+'</div></div>';
+      '<div class="pts">⭐ '+((st.today && st.today.date===todayStr())?(Number(st.today.pts)||0):0)+' <small>· '+st.pts+' total</small></div></div>';
   }
   listBox.innerHTML = h;
 }
@@ -3038,6 +3110,7 @@ function saveStudent(){
   if(!name){ alert('Please enter your name! 😊'); return; }
   if(!/^[0-9+\-\s]{10,15}$/.test(phone)){ alert('Please enter a valid phone number (03xx-xxxxxxx)! 📱'); return; }
   if(!cls){ alert('Please choose your class (1 to 10)! 😊'); return; }
+  if(!pendingPhoto){ alert('Please add your photo! 📸 (photo zaroori hai - bachy ka chehra dikhna chahiye)'); return; }
   var db = getDB();
   var t = todayStr();
   if(db.currentId){
@@ -3146,6 +3219,9 @@ function pullServer(){
     var p = LB_ENDPOINT ? fetch(LB_ENDPOINT + '?action=fetch').then(function(r){ return r.json(); })
                         : fetch(LB_API, {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){ try{ return JSON.parse(t); }catch(e){ return null; } });
     p.then(function(j){
+      if(j && j.students && typeof j.students==='object' && captureChamp(j)){
+        try{ fetch(LB_API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(j)}).catch(function(e){}); }catch(e2){}
+      }
       if(j && j.champ && j.champ.date && j.champ.name) setChamp(j.champ);
       if(!j || !j.students || typeof j.students!=='object') return;
       var arr = [];
@@ -3169,19 +3245,37 @@ function pullServer(){
 var G_CHAMP='th_lb_champ';
 function getChamp(){ try{ var c=JSON.parse(localStorage.getItem(G_CHAMP)||'null'); return (c && c.date && c.name) ? c : null; }catch(e){ return null; } }
 function setChamp(c){ try{ localStorage.setItem(G_CHAMP, JSON.stringify(c)); }catch(e){} }
-function saveChampToServer(c){
+function captureChamp(b){
   try{
-    if(!LB_API || LB_ENDPOINT) return;
-    fetch(LB_API,{cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
-      var b; try{ b=JSON.parse(t); }catch(e){ b=null; }
-      if(!b || typeof b!=='object' || !b.students || typeof b.students!=='object') return;
-      var ex=b.champ;
-      if(ex && ex.date && ex.date > c.date) return;
-      if(ex && ex.date===c.date && (Number(ex.pts)||0) >= (Number(c.pts)||0)) return;
-      b.champ=c; b.updated=Date.now();
-      fetch(LB_API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(b)}).catch(function(e){});
-    }).catch(function(e){});
-  }catch(e){}
+    if(!b || typeof b!=='object' || !b.students || typeof b.students!=='object') return false;
+    var tdy = todayStr(), staleDate = null;
+    for(var k in b.students){ var st = b.students[k];
+      if(st && st.todayDate && st.todayDate < tdy && (Number(st.todayPts)||0) > 0){
+        if(!staleDate || st.todayDate > staleDate) staleDate = st.todayDate;
+      } }
+    if(!staleDate) return false;
+    var ex = b.champ;
+    if(ex && ex.date && ex.date >= staleDate) return false;
+    var bk = null, bp = 0;
+    for(var k2 in b.students){ var s2 = b.students[k2];
+      if(s2 && s2.todayDate === staleDate){ var p = Number(s2.todayPts)||0; if(p > bp){ bp = p; bk = k2; } } }
+    if(!bk) return false;
+    var s3 = b.students[bk];
+    b.champ = {date:staleDate, id:String(bk), name:String(s3.name||'Student'), cls:String(s3.cls||''), photo:s3.photo||'', pts:bp, total:Number(s3.pts)||0};
+    for(var k3 in b.students){ var s4 = b.students[k3];
+      if(s4 && s4.todayDate && s4.todayDate < tdy){ s4.todayPts = 0; s4.todayDate = tdy; } }
+    b.updated = Date.now();
+    return true;
+  }catch(e){ return false; }
+}
+function champCardHTML(pc){
+  return '<div class="champ"><div class="champTag">👑 CHAMPION 👑</div>'+
+    '<div class="crown">👑</div>'+ photoHTML(pc,'') +
+    '<div class="cname">'+esc(pc.name)+'</div>'+
+    '<div class="ccls">🏫 Class '+esc(String(pc.cls))+'</div>'+
+    '<div class="cpts">⭐ '+pc.pts+' <small>Kal Ke Points</small></div>'+
+    '<div class="ctoday">Total: '+(Number(pc.total)||0)+' Points</div>'+
+    '<div class="champFoot">Aaj Subah 10 Baje Ka Elaan - Chaman Park 🎉 Aaj Phir Se Jeeto! 🌟</div></div>';
 }
 function skey(k, s){
   return {id:String(k), name:String(s.name||'Student'), cls:String(s.cls||''), photo:s.photo||'', pts:Number(s.pts)||0, today:{date:String(s.todayDate||todayStr()), pts:Number(s.todayPts)||0}, lastLogin:s.lastLogin||'', demo:false};
@@ -3203,6 +3297,45 @@ setInterval(pullServer,180000);
   w.textContent='\u26A0\uFE0F Ye chat preview me data save NAHI hota! File download kar ke browser ke NORMAL tab me kholein (ya Vercel link use karein).';
   host.insertBefore(w, host.firstChild);
 })();
+var ISL_DAYS={'1-1':'Naya Islamic Saal Mubarak','10-1':'Ashura - Shahadat-e-Imam Hussain (a.s.)','20-2':'Chehlum-e-Imam Hussain (a.s.)','28-2':'Wafat-e-Peghamber (s.a.w.w.)','30-2':'Shahadat-e-Imam Reza (a.s.)','9-3':'Eid-e-Zehra (a.s.)','12-3':'Eid Milad-un-Nabi (s.a.w.w.)','17-3':'Wiladat-e-Peghamber (s.a.w.w.) & Imam Jafar Sadiq (a.s.)','13-7':'Wiladat-e-Mola Ali (a.s.)','27-7':'Shab-e-Meraj','3-8':'Wiladat-e-Imam Hussain (a.s.)','15-8':'Shab-e-Barat & Wiladat-e-Imam Mehdi (a.s.)','1-9':'Ramzan Mubarak','21-9':'Shahadat-e-Mola Ali (a.s.)','23-9':'Shab-e-Qadr','1-10':'Eid-ul-Fitr Mubarak','10-12':'Eid-ul-Azha Mubarak','18-12':'Eid-e-Ghadeer'};
+var ISL_EMOJI={'1-1':'\ud83c\udf19','10-1':'\ud83d\udda4','20-2':'\ud83d\udda4','28-2':'\ud83d\udda4','30-2':'\ud83d\udda4','9-3':'\ud83c\udf89','12-3':'\ud83c\udf89','17-3':'\ud83c\udf89','13-7':'\ud83d\udc9a','27-7':'\ud83c\udf19','3-8':'\ud83c\udf89','15-8':'\ud83c\udf19','1-9':'\ud83c\udf19','21-9':'\ud83d\udda4','23-9':'\ud83c\udf19','1-10':'\ud83c\udf89','10-12':'\ud83c\udf89','18-12':'\ud83c\udf89'};
+var ISL_MONTHS=['Muharram','Safar','Rabi-ul-Awwal','Rabi-us-Sani','Jamadi-ul-Awwal','Jamadi-us-Sani','Rajab','Shaban','Ramzan','Shawwal','Ziqadah','Zilhajj'];
+var ISL_ADJ=-1; /* Hijri adjustment (din): Pakistan local sighting umalqura se 1 din peeche - faraq ho to ye number badlo */
+var ISL_NEWS='\ud83d\udce2 5 Jan 2027 tak 9th class par 50% lag gaya hai - Jaldi seat book karein! \ud83c\udf93';
+function hijriToday(){
+  try{
+    var parts=null;
+    try{ parts=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(new Date(Date.now()+ISL_ADJ*86400000)); }catch(e){}
+    if(!parts || !parts.length){ try{ parts=new Intl.DateTimeFormat('en-u-ca-islamic',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(new Date(Date.now()+ISL_ADJ*86400000)); }catch(e2){} }
+    if(!parts || !parts.length) return null;
+    var d=0,m=0,y=0;
+    for(var i=0;i<parts.length;i++){ if(parts[i].type==='day')d=parseInt(parts[i].value,10); else if(parts[i].type==='month')m=parseInt(parts[i].value,10); else if(parts[i].type==='year')y=parseInt(parts[i].value,10); }
+    if(!d || !m) return null;
+    return {d:d,m:m,y:y};
+  }catch(e){ return null; }
+}
+function islamicRibbonHTML(){
+  var h=hijriToday();
+  var msg1;
+  if(h){
+    var mn=ISL_MONTHS[h.m-1]||('Mahina '+h.m);
+    var k=h.d+'-'+h.m;
+    var sp=ISL_DAYS[k];
+    var em=ISL_EMOJI[k]||'\ud83c\udf19';
+    if(sp){ msg1=em+' <b>'+h.d+' '+mn+(h.y?(' '+h.y):'')+'</b> &bull; '+sp+' '+em; }
+    else { msg1='\ud83c\udf19 <b>'+h.d+' '+mn+(h.y?(' '+h.y):'')+'</b> Hijri'; }
+  } else { msg1='\ud83c\udf19 <b>Three H AI Academy</b>'; }
+  var half='<span class="islMsg">'+msg1+'</span><span class="islSep">\u2022\u2022\u2022</span><span class="islMsg">'+ISL_NEWS+'</span><span class="islSep">\u2022\u2022\u2022</span>';
+  return '<div class="islRibbon'+((h && ISL_DAYS[h.d+'-'+h.m])?' islSp':'')+'"><div class="islTrack">'+half+half+'</div></div>';
+}
+function islamicRibbon(){
+  try{
+    var html=islamicRibbonHTML(); if(!html) return;
+    var a=document.getElementById('islamicRibbon'); if(a) a.innerHTML=html;
+    var b=document.getElementById('lbIslamicRibbon'); if(b) b.innerHTML=html;
+  }catch(e){}
+}
+islamicRibbon();
 
 window.openJoin = openJoin;
 window.shareRank = shareRank;
